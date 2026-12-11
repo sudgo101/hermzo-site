@@ -16,6 +16,13 @@
 .tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:700px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 4px;max-height:300px;overflow:auto;padding:2px}
+.store{background:var(--panel2);border:1.5px solid var(--edge);border-radius:12px;padding:10px 12px;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.store b{display:block;font-size:.92rem}.store small{color:var(--mut);font-size:.75rem}
+.store.on,.chip.on{border-color:#F97316;background:rgba(249,115,22,.14)}
+.cats{flex-wrap:nowrap!important;overflow-x:auto;width:0;min-width:100%;padding-bottom:4px;scrollbar-width:none}
+.cats .chip{font-size:.8rem;padding:6px 11px;white-space:nowrap;flex:0 0 auto}
+#storeFind{margin-top:4px}
 .chip{background:var(--panel2);border:1.5px solid var(--edge);border-radius:999px;padding:8px 14px;color:#fff;font:inherit;font-size:.9rem;cursor:pointer}
 .ql{display:block;margin:18px 0 8px;color:var(--mut);font-size:.85rem;font-weight:600}
 .cnt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--panel2);border:1.5px solid var(--edge);border-radius:16px;padding:12px 14px;margin-top:10px}
@@ -27,7 +34,10 @@
 .money-in input{padding-left:28px}
 .hint{color:var(--mut);font-size:.82rem;margin:8px 0 0}
 .truck{margin-top:16px;background:var(--panel2);border:1.5px solid var(--edge);border-radius:16px;padding:14px 14px 10px}
-.truck svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.truck .tk-photo{position:relative;aspect-ratio:5/3;border-radius:12px;overflow:hidden;background:#1b2340}
+.truck .tk-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+.truck .tk-photo img.on{opacity:1}
+.truck .tk-trips{position:absolute;right:10px;top:10px;background:#22C55E;color:#fff;font-weight:800;font-size:.85rem;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .truck .tk-type{display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:rgba(249,115,22,.15);color:#FDBA74;font-weight:800;font-size:.8rem}
 .truck p{margin:6px 0 0;text-align:center;font-weight:700;color:#fff}
 .truck small{display:block;text-align:center;color:var(--mut);font-size:.8rem;margin-top:2px}
@@ -68,7 +78,14 @@
         <div class="chips" id="sizes"></div>
         <div id="truckBox" class="truck" hidden aria-live="polite"></div>
         <div id="shopBox" hidden>
-          <label>Which store? (optional)<input id="store" placeholder="e.g. H-E-B on Lamar, Costco Katy"></label>
+          <label class="ql">Your area</label>
+          <div class="chips" id="areaPick"><button type="button" class="chip" data-a="houston">Houston</button><button type="button" class="chip" data-a="dfw">Dallas–Fort Worth</button><button type="button" class="chip" data-a="austin">Austin</button></div>
+          <label class="ql">Pick a store</label>
+          <input id="storeFind" placeholder="Search stores (Walmart, Home Depot, H-E-B…)" autocomplete="off">
+          <div class="chips cats" id="storeCats"></div>
+          <div class="stores" id="storeList"></div>
+          <p class="hint" id="storeLink" hidden></p>
+          <label>Store and location (optional)<input id="store" placeholder="e.g. H-E-B on Lamar, Costco Katy"></label>
           <label class="ql">About how much will the items cost?</label>
           <div class="money-in"><span>$</span><input id="itemTotal" type="number" min="25" step="5" value="100" inputmode="numeric"></div>
           <p class="hint">You pay store shelf prices from the receipt. We hold the estimate on your card and only charge what's on the receipt plus fees.</p>
