@@ -26,6 +26,10 @@
 .money-in{position:relative}.money-in span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut)}
 .money-in input{padding-left:28px}
 .hint{color:var(--mut);font-size:.82rem;margin:8px 0 0}
+.truck{margin-top:16px;background:var(--panel2);border:1.5px solid var(--edge);border-radius:16px;padding:14px 14px 10px}
+.truck svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.truck p{margin:6px 0 0;text-align:center;font-weight:700;color:#fff}
+.truck small{display:block;text-align:center;color:var(--mut);font-size:.8rem;margin-top:2px}
 </style>
 </head>
 <body class="bk">
@@ -61,6 +65,7 @@
       <section class="bk-step" id="stepSize" hidden>
         <h2><span class="n">2</span><span id="sizeTitle">How big is it?</span></h2>
         <div class="chips" id="sizes"></div>
+        <div id="truckBox" class="truck" hidden aria-live="polite"></div>
         <div id="shopBox" hidden>
           <label>Which store? (optional)<input id="store" placeholder="e.g. H-E-B on Lamar, Costco Katy"></label>
           <label class="ql">About how much will the items cost?</label>
