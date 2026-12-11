@@ -3,175 +3,822 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hermzo admin</title>
-<meta name="robots" content="noindex,nofollow">
+<title>Hermzo Ops</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070C1F">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/hermzo.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:40px}
-.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.stats div{border:1px solid var(--line);border-radius:14px;padding:14px}.stats b{display:block;font-family:'Space Grotesk';font-size:1.6rem}
-.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.docs img{width:100%;height:140px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions .btn{min-height:40px;padding:8px 14px}
-tr.click{cursor:pointer}tr.click:hover{background:var(--bg)}
+:root{--bg:#070C1F;--bg2:#0A1230;--card:#0F1A3D;--card2:#0C1534;--line:rgba(148,163,184,.14);--line2:rgba(148,163,184,.26);--txt:#EEF2FF;--sub:#9AA6C2;--dim:#64708F;--or:#F97316;--or2:#FB923C;--green:#22C55E;--amber:#F59E0B;--red:#F43F5E;--blue:#60A5FA;--mono:'IBM Plex Mono',ui-monospace,monospace;--disp:'Space Grotesk',Inter,sans-serif}
+*{box-sizing:border-box}[hidden],.hidden{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 Inter,system-ui,sans-serif}
+a{color:var(--or2)}
+button,input,select,textarea{font:inherit;color:inherit}
+.input,input[type=text],input[type=search],input[type=tel],input[type=email],input[type=number],input[type=password],input[type=datetime-local],select,textarea{background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;color:var(--txt);width:100%;min-height:40px}
+select option{background:#0C1534}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(249,115,22,.5);border-color:var(--or)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--txt);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:38px;white-space:nowrap;text-decoration:none}
+.btn:hover{background:rgba(255,255,255,.11)}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}.btn.pri:hover{background:#EA580C}
+.btn.good{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.5);color:#86EFAC}
+.btn.bad{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.5);color:#FDA4AF}
+.btn.warn{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.5);color:#FCD34D}
+.btn.sm{padding:5px 10px;min-height:30px;font-size:.84rem;border-radius:8px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:wait}
+.mono{font-family:var(--mono)}
+.dim{color:var(--dim)}.sub{color:var(--sub)}.small{font-size:.84rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.01em;margin:0}
+h2{font-size:1.25rem}h3{font-size:1.02rem}
+
+/* login */
+.login{min-height:100%;display:grid;place-items:center;padding:20px;background:radial-gradient(800px 400px at 50% 0,#1a2a63 0,transparent 70%)}
+.login-card{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:1.35rem;letter-spacing:-.03em}
+.ops{font-family:var(--mono);font-size:.66rem;font-weight:600;background:var(--or);color:#fff;border-radius:6px;padding:2px 6px;letter-spacing:.08em}
+.err{color:#FDA4AF;font-weight:600;min-height:1.2em;margin:8px 0 0}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:1000;background:rgba(7,12,31,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px 14px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+.tab{background:none;border:1px solid transparent;color:var(--sub);border-radius:10px;padding:7px 12px;font-weight:600;cursor:pointer;position:relative}
+.tab:hover{color:var(--txt)}
+.tab.on{color:#fff;background:rgba(249,115,22,.14);border-color:rgba(249,115,22,.45)}
+.badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font:600 .66rem var(--mono);border-radius:999px;padding:1px 6px;min-width:18px;text-align:center}
+.hdr-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hdr-r .input{width:220px;min-height:34px;padding:6px 10px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:5px 11px;font:500 .78rem var(--mono);color:var(--sub);cursor:pointer;background:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);display:inline-block}
+.dot.g{background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.dot.a{background:var(--amber)}.dot.r{background:var(--red)}.dot.o{background:var(--or)}.dot.b{background:var(--blue)}
+
+.view{min-height:calc(100vh - 56px)}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{background:none;border:0;color:var(--sub);padding:5px 12px;border-radius:7px;cursor:pointer;font-weight:600}
+.seg button.on{background:rgba(249,115,22,.18);color:#fff}
+
+/* live */
+.live{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:calc(100vh - 56px)}
+.map-wrap{position:relative}
+#map,#dmap{height:100%;width:100%;background:#000}
+#map .leaflet-tile-pane{filter:brightness(.95) contrast(1.45) saturate(.8)}
+#map .leaflet-overlay-pane img.leaflet-tile{filter:brightness(1.4)}
+.leaflet-control-attribution{background:rgba(0,0,0,.6)!important;color:#9CA3AF!important}
+.legend{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(7,12,31,.88);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--sub)}
+.mapbtns{position:absolute;right:12px;top:12px;z-index:500;display:flex;gap:6px}
+.side{overflow-y:auto;border-left:1px solid var(--line);background:var(--bg2);padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.kpi .n{font:600 1.6rem/1.1 var(--mono)}
+.kpi .l{font:600 .64rem var(--mono);letter-spacing:.1em;color:var(--dim);text-transform:uppercase;margin-top:4px}
+.kpi.hot{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.08)}.kpi.hot .n{color:var(--amber)}
+.kpi.on{outline:2px solid var(--or)}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;gap:8px;flex-wrap:wrap}
+.sec-h h3{font:600 .74rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sub)}
+.job{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.job:hover,.job.hl{border-color:var(--or)}
+.job.urgent{border-color:rgba(245,158,11,.7);box-shadow:0 0 0 1px rgba(245,158,11,.3) inset}
+.job .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.job .t b{font-family:var(--disp);font-size:1rem}
+.job .addr{color:var(--sub);font-size:.86rem;margin-top:4px;display:grid;grid-template-columns:14px 1fr;gap:2px 6px}
+.job .addr i{font-style:normal;color:var(--or)}
+.job .foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:.82rem;color:var(--sub)}
+.job .foot b{color:var(--txt)}
+.st{font:600 .66rem var(--mono);letter-spacing:.06em;border-radius:6px;padding:3px 7px;text-transform:uppercase;white-space:nowrap;background:rgba(148,163,184,.15);color:#CBD5E1}
+.st.searching,.st.unassigned{background:rgba(245,158,11,.18);color:#FCD34D}
+.st.requested,.st.pending_payment{background:rgba(96,165,250,.16);color:#BFDBFE}
+.st.assigned,.st.to_pickup,.st.at_pickup{background:rgba(249,115,22,.18);color:#FDBA74}
+.st.picked_up,.st.to_dropoff{background:rgba(167,139,250,.18);color:#DDD6FE}
+.st.delivered{background:rgba(34,197,94,.16);color:#86EFAC}
+.st.cancelled{background:rgba(244,63,94,.14);color:#FDA4AF}
+.chip{font:500 .72rem var(--mono);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;color:var(--sub)}
+.chip.long{border-color:rgba(167,139,250,.6);color:#DDD6FE}
+.chip.asap{border-color:rgba(249,115,22,.6);color:#FDBA74}
+.drv-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.drv-row:hover{background:rgba(255,255,255,.03)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#1E2A5A;flex:none}
+.empty{color:var(--dim);text-align:center;padding:26px 10px;border:1px dashed var(--line2);border-radius:14px}
+
+/* map icons */
+.mk-truck{position:relative;width:34px;height:40px;display:grid;place-items:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}.mk-truck>svg{width:18px;height:34px}.mk-dot{position:absolute;right:2px;top:0;width:11px;height:11px;border-radius:50%;border:2px solid #fff;z-index:2}
+.mk-pin{font:600 11px var(--mono);color:#fff;border-radius:9px;padding:3px 7px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);white-space:nowrap}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0F1A3D;color:var(--txt);border:1px solid var(--line2)}
+.leaflet-container{font-family:Inter,sans-serif}
+.leaflet-tooltip{background:#0F1A3D;color:#fff;border:1px solid var(--line2)}
+
+/* overview */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .n{font:600 1.7rem/1.1 var(--mono)}
+.stat .l{font-weight:600;margin-top:6px}
+.stat .s2{color:var(--dim);font-size:.8rem;margin-top:2px}
+.stat.hl{border-color:rgba(249,115,22,.5);background:linear-gradient(180deg,rgba(249,115,22,.1),transparent)}
+.chart svg{width:100%;height:auto;display:block}
+.barlist{display:grid;gap:8px}
+.barlist .r{display:grid;grid-template-columns:130px 1fr 60px;gap:8px;align-items:center;font-size:.86rem}
+.barlist .trk{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.barlist .trk i{display:block;height:100%;background:var(--or);border-radius:6px}
+
+/* tables */
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem}
+.t th{text-align:left;font:600 .66rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.t tr.click{cursor:pointer}.t tr.click:hover td{background:rgba(255,255,255,.03)}
+
+/* forms */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:block;font-weight:600;font-size:.84rem;color:var(--sub)}
+label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.choice{background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:8px;text-align:left;cursor:pointer}
+.choice b{display:block}.choice span{font-size:.76rem;color:var(--dim)}
+.choice.on{border-color:var(--or);background:rgba(249,115,22,.12)}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:2000;background:rgba(2,6,23,.55)}
+.drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(620px,100%);background:var(--bg2);border-left:1px solid var(--line2);overflow-y:auto;padding:18px 18px 40px;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0}
+.kv dt{color:var(--dim);font-size:.84rem}.kv dd{margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.box h3{margin-bottom:10px}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line2)}
+.tl li{position:relative;padding:0 0 12px 10px}
+.tl li:before{content:"";position:absolute;left:-21px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--or)}
+.tl li.note:before{background:var(--blue)}
+.tl time{display:block;color:var(--dim);font-size:.78rem}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.photos img{width:100%;height:110px;object-fit:cover;border-radius:10px;display:block}
+.docimg{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000;display:block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:3000;background:#0F1A3D;border:1px solid var(--line2);border-radius:12px;padding:10px 16px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.bad{border-color:var(--red);color:#FDA4AF}
+.need{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:10px 12px;margin-top:10px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.switch input{width:38px;height:22px;appearance:none;background:#334155;border-radius:999px;position:relative;cursor:pointer;min-height:0;padding:0;border:0}
+.switch input:checked{background:var(--green)}
+.switch input:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.switch input:checked:after{left:19px}
+@media (max-width:1000px){.live{grid-template-columns:1fr;height:auto}.map-wrap{height:46vh}.side{border-left:0}.stats{grid-template-columns:1fr 1fr}.grid2,.fgrid{grid-template-columns:1fr}.choices{grid-template-columns:1fr 1fr}.hdr-r .input{width:150px}}
+.leaflet-bar a{background:#111!important;color:#fff!important;border-color:#2a2a2a!important}.leaflet-bar a:hover{background:#1f1f1f!important}.leaflet-bar{border:1px solid #2a2a2a!important}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap row"><a href="/" class="brand"><span>hermzo</span></a><span class="pill">Admin</span></div></header>
-<main class="wrap" style="padding-top:20px;padding-bottom:60px">
-  <form id="login" class="card" style="max-width:420px">
-    <h2>Sign in</h2>
-    <label>Admin key (HERMZO_ADMIN_KEY on the Hermzo server)<input id="key" type="password" autocomplete="current-password" required></label>
-    <p class="err" id="loginErr" role="alert"></p>
-    <button class="btn wide">Open admin</button>
-  </form>
 
-  <div id="app" hidden>
-    <div class="tabs" role="tablist">
-      <button data-tab="overview" class="on">Overview</button>
-      <button data-tab="drivers">Drivers</button>
-      <button data-tab="deliveries">Deliveries</button>
-      <button id="logout" type="button">Sign out</button>
-    </div>
-    <p class="err" id="err" role="alert"></p>
-
-    <section id="overview" style="padding:0"><div class="stats" id="stats"></div></section>
-
-    <section id="drivers" hidden style="padding:0">
-      <label style="max-width:260px">Show<select id="dFilter"><option value="pending">Waiting for review</option><option value="approved">Approved</option><option value="applying">Still applying</option><option value="rejected">Rejected</option><option value="deactivated">Deactivated</option><option value="">All</option></select></label>
-      <div class="tablebox"><table><thead><tr><th>Name</th><th>City</th><th>Phone</th><th>Status</th><th>Checks</th><th>Jobs</th></tr></thead><tbody id="dRows"></tbody></table></div>
-      <div class="card" id="dDetail" hidden style="margin-top:16px"></div>
-    </section>
-
-    <section id="deliveries" hidden style="padding:0">
-      <label style="max-width:260px">Show<select id="jFilter"><option value="requested,pending_payment,searching,unassigned">Needs a driver</option><option value="assigned,to_pickup,at_pickup,picked_up,to_dropoff">In progress</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option><option value="">All</option></select></label>
-      <div class="tablebox"><table><thead><tr><th>Code</th><th>When</th><th>Route</th><th>Vehicle</th><th>Total</th><th>Driver pay</th><th>Status</th></tr></thead><tbody id="jRows"></tbody></table></div>
-      <div class="card" id="jDetail" hidden style="margin-top:16px"></div>
-    </section>
+<!-- LOGIN -->
+<div class="login" id="login">
+  <div class="login-card">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg>hermzo <span class="ops">OPS</span></div>
+    <p class="sub" style="margin:14px 0 16px">Dispatch, drivers and deliveries.</p>
+    <label class="f">Admin key<input id="k" type="password" autocomplete="current-password" placeholder="HERMZO_ADMIN_KEY"></label>
+    <label class="f" style="margin-top:10px">Your name (for notes)<input id="nm" type="text" placeholder="e.g. Jemille"></label>
+    <label class="switch small" style="margin-top:12px"><input type="checkbox" id="remember" checked> Keep me signed in on this computer</label>
+    <button class="btn pri block" id="loginBtn" style="margin-top:16px">Sign in</button>
+    <p class="err" id="loginErr"></p>
   </div>
-</main>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="hdr">
+    <div class="logo" style="font-size:1.15rem"><svg width="26" height="26" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg>hermzo <span class="ops">OPS</span></div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-v="live">Live<span class="badge hidden" id="bLive"></span></button>
+      <button class="tab" data-v="overview">Overview</button>
+      <button class="tab" data-v="book">+ Delivery</button>
+      <button class="tab" data-v="jobs">Deliveries<span class="badge hidden" id="bReq"></span></button>
+      <button class="tab" data-v="drivers">Drivers<span class="badge hidden" id="bDrv"></span></button>
+      <button class="tab" data-v="customers">Customers</button>
+      <button class="tab" data-v="activity">Activity</button>
+      <button class="tab" data-v="settings">Settings</button>
+    </nav>
+    <div class="hdr-r">
+      <input class="input" id="gSearch" type="search" placeholder="HZ code, phone or name…">
+      <button class="pill" id="alertPill" title="Sound + desktop alert when a job needs a driver"><span class="dot" id="alertDot"></span><span id="alertTxt">Alerts off</span></button>
+      <span class="pill"><span class="dot" id="liveDot"></span><span id="updated">—</span></span>
+      <button class="btn sm" id="logout">Sign out</button>
+    </div>
+  </header>
+
+  <!-- LIVE -->
+  <section class="view" id="v-live">
+    <div class="live">
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="mapbtns"><button class="btn sm" id="fitBtn">Fit all</button><button class="btn sm" id="trkBtn">Drivers: on</button></div>
+        <div class="legend">
+          <span><span class="dot a"></span> needs driver</span><span><span class="dot b"></span> request</span><span><span class="dot o"></span> in progress</span>
+          <span><svg width="14" height="14" viewBox="0 0 100 100" style="vertical-align:-2px"><rect width="100" height="100" rx="22" fill="#0F1B3D"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/></svg> <span class="dot g"></span> free</span><span><svg width="14" height="14" viewBox="0 0 100 100" style="vertical-align:-2px"><rect width="100" height="100" rx="22" fill="#0F1B3D"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/></svg> <span class="dot o"></span> on a job</span><span><svg width="14" height="14" viewBox="0 0 100 100" style="vertical-align:-2px"><rect width="100" height="100" rx="22" fill="#0F1B3D"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/></svg> <span class="dot"></span> quiet 10+ min</span>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="kpis" id="kpis">
+          <div class="kpi" data-f="need"><div class="n" id="kNeed">0</div><div class="l">Need driver</div></div>
+          <div class="kpi" data-f="req"><div class="n" id="kReq">0</div><div class="l">Requests</div></div>
+          <div class="kpi" data-f="prog"><div class="n" id="kProg">0</div><div class="l">In progress</div></div>
+          <div class="kpi" data-f="sched"><div class="n" id="kSched">0</div><div class="l">Scheduled</div></div>
+          <div class="kpi" data-f=""><div class="n" id="kFree">0</div><div class="l">Drivers free</div></div>
+          <div class="kpi" data-f=""><div class="n" id="kToday">$0</div><div class="l">Sales today</div></div>
+        </div>
+        <div class="sec-h"><h3>Live deliveries</h3>
+          <div class="row"><select class="input" id="cityF" style="width:auto;min-height:32px;padding:4px 8px"><option value="">All cities</option></select></div>
+        </div>
+        <input class="input" id="jobQ" type="search" placeholder="Search: HZ code, address, driver, customer…" style="margin-bottom:10px">
+        <div id="jobs"></div>
+        <div class="sec-h"><h3>Drivers on the road</h3><span class="dim small" id="drvCount"></span></div>
+        <div id="roster"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section class="view hidden" id="v-overview"><div class="wrap">
+    <div class="row" style="justify-content:space-between"><h2>Overview</h2><div class="seg" id="ovSeg"><button data-r="1" class="on">Today</button><button data-r="7">7 days</button><button data-r="30">30 days</button></div></div>
+    <div id="ovNeed"></div>
+    <div class="stats" id="ovStats"></div>
+    <div class="grid2">
+      <div class="card chart"><div class="row" style="justify-content:space-between"><h3>Deliveries per day</h3><span class="dim small">last 30 days</span></div><div id="chJobs"></div></div>
+      <div class="card chart"><div class="row" style="justify-content:space-between"><h3>Sales per day</h3><span class="dim small">delivered jobs</span></div><div id="chGross"></div></div>
+      <div class="card"><h3 style="margin-bottom:12px">By city</h3><div class="barlist" id="byCity"></div></div>
+      <div class="card"><h3 style="margin-bottom:12px">By vehicle</h3><div class="barlist" id="byVeh"></div></div>
+    </div>
+  </div></section>
+
+  <!-- NEW DELIVERY -->
+  <section class="view hidden" id="v-book"><div class="wrap" style="max-width:900px">
+    <h2>New delivery</h2>
+    <p class="sub">Book for a customer who calls, texts or walks in. Same prices as hermzo.com. It comes in as a request; mark it paid to send it to drivers.</p>
+    <div class="card" style="margin-top:14px">
+      <div class="fgrid">
+        <label class="f">Pickup address<input id="nbFrom" type="text" placeholder="Street, city, ZIP"></label>
+        <label class="f">Drop-off address<input id="nbTo" type="text" placeholder="Street, city, ZIP"></label>
+      </div>
+      <p class="f small sub" style="margin:12px 0 6px;font-weight:600">What are we delivering</p>
+      <div class="choices" id="nbSize">
+        <button class="choice" data-v="small"><b>Small</b><span>boxes, parts</span></button>
+        <button class="choice on" data-v="medium"><b>Medium</b><span>big boxes, equipment</span></button>
+        <button class="choice" data-v="long"><b>Long</b><span>lumber, pipe</span></button>
+        <button class="choice" data-v="large"><b>Large</b><span>pallets, bulk orders</span></button>
+      </div>
+      <div class="fgrid" style="margin-top:10px">
+        <label class="f">Pallets<input id="nbPal" type="number" min="0" value="0"></label>
+        <label class="f">Weight (lbs)<input id="nbW" type="number" min="0" placeholder="optional"></label>
+        <label class="f">When<select id="nbSpeed"><option value="asap">ASAP</option><option value="same_day">Same day</option><option value="scheduled">Scheduled</option></select></label>
+        <label class="f" id="nbWhenWrap" hidden>Pickup time<input id="nbWhen" type="datetime-local"></label>
+            </div>
+      <p class="f small sub" style="margin:12px 0 6px;font-weight:600">Add-ons</p>
+      <div class="row" style="gap:14px;flex-wrap:wrap">
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="nbLift" style="width:auto;min-height:0;margin:0"> 🛗 Liftgate +$35 (box truck)</label>
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="nbJack" style="width:auto;min-height:0;margin:0"> 🛒 Pallet jack +$20</label>
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="nbRound" style="width:auto;min-height:0;margin:0"> 🔁 Round trip +50%</label>
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="nbSig" style="width:auto;min-height:0;margin:0"> ✍️ Signature required</label>
+        <label class="small">📍 Extra stops <select id="nbStops" style="width:auto;display:inline-block"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+</div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="nbQuote">Get price</button><span id="nbPrice" class="mono" style="font-size:1.1rem"></span></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <div class="fgrid">
+        <label class="f">Customer name<input id="nbName" type="text"></label>
+        <label class="f">Mobile<input id="nbPhone" type="tel" placeholder="(512) 555-0123"></label>
+        <label class="f">Email<input id="nbEmail" type="email"></label>
+        <label class="f">Company<input id="nbCo" type="text"></label>
+        <label class="f" style="grid-column:1/-1">What's being picked up<textarea id="nbItems" rows="2"></textarea></label>
+        <label class="f">Pickup contact / notes<input id="nbPN" type="text" placeholder="Dock 4, ask for Mike"></label>
+        <label class="f">Drop-off contact / notes<input id="nbDN" type="text" placeholder="Front desk, suite 210"></label>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn pri" id="nbCreate">Create delivery</button><span class="small dim">The customer agreed to the Terms on the phone.</span></div>
+      <div id="nbOut" style="margin-top:12px"></div>
+    </div>
+  </div></section>
+
+  <!-- DELIVERIES -->
+  <section class="view hidden" id="v-jobs"><div class="wrap">
+    <div class="row" style="justify-content:space-between"><h2>Deliveries</h2><span class="dim small" id="jCount"></span></div>
+    <div class="row" style="margin:12px 0">
+      <div class="seg" id="jSeg">
+        <button data-s="" class="on">All</button><button data-s="searching,unassigned">Need driver</button><button data-s="requested,pending_payment">Requests</button>
+        <button data-s="assigned,to_pickup,at_pickup,picked_up,to_dropoff">In progress</button><button data-s="delivered">Delivered</button><button data-s="cancelled">Cancelled</button>
+      </div>
+      <input class="input" id="jQ" type="search" placeholder="Filter…" style="max-width:260px">
+    </div>
+    <div class="tscroll"><table class="t"><thead><tr><th>Code</th><th>Status</th><th>When</th><th>Route</th><th>Vehicle</th><th>Customer</th><th>Price</th><th>Driver pay</th></tr></thead><tbody id="jRows"></tbody></table></div>
+  </div></section>
+
+  <!-- DRIVERS -->
+  <section class="view hidden" id="v-drivers"><div class="wrap">
+    <div class="row" style="justify-content:space-between"><h2>Drivers</h2><span class="dim small" id="dCount"></span></div>
+    <div class="row" style="margin:12px 0">
+      <div class="seg" id="dSeg"><button data-s="pending" class="on">To review</button><button data-s="approved">Approved</button><button data-s="applying">Still applying</button><button data-s="rejected">Rejected</button><button data-s="deactivated">Deactivated</button></div>
+      <input class="input" id="dQ" type="search" placeholder="Name, phone, city…" style="max-width:260px">
+    </div>
+    <div class="tscroll"><table class="t"><thead><tr><th>Driver</th><th>City</th><th>Status</th><th>License</th><th>Insurance</th><th>Background</th><th>Payouts</th><th>Jobs</th><th>Reliability</th></tr></thead><tbody id="dRows"></tbody></table></div>
+  </div></section>
+
+  <!-- CUSTOMERS -->
+  <section class="view hidden" id="v-customers"><div class="wrap">
+    <div class="row" style="justify-content:space-between"><h2>Customers</h2><input class="input" id="cQ" type="search" placeholder="Name, company, phone…" style="max-width:280px"></div>
+    <div class="tscroll" style="margin-top:12px"><table class="t"><thead><tr><th>Customer</th><th>Company</th><th>Phone</th><th>Deliveries</th><th>Delivered</th><th>Spent</th><th>Last booked</th></tr></thead><tbody id="cRows"></tbody></table></div>
+  </div></section>
+
+  <!-- ACTIVITY -->
+  <section class="view hidden" id="v-activity"><div class="wrap" style="max-width:900px">
+    <div class="row" style="justify-content:space-between"><h2>Activity</h2><button class="btn sm" id="actRefresh">Refresh</button></div>
+    <div class="card" style="margin-top:12px"><ul class="tl" id="actList"></ul></div>
+  </div></section>
+
+  <!-- SETTINGS -->
+  <section class="view hidden" id="v-settings"><div class="wrap">
+    <h2>Settings</h2>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><h3>Cities</h3><p class="sub small">Open cities take bookings and driver sign-ups.</p><div id="cityList"></div></div>
+      <div class="card"><h3>System</h3><dl class="kv" id="sysKv" style="margin-top:10px"></dl>
+        <p class="sub small" style="margin-top:12px">Turn things on in Railway → hermzo-server → Variables: Stripe (<span class="mono">HERMZO_STRIPE_SECRET_KEY</span>), texts (<span class="mono">TWILIO_*</span> + <span class="mono">HERMZO_TWILIO_FROM</span>), phone alerts (<span class="mono">ALERT_NTFY_TOPIC</span>).</p></div>
+      <div class="card" style="grid-column:1/-1"><h3>Pricing (read-only)</h3>
+        <div class="tscroll" style="margin-top:10px"><table class="t"><thead><tr><th>Vehicle</th><th>Local from</th><th>Max load</th><th>City to city / mi</th><th>Driver keeps</th></tr></thead><tbody>
+          <tr><td>Car or SUV</td><td>$35</td><td>300 lbs</td><td>$1.75</td><td rowspan="4">75% local · 80% city to city · 100% tips</td></tr>
+          <tr><td>Cargo van</td><td>$75</td><td>3,000 lbs</td><td>$2.25</td></tr>
+          <tr><td>Hotshot (pickup + trailer)</td><td>$95</td><td>7,000 lbs</td><td>$2.55</td></tr>
+          <tr><td>Box truck (liftgate +$35 add-on)</td><td>$150</td><td>10,000 lbs</td><td>$3.40</td></tr>
+        </tbody></table></div>
+        <p class="sub small" style="margin-top:10px">Same day +25% · ASAP +50% · city to city: today +10%, expedited +20%. Change these in <span class="mono">hermzo-server/hermzo/pricing.js</span>.</p>
+      </div>
+    </div>
+  </div></section>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer hidden" id="drawer"><div class="panel" id="panel"></div></div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
+  'use strict';
   var API = (window.HERMZO_API || 'https://api.hermzo.com') + '/hermzo';
-  var $ = function (x) { return document.getElementById(x); };
-  var key = sessionStorage.getItem('hzKey') || '';
-  var money = function (c) { return '$' + ((c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var store = { get: function (k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: function (k, v, keep) { try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} } };
+  var KEY = store.get('hzKey'), NAME = store.get('hzName');
+  var $ = function (s) { return document.getElementById(s); };
+  var qa = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var fmt = function (iso) { return iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
-  var approvedDrivers = [];
+  var money = function (c) { return '$' + ((c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (c || 0) % 100 ? 2 : 0, maximumFractionDigits: 2 }); };
+  var fmt = function (iso) { return iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'; };
+  var ago = function (iso) { if (!iso) return 'never'; var s = (Date.now() - new Date(iso).getTime()) / 1000; return s < 60 ? Math.round(s) + 's ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
+  var phone = function (p) { var d = String(p || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : (p || ''); };
+  var VEH = { car: 'Car / SUV', cargo_van: 'Cargo van', pickup_trailer: 'Hotshot', box_truck: 'Box truck' };
+  var SPEED = { asap: 'ASAP', same_day: 'Same day', scheduled: 'Scheduled' };
+  var STATUS = { requested: 'Request', pending_payment: 'Awaiting pay', searching: 'Finding driver', unassigned: 'No driver yet', assigned: 'Assigned', to_pickup: 'To pickup', at_pickup: 'At pickup', picked_up: 'Picked up', to_dropoff: 'To drop-off', delivered: 'Delivered', cancelled: 'Cancelled' };
+  var NEED = ['searching', 'unassigned'], REQ = ['requested', 'pending_payment'], PROG = ['assigned', 'to_pickup', 'at_pickup', 'picked_up', 'to_dropoff'];
+  var cityName = {};
 
-  function call(path, body) {
-    return fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'x-admin-key': key, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._ok = r.ok; j._status = r.status; return j; }); });
+  function toast(msg, bad) { var t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add('hidden'); }, 3600); }
+  function api(path, body) {
+    return fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'x-admin-key': KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401) { var e = new Error(j.error || 'Admin key rejected'); e.auth = true; throw e; }
+        if (!r.ok) throw new Error(j.error || 'Request failed (' + r.status + ')');
+        return j;
+      }); });
   }
-  function show(tab) {
-    ['overview', 'drivers', 'deliveries'].forEach(function (t) { $(t).hidden = t !== tab; });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
-    if (tab === 'overview') loadStats(); if (tab === 'drivers') loadDrivers(); if (tab === 'deliveries') loadJobs();
+  function fail(e) { if (e && e.auth) { showLogin('Your admin key was rejected. Sign in again.'); return; } toast((e && e.message) || 'Something went wrong', true); }
+
+  // ── login ──
+  function showLogin(msg) { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('loginErr').textContent = msg || ''; $('nm').value = NAME; }
+  function login() {
+    KEY = $('k').value.trim(); NAME = $('nm').value.trim();
+    if (!KEY) { $('loginErr').textContent = 'Enter your admin key.'; return; }
+    $('loginBtn').disabled = true;
+    api('/admin/live').then(function () {
+      var keep = $('remember').checked; store.del('hzKey'); store.set('hzKey', KEY, keep); store.set('hzName', NAME, true);
+      start();
+    }).catch(function (e) { $('loginErr').textContent = e.auth ? 'That key isn’t right.' : e.message; }).finally(function () { $('loginBtn').disabled = false; });
   }
-  document.querySelector('.tabs').addEventListener('click', function (e) { var t = e.target.getAttribute('data-tab'); if (t) show(t); });
-  $('logout').addEventListener('click', function () { sessionStorage.removeItem('hzKey'); location.reload(); });
+  $('loginBtn').addEventListener('click', login);
+  $('k').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  $('logout').addEventListener('click', function () { store.del('hzKey'); KEY = ''; location.reload(); });
+
+  // ── views ──
+  var view = 'live';
+  function show(v) {
+    view = v;
+    qa('.view').forEach(function (el) { el.classList.toggle('hidden', el.id !== 'v-' + v); });
+    qa('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+    if (v === 'live') { setTimeout(function () { map && map.invalidateSize(); }, 50); }
+    if (v === 'overview') loadOverview();
+    if (v === 'jobs') loadJobs();
+    if (v === 'drivers') loadDrivers();
+    if (v === 'customers') loadCustomers();
+    if (v === 'activity') loadActivity();
+    if (v === 'settings') loadSettings();
+    try { history.replaceState(null, '', '#' + v); } catch (e) {}
+  }
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) show(b.dataset.v); });
+
+  // ── alerts (sound + desktop notification when work shows up) ──
+  var alertsOn = store.get('hzAlerts') === '1', lastNeed = null, actx = null;
+  function paintAlert() { $('alertDot').className = 'dot' + (alertsOn ? ' g' : ''); $('alertTxt').textContent = alertsOn ? 'Alerts on' : 'Alerts off'; }
+  $('alertPill').addEventListener('click', function () {
+    alertsOn = !alertsOn; store.set('hzAlerts', alertsOn ? '1' : '0', true); paintAlert();
+    if (alertsOn) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); beep(); }
+  });
+  function beep() {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [0, .18].forEach(function (t) { var o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = .12; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .12); }); } catch (e) {}
+  }
+  function maybeAlert(n, jobs) {
+    if (lastNeed != null && n > lastNeed && alertsOn) {
+      beep();
+      var j = jobs.filter(function (x) { return NEED.concat(REQ).indexOf(x.status) > -1; })[0];
+      try { if (window.Notification && Notification.permission === 'granted') new Notification('Hermzo: job needs attention', { body: j ? 'HZ-' + j.code + ' · ' + (VEH[j.vehicle_type] || '') + ' · ' + (cityName[j.city] || j.city || '') : '', icon: '/favicon.svg' }); } catch (e) {}
+    }
+    lastNeed = n;
+    document.title = (n ? '(' + n + ') ' : '') + 'Hermzo Ops';
+  }
+
+  // ── live ──
+  var live = { jobs: [], drivers: [], counts: {}, today: {} }, liveFilter = '', map, jobLayer, drvLayer, showDrivers = true, fitted = false, jobMarkers = {}, liveTimer;
+  function initMap() {
+    if (map) return;
+    map = L.map('map', { zoomControl: true, preferCanvas: false }).setView([33.5, -95.5], 5);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Tiles © Esri' }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, pane: 'overlayPane', opacity: .9 }).addTo(map);
+    jobLayer = L.layerGroup().addTo(map); drvLayer = L.layerGroup().addTo(map);
+  }
+  function jobColor(s) { return NEED.indexOf(s) > -1 ? '#F59E0B' : REQ.indexOf(s) > -1 ? '#60A5FA' : '#F97316'; }
+  function drvState(d) { var quiet = !d.last_seen_at || Date.now() - new Date(d.last_seen_at).getTime() > 10 * 60e3; return d.busy ? 'busy' : quiet ? 'quiet' : 'free'; }
+  function drawMap() {
+    initMap(); jobLayer.clearLayers(); drvLayer.clearLayers(); jobMarkers = {};
+    var pts = [];
+    visibleJobs().forEach(function (j) {
+      if (j.pickup_lat == null) return;
+      var c = jobColor(j.status);
+      var m = L.marker([j.pickup_lat, j.pickup_lng], { icon: L.divIcon({ className: '', iconAnchor: [20, 12], html: '<div class="mk-pin" style="background:' + c + '">HZ-' + esc(j.code) + '</div>' }), zIndexOffset: NEED.indexOf(j.status) > -1 ? 800 : 400 })
+        .on('click', function () { openJob(j.id); }).bindTooltip(esc(STATUS[j.status] || j.status) + ' · ' + esc(VEH[j.vehicle_type] || '') + ' · ' + money(j.total_cents));
+      m.addTo(jobLayer); jobMarkers[j.id] = m; pts.push([j.pickup_lat, j.pickup_lng]);
+      if (j.dropoff_lat != null) {
+        L.polyline([[j.pickup_lat, j.pickup_lng], [j.dropoff_lat, j.dropoff_lng]], { color: c, weight: 2, opacity: .55, dashArray: '5 7' }).addTo(jobLayer);
+        L.circleMarker([j.dropoff_lat, j.dropoff_lng], { radius: 5, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 }).addTo(jobLayer).bindTooltip('Drop-off HZ-' + esc(j.code));
+      }
+    });
+    if (showDrivers) live.drivers.forEach(function (d) {
+      if (d.last_lat == null || (!d.online && !d.busy)) return;
+      var s = drvState(d), col = s === 'busy' ? '#F97316' : s === 'free' ? '#22C55E' : '#64748B';
+      L.marker([d.last_lat, d.last_lng], { icon: L.divIcon({ className: '', iconSize: [34, 40], iconAnchor: [17, 20], html: '<div class="mk-truck"><span class="mk-dot" style="background:' + col + '"></span><svg width="18" height="34" viewBox="0 0 40 76" ><ellipse cx="20" cy="40" rx="19" ry="36" fill="rgba(0,0,0,.35)"/><rect x="1.5" y="12" width="4" height="6" rx="1.5" fill="#0F1B3D"/><rect x="34.5" y="12" width="4" height="6" rx="1.5" fill="#0F1B3D"/><rect x="6" y="3" width="28" height="22" rx="8" fill="#F97316" stroke="#fff" stroke-width="1.5"/><path d="M9.5 10 Q20 6 30.5 10 L29.5 15.5 Q20 13 10.5 15.5Z" fill="#0F1B3D"/><rect x="4" y="24" width="32" height="49" rx="4" fill="#fff" stroke="#0F1B3D" stroke-width="1.5"/><rect x="4" y="66" width="32" height="3" fill="#F97316"/><svg x="9" y="34" width="22" height="22" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg></svg></div>' }), zIndexOffset: 900 })
+        .addTo(drvLayer).on('click', function () { openDriver(d.user_id); })
+        .bindTooltip(esc(d.full_name) + ' · ' + esc(d.vehicle ? VEH[d.vehicle.type] : '') + ' · ' + (s === 'busy' ? 'on a job' : s === 'free' ? 'free' : 'last seen ' + ago(d.last_seen_at)));
+      pts.push([d.last_lat, d.last_lng]);
+    });
+    if (!fitted && pts.length) { map.fitBounds(pts, { padding: [50, 50], maxZoom: 12 }); fitted = true; }
+    drawMap.pts = pts;
+  }
+  $('fitBtn').addEventListener('click', function () { if (drawMap.pts && drawMap.pts.length) map.fitBounds(drawMap.pts, { padding: [50, 50], maxZoom: 12 }); });
+  $('trkBtn').addEventListener('click', function () { showDrivers = !showDrivers; this.textContent = 'Drivers: ' + (showDrivers ? 'on' : 'off'); drawMap(); });
+
+  function visibleJobs() {
+    var city = $('cityF').value, q = $('jobQ').value.trim().toLowerCase();
+    return live.jobs.filter(function (j) {
+      if (city && j.city !== city) return false;
+      if (liveFilter === 'need' && NEED.indexOf(j.status) < 0) return false;
+      if (liveFilter === 'req' && REQ.indexOf(j.status) < 0) return false;
+      if (liveFilter === 'prog' && PROG.indexOf(j.status) < 0) return false;
+      if (liveFilter === 'sched' && j.speed !== 'scheduled') return false;
+      if (q) { var hay = [j.code, j.pickup_address, j.dropoff_address, j.customer_name, j.customer_phone, j.company, j.driver_name].join(' ').toLowerCase(); if (hay.indexOf(q) < 0) return false; }
+      return true;
+    });
+  }
+  function waitMin(j) { return Math.round((Date.now() - new Date(j.paid_at || j.created_at).getTime()) / 60000); }
+  function jobCard(j) {
+    var w = waitMin(j), need = NEED.indexOf(j.status) > -1;
+    var urgent = need && (j.speed === 'scheduled' ? (j.scheduled_for && new Date(j.scheduled_for) - Date.now() < 3 * 3600e3) : w >= 10);
+    var when = j.speed === 'scheduled' && j.scheduled_for ? fmt(j.scheduled_for) : SPEED[j.speed];
+    return '<div class="job' + (urgent ? ' urgent' : '') + '" data-job="' + esc(j.id) + '">' +
+      '<div class="t"><div><b>HZ-' + esc(j.code) + '</b> <span class="chip">' + esc(VEH[j.vehicle_type] || j.vehicle_type) + '</span>' + (j.long_haul ? ' <span class="chip long">' + Math.round(j.miles) + ' mi</span>' : '') + (j.speed === 'asap' ? ' <span class="chip asap">ASAP</span>' : '') + '</div><span class="st ' + esc(j.status) + '">' + esc(STATUS[j.status] || j.status) + '</span></div>' +
+      '<div class="addr"><i>A</i><span>' + esc(j.pickup_address) + '</span><i>B</i><span>' + esc(j.dropoff_address) + '</span></div>' +
+      '<div class="foot"><span>' + esc(when) + '</span><span><b>' + money(j.total_cents) + '</b> · pay ' + money(j.driver_pay_cents) + '</span>' +
+      (j.driver_name ? '<span><svg width="14" height="14" viewBox="0 0 100 100" style="vertical-align:-2px"><rect width="100" height="100" rx="22" fill="#0F1B3D"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/></svg> ' + esc(j.driver_name) + '</span>' : need ? '<span style="color:var(--amber)">waiting ' + w + ' min · round ' + (j.offer_round || 0) + '</span>' : '') +
+      '<span>' + esc(j.customer_name) + (j.company ? ' · ' + esc(j.company) : '') + '</span></div></div>';
+  }
+  function renderLive() {
+    var c = live.counts || {};
+    $('kNeed').textContent = c.need_driver || 0; $('kReq').textContent = c.requests || 0; $('kProg').textContent = c.in_progress || 0;
+    $('kSched').textContent = c.scheduled || 0; $('kFree').textContent = (c.drivers_free || 0) + '/' + (c.drivers_online || 0);
+    $('kToday').textContent = money((live.today || {}).gross_cents || 0);
+    qa('#kpis .kpi').forEach(function (k) { k.classList.toggle('on', !!liveFilter && k.dataset.f === liveFilter); });
+    qa('#kpis .kpi')[0].classList.toggle('hot', (c.need_driver || 0) > 0);
+    var nAttn = (c.need_driver || 0) + (c.requests || 0);
+    $('bLive').textContent = nAttn; $('bLive').classList.toggle('hidden', !nAttn);
+    $('bReq').textContent = c.requests || 0; $('bReq').classList.toggle('hidden', !c.requests);
+    var jobs = visibleJobs().sort(function (a, b) {
+      var rank = function (j) { return NEED.indexOf(j.status) > -1 ? 0 : REQ.indexOf(j.status) > -1 ? 1 : 2; };
+      return rank(a) - rank(b) || (a.created_at < b.created_at ? 1 : -1);
+    });
+    $('jobs').innerHTML = jobs.length ? jobs.map(jobCard).join('') : '<div class="empty">No live deliveries' + (liveFilter || $('jobQ').value ? ' match this filter' : ' right now') + '.</div>';
+    var onRoad = live.drivers.filter(function (d) { return d.online || d.busy; });
+    $('drvCount').textContent = onRoad.length + ' online · ' + live.drivers.length + ' approved';
+    $('roster').innerHTML = onRoad.length ? onRoad.sort(function (a, b) { return (b.busy ? 1 : 0) - (a.busy ? 1 : 0); }).map(function (d) {
+      var s = drvState(d);
+      return '<div class="drv-row" data-drv="' + esc(d.user_id) + '"><span class="av">' + esc((d.full_name || '?').charAt(0)) + '</span><div style="flex:1;min-width:0"><b>' + esc(d.full_name) + '</b><div class="small dim">' + esc(d.vehicle ? VEH[d.vehicle.type] : 'no vehicle') + ' · ' + esc(cityName[d.city] || d.city || '') + ' · seen ' + ago(d.last_seen_at) + '</div></div><span class="dot ' + (s === 'busy' ? 'o' : s === 'free' ? 'g' : '') + '"></span></div>';
+    }).join('') : '<div class="empty">No drivers online.</div>';
+    drawMap();
+  }
+  function loadLive() {
+    return api('/admin/live?tz=' + new Date().getTimezoneOffset()).then(function (j) {
+      live = j; $('updated').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }); $('liveDot').className = 'dot g';
+      var cities = {}; live.jobs.forEach(function (x) { if (x.city) cities[x.city] = 1; });
+      var sel = $('cityF'), cur = sel.value; sel.innerHTML = '<option value="">All cities</option>' + Object.keys(cityName).concat(Object.keys(cities).filter(function (c) { return !cityName[c]; })).map(function (c) { return '<option value="' + esc(c) + '">' + esc(cityName[c] || c) + '</option>'; }).join(''); sel.value = cur;
+      maybeAlert((live.counts.need_driver || 0) + (live.counts.requests || 0), live.jobs);
+      if (view === 'live') renderLive();
+    }).catch(function (e) { $('liveDot').className = 'dot r'; fail(e); });
+  }
+  $('kpis').addEventListener('click', function (e) { var k = e.target.closest('.kpi'); if (!k || !k.dataset.f) return; liveFilter = liveFilter === k.dataset.f ? '' : k.dataset.f; renderLive(); });
+  $('cityF').addEventListener('change', function () { fitted = false; renderLive(); });
+  $('jobQ').addEventListener('input', renderLive);
+  $('jobs').addEventListener('click', function (e) { var c = e.target.closest('[data-job]'); if (c) openJob(c.dataset.job); });
+  $('jobs').addEventListener('mouseover', function (e) { var c = e.target.closest('[data-job]'); if (c && jobMarkers[c.dataset.job]) jobMarkers[c.dataset.job].openTooltip(); });
+  $('roster').addEventListener('click', function (e) { var r = e.target.closest('[data-drv]'); if (r) openDriver(r.dataset.drv); });
+
+  // ── drawer ──
+  function openDrawer(html) { $('panel').innerHTML = html; $('drawer').classList.remove('hidden'); $('panel').scrollTop = 0; }
+  function closeDrawer() { $('drawer').classList.add('hidden'); }
+  $('drawer').addEventListener('click', function (e) { if (e.target.id === 'drawer' || e.target.closest('[data-close]')) closeDrawer(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+  var curJob = null;
+  function distMi(a, b, c, d) { var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2); return 7917.5 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y)); }
+  function openJob(id) {
+    openDrawer('<p class="dim">Loading…</p>');
+    api('/admin/deliveries/' + encodeURIComponent(id)).then(function (r) {
+      var d = r.delivery; curJob = d;
+      var trackUrl = 'https://hermzo.com/track/?id=' + d.id + '&t=' + d.track_token;
+      var drv = d.driver_id && live.drivers.filter(function (x) { return x.user_id === d.driver_id; })[0];
+      var canSend = REQ.concat(['unassigned']).indexOf(d.status) > -1;
+      var canAssign = d.status !== 'delivered' && d.status !== 'cancelled';
+      var options = live.drivers.filter(function (x) { return x.vehicle; }).map(function (x) {
+        var mi = x.last_lat != null && d.pickup_lat != null ? distMi(x.last_lat, x.last_lng, d.pickup_lat, d.pickup_lng) : null;
+        return { d: x, mi: mi };
+      }).sort(function (a, b) { return (a.mi == null ? 1e9 : a.mi) - (b.mi == null ? 1e9 : b.mi); });
+      var photos = (d.pickup_urls || []).map(function (u) { return [u, 'Pickup']; }).concat((d.dropoff_urls || []).map(function (u) { return [u, 'Drop-off']; })).filter(function (p) { return p[0]; });
+      var tl = (r.events || []).slice().reverse().map(function (e) {
+        return '<li class="' + (e.kind === 'note' ? 'note' : '') + '">' + esc(e.kind === 'status' ? (STATUS[e.status] || e.status) : e.kind === 'arriving' ? 'Driver about a mile away (customer texted)' : e.note || e.kind) + (e.kind === 'status' && e.note ? ' <span class="dim">· ' + esc(e.note) + '</span>' : '') + '<time>' + fmt(e.created_at) + '</time></li>';
+      }).join('');
+      var offers = (r.offers || []).map(function (o) { var n = live.drivers.filter(function (x) { return x.user_id === o.driver_id; })[0]; return '<tr><td>' + esc(n ? n.full_name : o.driver_id.slice(0, 8)) + '</td><td>' + money(o.pay_cents) + '</td><td>' + (o.distance_mi != null ? Number(o.distance_mi).toFixed(1) + ' mi' : '—') + '</td><td>' + esc(o.status) + '</td><td>' + fmt(o.created_at) + '</td></tr>'; }).join('');
+      openDrawer(
+        '<div class="row" style="justify-content:space-between"><div><span class="mono dim small">' + esc(d.id) + '</span><h2>HZ-' + esc(d.code) + ' <span class="st ' + esc(d.status) + '">' + esc(STATUS[d.status] || d.status) + '</span></h2></div><button class="btn sm" data-close>Close</button></div>' +
+        (NEED.indexOf(d.status) > -1 ? '<div class="need">Waiting for a driver · ' + waitMin(d) + ' min · offer round ' + (d.offer_round || 0) + '. Assign someone below or raise the pay.</div>' : '') +
+        (REQ.indexOf(d.status) > -1 ? '<div class="need">Not paid yet. Text the customer a pay link, then press <b>Mark paid · send to drivers</b>.</div>' : '') +
+        '<div class="box"><h3>Route</h3><dl class="kv">' +
+          '<dt>Pickup</dt><dd>' + esc(d.pickup_address) + (d.pickup_contact ? '<div class="small sub">' + esc(d.pickup_contact) + '</div>' : '') + (d.pickup_notes ? '<div class="small sub">📝 ' + esc(d.pickup_notes) + '</div>' : '') + '</dd>' +
+          '<dt>Drop-off</dt><dd>' + esc(d.dropoff_address) + (d.dropoff_contact ? '<div class="small sub">' + esc(d.dropoff_contact) + '</div>' : '') + (d.dropoff_notes ? '<div class="small sub">📝 ' + esc(d.dropoff_notes) + '</div>' : '') + '</dd>' +
+          '<dt>Trip</dt><dd>' + Number(d.miles).toFixed(1) + ' mi · ~' + d.est_minutes + ' min' + (d.long_haul ? ' · long distance · ' + d.transit_days + ' day(s)' : '') + '</dd>' +
+          '<dt>When</dt><dd>' + esc(SPEED[d.speed]) + (d.scheduled_for ? ' · ' + fmt(d.scheduled_for) : '') + ' · booked ' + fmt(d.created_at) + '</dd>' +
+          '<dt>Load</dt><dd>' + esc(d.item_description) + '<div class="small sub">' + esc(VEH[d.vehicle_type]) + ' · ' + esc(d.load_size) + (d.pallets ? ' · ' + d.pallets + ' pallets' : '') + (d.weight_lbs ? ' · ' + d.weight_lbs + ' lbs' : '') + (d.stairs_flights ? ' · ' + d.stairs_flights + ' flights' : '') + (d.needs_liftgate ? ' · liftgate' : '') + '</div></dd>' +
+        '</dl><div class="row" style="margin-top:10px"><a class="btn sm" href="' + esc(trackUrl) + '" target="_blank" rel="noopener">Open live tracking ↗</a><button class="btn sm" data-copy="' + esc(trackUrl) + '">Copy tracking link</button></div></div>' +
+        '<div class="grid2"><div class="box"><h3>Customer</h3><dl class="kv"><dt>Name</dt><dd>' + esc(d.customer_name) + '</dd>' + (d.company ? '<dt>Company</dt><dd>' + esc(d.company) + '</dd>' : '') + '<dt>Phone</dt><dd><a href="tel:' + esc(d.customer_phone) + '">' + esc(phone(d.customer_phone)) + '</a></dd>' + (d.customer_email ? '<dt>Email</dt><dd><a href="mailto:' + esc(d.customer_email) + '">' + esc(d.customer_email) + '</a></dd>' : '') + '</dl></div>' +
+        '<div class="box"><h3>Money</h3><dl class="kv"><dt>Price</dt><dd><b>' + money(d.total_cents) + '</b></dd><dt>Driver pay</dt><dd>' + money(d.driver_pay_cents) + (d.tip_cents ? ' + ' + money(d.tip_cents) + ' tip' : '') + '</dd><dt>Yours</dt><dd>' + money(d.total_cents - d.driver_pay_cents) + '</dd><dt>Paid</dt><dd>' + (d.paid_at ? '✓ ' + fmt(d.paid_at) : 'not yet') + '</dd>' + (d.driver_paid_at ? '<dt>Driver paid</dt><dd>✓ ' + fmt(d.driver_paid_at) + '</dd>' : '') + '</dl></div></div>' +
+        '<div class="box"><h3>Driver</h3>' + (d.driver_id ? '<div class="row"><span class="av">' + esc(((drv && drv.full_name) || '?').charAt(0)) + '</span><div><b>' + esc(drv ? drv.full_name : 'Driver') + '</b><div class="small dim">' + esc(drv && drv.vehicle ? [VEH[drv.vehicle.type], drv.vehicle.make, drv.vehicle.model, drv.vehicle.plate].filter(Boolean).join(' · ') : '') + (drv ? ' · seen ' + ago(drv.last_seen_at) : '') + '</div></div>' + (drv ? '<a class="btn sm" href="tel:' + esc(drv.phone) + '" style="margin-left:auto">Call</a><button class="btn sm" data-opendrv="' + esc(d.driver_id) + '">Profile</button>' : '') + '</div>' : '<p class="dim" style="margin:0">No driver yet.</p>') +
+          (canAssign ? '<div class="row" style="margin-top:12px"><select class="input" id="asgSel" style="flex:1;min-width:200px"><option value="">' + (d.driver_id ? 'Reassign to…' : 'Assign a driver…') + '</option>' + options.map(function (o) { var s = drvState(o.d); return '<option value="' + esc(o.d.user_id) + '">' + esc(o.d.full_name) + ' · ' + esc(VEH[o.d.vehicle.type]) + (o.mi != null ? ' · ' + o.mi.toFixed(1) + ' mi' : '') + ' · ' + (s === 'busy' ? 'busy' : o.d.online ? 'online' : 'offline') + '</option>'; }).join('') + '</select><input class="input" id="asgPay" type="number" min="0" step="1" placeholder="Pay $ (optional)" style="width:150px"><button class="btn pri" id="asgBtn">' + (d.driver_id ? 'Reassign' : 'Assign') + '</button></div>' : '') +
+        '</div>' +
+        (photos.length ? '<div class="box"><h3>Photo proof' + (d.received_by ? ' · received by ' + esc(d.received_by) : '') + '</h3><div class="photos">' + photos.map(function (p) { return '<a href="' + esc(p[0]) + '" target="_blank" rel="noopener"><img src="' + esc(p[0]) + '" alt="' + p[1] + '" loading="lazy"></a>'; }).join('') + '</div></div>' : '') +
+        (d.signature_url ? '<div class="box"><h3>✍️ Signed by ' + esc(d.received_by || 'receiver') + (d.signed_at ? ' · ' + esc(new Date(d.signed_at).toLocaleString()) : '') + '</h3><img src="' + esc(d.signature_url) + '" alt="Signature" style="background:#fff;border-radius:10px;max-width:100%;width:360px"></div>' : '') +
+        '<div class="box"><h3>Text from Hermzo</h3><div class="row"><select class="input" id="txTo" style="width:150px"><option value="customer">Customer</option>' + (d.driver_id ? '<option value="driver">Driver</option>' : '') + '</select><input class="input" id="txMsg" type="text" placeholder="Your driver is 10 minutes out…" style="flex:1;min-width:200px"><button class="btn" id="txBtn">Send text</button></div>' +
+          '<div class="row" style="margin-top:8px"><input class="input" id="noteMsg" type="text" placeholder="Internal note (only admins see this)" style="flex:1"><button class="btn" id="noteBtn">Add note</button></div></div>' +
+        '<div class="box"><h3>Actions</h3><div class="row">' +
+          (canSend ? '<button class="btn good" id="relBtn">Mark paid · send to drivers</button>' : '') +
+          (d.status !== 'delivered' && d.status !== 'cancelled' ? '<button class="btn bad" id="cxBtn">Cancel delivery…</button>' : '') +
+          (d.stripe_payment_intent ? '<span class="small dim">Stripe: ' + esc(d.stripe_payment_intent) + '</span>' : '') +
+        '</div></div>' +
+        '<div class="box"><h3>Timeline</h3><ul class="tl">' + (tl || '<li class="dim">Nothing yet</li>') + '</ul></div>' +
+        (offers ? '<div class="box"><h3>Who got this job</h3><div class="tscroll"><table class="t"><thead><tr><th>Driver</th><th>Pay</th><th>Away</th><th>Answer</th><th>When</th></tr></thead><tbody>' + offers + '</tbody></table></div></div>' : '')
+      );
+    }).catch(function (e) { openDrawer('<div class="row" style="justify-content:space-between"><h2>Delivery</h2><button class="btn sm" data-close>Close</button></div><div class="need">' + esc(e.message) + '</div>'); fail(e); });
+  }
+  $('panel').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !curJob) { if (b && b.dataset.opendrv) openDriver(b.dataset.opendrv); return; }
+    var id = curJob.id;
+    if (b.dataset.copy) { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy).then(function () { toast('Tracking link copied'); }); return; }
+    if (b.dataset.opendrv) { openDriver(b.dataset.opendrv); return; }
+    if (b.id === 'asgBtn') {
+      var drv = $('asgSel').value; if (!drv) { toast('Pick a driver', true); return; }
+      var pay = Math.round(Number($('asgPay').value) * 100) || undefined;
+      b.disabled = true; api('/admin/deliveries/' + id + '/assign', { driver_id: drv, pay_cents: pay }).then(function () { toast('Assigned — driver notified'); loadLive(); openJob(id); }).catch(fail).finally(function () { b.disabled = false; });
+    }
+    if (b.id === 'relBtn') { if (!confirm('Mark HZ-' + curJob.code + ' paid and send it to drivers?')) return; b.disabled = true; api('/admin/deliveries/' + id + '/release', {}).then(function () { toast('Sent to drivers'); loadLive(); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); }
+    if (b.id === 'cxBtn') {
+      var reason = prompt('Cancel HZ-' + curJob.code + '? Reason (shown in the log):', ''); if (reason === null) return;
+      var refund = curJob.stripe_payment_intent && confirm('Refund the customer in Stripe?');
+      var amt = refund ? prompt('Refund amount in $ (blank = full ' + money(curJob.total_cents) + '):', '') : '';
+      api('/admin/deliveries/' + id + '/cancel', { reason: reason, refund: !!refund, refund_cents: amt ? Math.round(Number(amt) * 100) : undefined }).then(function (r) { toast(r.refunded ? 'Cancelled and refunded' : 'Cancelled'); loadLive(); openJob(id); }).catch(fail);
+    }
+    if (b.id === 'txBtn') { var m = $('txMsg').value.trim(); if (!m) return; b.disabled = true; api('/admin/deliveries/' + id + '/text', { to: $('txTo').value, message: m }).then(function (r) { toast(r.ok ? 'Text sent' : 'Saved — texts are off until Twilio is set up'); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); }
+    if (b.id === 'noteBtn') { var n = $('noteMsg').value.trim(); if (!n) return; api('/admin/deliveries/' + id + '/note', { note: (NAME ? NAME + ': ' : '') + n }).then(function () { toast('Note added'); openJob(id); }).catch(fail); }
+  });
+
+  // ── drivers ──
+  var drivers = [], dStatus = 'pending', drvCache = {};
+  function docState(exp, photo) { if (!photo) return '<span class="dim">missing</span>'; if (!exp) return '<span class="sub">uploaded</span>'; var dleft = (new Date(exp) - Date.now()) / 864e5; return dleft < 0 ? '<span style="color:var(--red)">expired</span>' : dleft < 30 ? '<span style="color:var(--amber)">exp ' + esc(exp) + '</span>' : '<span style="color:#86EFAC">✓ ' + esc(exp) + '</span>'; }
+  function loadDrivers() {
+    var s = dStatus === 'rejected' ? 'rejected' : dStatus;
+    api('/admin/drivers?status=' + encodeURIComponent(s)).then(function (j) { drivers = j.drivers || []; renderDrivers(); }).catch(fail);
+    api('/admin/drivers?status=pending').then(function (j) { var n = (j.drivers || []).length; $('bDrv').textContent = n; $('bDrv').classList.toggle('hidden', !n); }).catch(function () {});
+  }
+  function renderDrivers() {
+    var q = $('dQ').value.trim().toLowerCase();
+    var rows = drivers.filter(function (d) { return !q || [d.full_name, d.phone, d.email, d.city].join(' ').toLowerCase().indexOf(q) > -1; });
+    $('dCount').textContent = rows.length + ' driver' + (rows.length === 1 ? '' : 's');
+    $('dRows').innerHTML = rows.length ? rows.map(function (d) {
+      return '<tr class="click" data-drv="' + esc(d.user_id) + '"><td><b>' + esc(d.full_name) + '</b><div class="small dim">' + esc(phone(d.phone)) + '</div></td><td>' + esc(cityName[d.city] || d.city || '—') + '</td><td><span class="st ' + (d.status === 'approved' ? 'delivered' : d.status === 'pending' ? 'searching' : d.status === 'applying' ? 'requested' : 'cancelled') + '">' + esc(d.status) + '</span>' + (d.online ? ' <span class="dot g"></span>' : '') + '</td><td>' + docState(d.license_expires, d.license_photo_path) + '</td><td>' + docState(d.insurance_expires, d.insurance_photo_path) + '</td><td>' + esc(d.background_status) + '</td><td>' + (d.payouts_enabled ? '<span style="color:#86EFAC">✓ bank</span>' : '<span class="dim">no bank</span>') + '</td><td>' + (d.completed || 0) + '</td><td>' + (d.reliability != null ? d.reliability : '—') + '</td></tr>';
+    }).join('') : '<tr><td colspan="9"><div class="empty">No drivers here.</div></td></tr>';
+  }
+  $('dSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; dStatus = b.dataset.s; qa('#dSeg button').forEach(function (x) { x.classList.toggle('on', x === b); }); loadDrivers(); });
+  $('dQ').addEventListener('input', renderDrivers);
+  $('dRows').addEventListener('click', function (e) { var r = e.target.closest('[data-drv]'); if (r) openDriver(r.dataset.drv); });
+
+  var curDrv = null;
+  function openDriver(id) {
+    curJob = null; openDrawer('<p class="dim">Loading driver…</p>');
+    api('/admin/drivers/' + encodeURIComponent(id)).then(function (r) {
+      var d = r.driver; curDrv = d;
+      var img = function (u, label) { return u ? '<div><div class="small dim" style="margin-bottom:4px">' + label + '</div><a href="' + esc(u) + '" target="_blank" rel="noopener"><img class="docimg" src="' + esc(u) + '" alt="' + label + '"></a></div>' : '<div class="empty">' + label + ' not uploaded</div>'; };
+      var vehicles = (r.vehicles || []).map(function (v) {
+        return '<div class="box"><div class="row" style="justify-content:space-between"><b>' + esc([v.year, v.make, v.model].filter(Boolean).join(' ') || VEH[v.type]) + '</b><span class="st ' + (v.status === 'approved' ? 'delivered' : v.status === 'pending' ? 'searching' : 'cancelled') + '">' + esc(v.status) + '</span></div><div class="small sub">' + esc(VEH[v.type]) + ' · ' + esc(v.color || '') + ' · plate ' + esc(v.plate || '—') + ' ' + esc(v.plate_state || '') + (v.has_liftgate ? ' · liftgate' : '') + (v.max_lbs ? ' · ' + v.max_lbs + ' lbs' : '') + (v.active ? ' · <b>active</b>' : '') + '</div>' +
+          '<div class="photos" style="margin-top:8px">' + (v.photo_urls || []).filter(Boolean).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="vehicle" loading="lazy"></a>'; }).join('') + '</div>' +
+          '<div class="row" style="margin-top:8px">' + (v.status !== 'approved' ? '<button class="btn sm good" data-veh="' + esc(v.id) + '" data-d="approve">Approve vehicle</button>' : '') + (v.status !== 'rejected' ? '<button class="btn sm bad" data-veh="' + esc(v.id) + '" data-d="reject">Reject</button>' : '') + '</div></div>';
+      }).join('');
+      openDrawer(
+        '<div class="row" style="justify-content:space-between"><div><h2>' + esc(d.full_name) + '</h2><div class="small sub">' + esc(phone(d.phone)) + ' · ' + esc(d.email || '') + ' · ' + esc(cityName[d.city] || d.city || '') + '</div></div><button class="btn sm" data-close>Close</button></div>' +
+        '<div class="box"><dl class="kv"><dt>Status</dt><dd><span class="st ' + (d.status === 'approved' ? 'delivered' : d.status === 'pending' ? 'searching' : 'cancelled') + '">' + esc(d.status) + '</span>' + (d.online ? ' · online' : '') + '</dd><dt>Applied</dt><dd>' + fmt(d.created_at) + '</dd>' + (d.approved_at ? '<dt>Approved</dt><dd>' + fmt(d.approved_at) + '</dd>' : '') +
+          '<dt>Deliveries</dt><dd>' + (d.completed || 0) + ' · reliability ' + d.reliability + ' · ' + (d.late_cancels || 0) + ' late drops · ' + (d.declines || 0) + ' declines</dd>' +
+          '<dt>Last seen</dt><dd>' + ago(d.last_seen_at) + '</dd><dt>Payouts</dt><dd>' + (d.payouts_enabled ? '✓ bank connected' : 'no bank yet') + '</dd>' +
+          '<dt>Contractor</dt><dd>' + (d.contractor_agreed_at ? '✓ signed ' + fmt(d.contractor_agreed_at) : 'not signed') + '</dd><dt>Training</dt><dd>' + (d.training_passed_at ? '✓ passed ' + fmt(d.training_passed_at) + (d.training_track ? ' · ' + esc(VEH[d.training_track] || d.training_track) : '') : 'not done') + '</dd><dt>Background</dt><dd>' + esc(d.background_status) + (d.background_consent_at ? ' · consented ' + fmt(d.background_consent_at) : '') + '</dd>' +
+          (d.rejection_reason ? '<dt>Reason</dt><dd>' + esc(d.rejection_reason) + '</dd>' : '') + '</dl></div>' +
+        '<div class="box"><h3>License &amp; insurance</h3><div class="grid2">' + img(d.license_url, 'Driver’s license · ' + esc(d.license_state || '') + ' exp ' + esc(d.license_expires || '—')) + img(d.insurance_url, 'Insurance · ' + esc(d.insurance_carrier || '') + ' exp ' + esc(d.insurance_expires || '—')) + '</div></div>' +
+        (d.usdot_number || d.authority_url ? '<div class="box"><h3>Federal authority</h3><dl class="kv"><dt>USDOT</dt><dd>' + esc(d.usdot_number || '—') + '</dd><dt>MC</dt><dd>' + esc(d.mc_number || '—') + '</dd><dt>Cargo ins.</dt><dd>' + (d.cargo_insurance_cents ? money(d.cargo_insurance_cents) : '—') + ' exp ' + esc(d.cargo_insurance_expires || '—') + '</dd><dt>Verified</dt><dd>' + (d.authority_verified ? '✓ ' + fmt(d.authority_verified_at) : 'no') + '</dd></dl>' + (d.authority_url ? img(d.authority_url, 'Authority / cargo certificate') : '') + '<div class="row" style="margin-top:8px"><button class="btn sm" data-auth="' + (d.authority_verified ? '0' : '1') + '">' + (d.authority_verified ? 'Remove verification' : 'Mark verified on FMCSA SAFER') + '</button></div></div>' : '') +
+        '<h3 style="margin-top:16px">Vehicles</h3>' + (vehicles || '<div class="empty">No vehicle added.</div>') +
+        '<div class="box"><h3>Decision</h3><div class="fgrid"><label class="f">Background check<select id="bgSel"><option value="">(no change)</option><option value="pending">pending</option><option value="clear">clear</option><option value="consider">consider</option><option value="failed">failed</option></select></label><label class="f">Reason (texted if rejecting)<input id="decReason" type="text"></label></div>' +
+          '<div class="row" style="margin-top:10px">' + (d.status !== 'approved' ? '<button class="btn good" data-dec="approve">Approve driver</button>' : '') + (['pending', 'applying'].indexOf(d.status) > -1 ? '<button class="btn bad" data-dec="reject">Reject</button>' : '') + (d.status === 'approved' ? '<button class="btn bad" data-dec="deactivate">Deactivate</button>' : '') + (d.status === 'deactivated' ? '<button class="btn" data-dec="reactivate">Reactivate</button>' : '') + '</div></div>' +
+        '<div class="box"><h3>Text driver</h3><div class="row"><input class="input" id="dTx" type="text" placeholder="Busy in Houston right now — go online for bonus pay" style="flex:1"><button class="btn" id="dTxBtn">Send</button></div></div>'
+      );
+    }).catch(function (e) { openDrawer('<div class="row" style="justify-content:space-between"><h2>Driver</h2><button class="btn sm" data-close>Close</button></div><div class="need">' + esc(e.message) + '</div>'); fail(e); });
+  }
+  $('panel').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || curJob || !curDrv) return;
+    var id = curDrv.user_id;
+    if (b.dataset.veh) api('/admin/vehicles/' + b.dataset.veh + '/decision', { decision: b.dataset.d }).then(function () { toast('Vehicle ' + b.dataset.d + 'd'); openDriver(id); }).catch(fail);
+    if (b.dataset.auth) api('/admin/drivers/' + id + '/authority', { verified: b.dataset.auth === '1' }).then(function () { toast('Saved'); openDriver(id); }).catch(fail);
+    if (b.dataset.dec) {
+      if (!confirm(b.textContent + '?')) return;
+      api('/admin/drivers/' + id + '/decision', { decision: b.dataset.dec, reason: $('decReason').value, background_status: $('bgSel').value || undefined }).then(function () { toast('Done — driver texted'); openDriver(id); loadDrivers(); }).catch(fail);
+    }
+    if (b.id === 'dTxBtn') { var m = $('dTx').value.trim(); if (!m) return; api('/admin/drivers/' + id + '/text', { message: m }).then(function (r) { toast(r.ok ? 'Text sent' : 'Texts are off until Twilio is set up', !r.ok); }).catch(fail); }
+  });
+
+  // ── deliveries list ──
+  var jobsAll = [], jStatus = '';
+  function loadJobs() { api('/admin/deliveries' + (jStatus ? '?status=' + encodeURIComponent(jStatus) : '')).then(function (j) { jobsAll = j.deliveries || []; renderJobs(); }).catch(fail); }
+  function renderJobs() {
+    var q = $('jQ').value.trim().toLowerCase();
+    var rows = jobsAll.filter(function (d) { return !q || [d.code, d.customer_name, d.customer_phone, d.company, d.pickup_address, d.dropoff_address].join(' ').toLowerCase().indexOf(q) > -1; });
+    $('jCount').textContent = rows.length + ' shown (latest 300)';
+    $('jRows').innerHTML = rows.length ? rows.map(function (d) {
+      return '<tr class="click" data-job="' + esc(d.id) + '"><td class="mono">HZ-' + esc(d.code) + '</td><td><span class="st ' + esc(d.status) + '">' + esc(STATUS[d.status] || d.status) + '</span></td><td>' + esc(SPEED[d.speed]) + '<div class="small dim">' + fmt(d.scheduled_for || d.created_at) + '</div></td><td class="small">' + esc(d.pickup_address) + '<div class="dim">→ ' + esc(d.dropoff_address) + '</div></td><td>' + esc(VEH[d.vehicle_type]) + '<div class="small dim">' + Number(d.miles).toFixed(1) + ' mi</div></td><td>' + esc(d.customer_name) + '<div class="small dim">' + esc(d.company || phone(d.customer_phone)) + '</div></td><td class="mono">' + money(d.total_cents) + '</td><td class="mono">' + money(d.driver_pay_cents) + '</td></tr>';
+    }).join('') : '<tr><td colspan="8"><div class="empty">No deliveries.</div></td></tr>';
+  }
+  $('jSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; jStatus = b.dataset.s; qa('#jSeg button').forEach(function (x) { x.classList.toggle('on', x === b); }); loadJobs(); });
+  $('jQ').addEventListener('input', renderJobs);
+  $('jRows').addEventListener('click', function (e) { var r = e.target.closest('[data-job]'); if (r) openJob(r.dataset.job); });
+
+  // ── overview ──
+  var ovRange = 1, daily = [];
+  function svgBars(series, key, fmtv) {
+    if (!series.length) return '<div class="dim small">No data yet.</div>';
+    var W = 560, H = 170, pad = 24, n = series.length, max = Math.max.apply(null, series.map(function (x) { return x[key] || 0; }).concat([1])), bw = (W - pad * 2) / n;
+    var bars = series.map(function (x, i) { var v = x[key] || 0, h = Math.round(v / max * (H - 44)); return '<rect x="' + (pad + i * bw + 1) + '" y="' + (H - 20 - h) + '" width="' + Math.max(2, bw - 3) + '" height="' + h + '" rx="2" fill="' + (i === n - 1 ? '#F97316' : '#3B4E8C') + '"><title>' + x.day + ': ' + fmtv(v) + '</title></rect>'; }).join('');
+    var labels = [0, Math.floor(n / 2), n - 1].map(function (i) { return '<text x="' + (pad + i * bw + bw / 2) + '" y="' + (H - 4) + '" fill="#64708F" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">' + series[i].day.slice(5) + '</text>'; }).join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '"><text x="' + pad + '" y="14" fill="#9AA6C2" font-size="11" font-family="IBM Plex Mono">max ' + fmtv(max) + '</text>' + bars + labels + '</svg>';
+  }
+  function barlist(el, obj, fmtv) {
+    var rows = Object.keys(obj).map(function (k) { return [k, obj[k]]; }).sort(function (a, b) { return b[1] - a[1]; }), max = rows.length ? rows[0][1] || 1 : 1;
+    $(el).innerHTML = rows.length ? rows.map(function (r) { return '<div class="r"><span>' + esc(r[0]) + '</span><span class="trk"><i style="width:' + Math.round(r[1] / max * 100) + '%"></i></span><span class="mono">' + fmtv(r[1]) + '</span></div>'; }).join('') : '<div class="dim small">No deliveries yet.</div>';
+  }
+  function loadOverview() {
+    Promise.all([api('/admin/daily?tz=' + new Date().getTimezoneOffset()), api('/admin/stats'), api('/admin/deliveries')]).then(function (r) {
+      daily = r[0].days || []; var stats = r[1], dels = r[2].deliveries || [];
+      var since = new Date(); since.setHours(0, 0, 0, 0); since = new Date(since.getTime() - (ovRange - 1) * 864e5);
+      var inRange = dels.filter(function (d) { return new Date(d.created_at) >= since; });
+      var done = inRange.filter(function (d) { return d.status === 'delivered'; });
+      var paid = inRange.filter(function (d) { return d.paid_at && d.status !== 'cancelled'; });
+      var gross = paid.reduce(function (a, d) { return a + d.total_cents; }, 0), pay = paid.reduce(function (a, d) { return a + d.driver_pay_cents; }, 0);
+      var tips = done.reduce(function (a, d) { return a + (d.tip_cents || 0); }, 0);
+      var c = live.counts || {};
+      $('ovNeed').innerHTML = (c.need_driver || c.requests) ? '<div class="need">' + (c.need_driver ? '<b>' + c.need_driver + '</b> deliver' + (c.need_driver > 1 ? 'ies need' : 'y needs') + ' a driver. ' : '') + (c.requests ? '<b>' + c.requests + '</b> request' + (c.requests > 1 ? 's' : '') + ' waiting for payment. ' : '') + '<a href="#live" data-go="live">Open Live →</a></div>' : '';
+      var tiles = [
+        ['Sales', money(gross), paid.length + ' paid deliveries · avg ' + money(paid.length ? gross / paid.length : 0), true],
+        ['Yours', money(gross - pay), 'sales − driver pay (before Stripe fees)', true],
+        ['Driver pay', money(pay), tips ? money(tips) + ' in tips on top' : '75–80% of each job'],
+        ['Deliveries', inRange.length, done.length + ' delivered · ' + inRange.filter(function (d) { return d.status === 'cancelled'; }).length + ' cancelled'],
+        ['Need driver now', c.need_driver || 0, (c.in_progress || 0) + ' in progress'],
+        ['Drivers online', c.drivers_online || 0, (c.drivers_free || 0) + ' free · ' + (c.drivers_approved || 0) + ' approved'],
+        ['To review', stats.drivers_pending || 0, 'driver applications'],
+        ['Long distance', inRange.filter(function (d) { return d.long_haul; }).length, 'trips over 150 mi'],
+      ];
+      $('ovStats').innerHTML = tiles.map(function (t) { return '<div class="stat' + (t[3] ? ' hl' : '') + '"><div class="n">' + esc(t[1]) + '</div><div class="l">' + t[0] + '</div><div class="s2">' + esc(t[2]) + '</div></div>'; }).join('');
+      $('chJobs').innerHTML = svgBars(daily, 'jobs', function (v) { return String(v); });
+      $('chGross').innerHTML = svgBars(daily, 'gross_cents', function (v) { return money(v); });
+      var byCity = {}, byVeh = {};
+      inRange.forEach(function (d) { var k = cityName[d.city] || d.city || 'Other'; byCity[k] = (byCity[k] || 0) + 1; var v = VEH[d.vehicle_type] || d.vehicle_type; byVeh[v] = (byVeh[v] || 0) + 1; });
+      barlist('byCity', byCity, String); barlist('byVeh', byVeh, String);
+    }).catch(fail);
+  }
+  $('ovSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; ovRange = +b.dataset.r; qa('#ovSeg button').forEach(function (x) { x.classList.toggle('on', x === b); }); loadOverview(); });
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); show(a.dataset.go); } });
+
+  // ── new delivery ──
+  var nbSize = 'medium', nbQuote = null;
+  $('nbSize').addEventListener('click', function (e) { var b = e.target.closest('.choice'); if (!b) return; nbSize = b.dataset.v; qa('#nbSize .choice').forEach(function (x) { x.classList.toggle('on', x === b); }); });
+  $('nbSpeed').addEventListener('change', function () { $('nbWhenWrap').hidden = this.value !== 'scheduled'; });
+  function nbForm() {
+    return { pickup_address: $('nbFrom').value.trim(), dropoff_address: $('nbTo').value.trim(), load_size: nbSize, pallets: +$('nbPal').value || 0, weight_lbs: +$('nbW').value || 0, speed: $('nbSpeed').value,
+      scheduled_for: $('nbSpeed').value === 'scheduled' && $('nbWhen').value ? new Date($('nbWhen').value).toISOString() : null, helpers: 0, stairs_flights: 0,
+      addons: { liftgate: $('nbLift').checked, pallet_jack: $('nbJack').checked, round_trip: $('nbRound').checked, signature: $('nbSig').checked, extra_stops: +$('nbStops').value || 0 } };
+  }
+  function pub(path, body) { return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); }); }
+  $('nbQuote').addEventListener('click', function () {
+    var f = nbForm(); if (!f.pickup_address || !f.dropoff_address) { toast('Enter both addresses', true); return; }
+    $('nbPrice').textContent = 'pricing…';
+    pub('/quote', f).then(function (j) { nbQuote = j; $('nbPrice').innerHTML = esc(j.quote.vehicle_label) + ' · ' + j.quote.miles + ' mi · <b>' + money(j.quote.total_cents) + '</b> <span class="dim">driver ' + money(j.quote.driver_pay_cents) + '</span>' + (j.long_haul ? ' · long distance' : ''); }).catch(function (e) { $('nbPrice').textContent = ''; toast(e.message, true); });
+  });
+  $('nbCreate').addEventListener('click', function () {
+    var f = nbForm();
+    Object.assign(f, { customer_name: $('nbName').value.trim(), customer_phone: $('nbPhone').value.trim(), customer_email: $('nbEmail').value.trim(), company: $('nbCo').value.trim(), item_description: $('nbItems').value.trim(), pickup_notes: $('nbPN').value.trim(), dropoff_notes: $('nbDN').value.trim(), agree: true });
+    if (!f.pickup_address || !f.dropoff_address || !f.customer_name || !f.customer_phone || !f.item_description) { toast('Fill addresses, name, mobile and what’s being picked up', true); return; }
+    var b = this; b.disabled = true;
+    pub('/book', f).then(function (j) {
+      $('nbOut').innerHTML = '<div class="need">Created <b>HZ-' + esc(j.code) + '</b>. ' + (j.checkout_url ? 'Payment link: <a href="' + esc(j.checkout_url) + '" target="_blank" rel="noopener">open</a> <button class="btn sm" data-copy2="' + esc(j.checkout_url) + '">Copy pay link</button>' : 'Take payment, then press <b>Mark paid · send to drivers</b>.') + ' <button class="btn sm" data-openjob="' + esc(j.id) + '">Open delivery</button></div>';
+      loadLive();
+    }).catch(function (e) { toast(e.message, true); }).finally(function () { b.disabled = false; });
+  });
+  $('nbOut').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.openjob) openJob(b.dataset.openjob); if (b.dataset.copy2) navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy2).then(function () { toast('Pay link copied'); }); });
+
+  // ── customers ──
+  var customers = [];
+  function loadCustomers() { api('/admin/customers').then(function (j) { customers = j.customers || []; renderCustomers(); }).catch(fail); }
+  function renderCustomers() {
+    var q = $('cQ').value.trim().toLowerCase();
+    var rows = customers.filter(function (c) { return !q || [c.name, c.company, c.phone, c.email].join(' ').toLowerCase().indexOf(q) > -1; });
+    $('cRows').innerHTML = rows.length ? rows.map(function (c) { return '<tr class="click" data-cq="' + esc(String(c.phone || '').replace(/\D/g, '').slice(-10)) + '"><td><b>' + esc(c.name) + '</b><div class="small dim">' + esc(c.email || '') + '</div></td><td>' + esc(c.company || '—') + '</td><td>' + esc(phone(c.phone)) + '</td><td>' + c.jobs + '</td><td>' + c.delivered + '</td><td class="mono">' + money(c.spent_cents) + '</td><td>' + fmt(c.last_at) + '<div class="small dim mono">HZ-' + esc(c.last_code) + '</div></td></tr>'; }).join('') : '<tr><td colspan="7"><div class="empty">No customers yet.</div></td></tr>';
+  }
+  $('cQ').addEventListener('input', renderCustomers);
+  $('cRows').addEventListener('click', function (e) { var r = e.target.closest('[data-cq]'); if (!r) return; jStatus = ''; qa('#jSeg button').forEach(function (x, i) { x.classList.toggle('on', i === 0); }); $('jQ').value = r.dataset.cq; show('jobs'); });
+
+  // ── activity ──
+  function loadActivity() {
+    api('/admin/activity').then(function (j) {
+      $('actList').innerHTML = (j.events || []).map(function (e) {
+        return '<li class="' + (e.kind === 'note' ? 'note' : '') + '"><a href="#" data-openjob="' + esc(e.delivery_id) + '" class="mono">HZ-' + esc(e.code || '?') + '</a> · ' + esc(e.kind === 'status' ? (STATUS[e.status] || e.status) : e.kind === 'arriving' ? 'Driver about a mile from drop-off' : e.note || e.kind) + (e.kind === 'status' && e.note ? ' <span class="dim">· ' + esc(e.note) + '</span>' : '') + ' <span class="dim">· ' + esc(e.customer_name || '') + '</span><time>' + fmt(e.created_at) + ' · ' + ago(e.created_at) + '</time></li>';
+      }).join('') || '<li class="dim">Nothing yet.</li>';
+    }).catch(fail);
+  }
+  $('actRefresh').addEventListener('click', loadActivity);
+  $('actList').addEventListener('click', function (e) { var a = e.target.closest('[data-openjob]'); if (a) { e.preventDefault(); openJob(a.dataset.openjob); } });
+
+  // ── settings ──
+  function loadSettings() {
+    api('/admin/cities').then(function (j) {
+      $('cityList').innerHTML = (j.cities || []).map(function (c) { return '<div class="drv-row" style="cursor:default"><div style="flex:1"><b>' + esc(c.name) + '</b> <span class="dim">' + esc(c.state) + ' · ' + c.radius_mi + ' mi radius</span></div><label class="switch"><input type="checkbox" data-city="' + esc(c.code) + '"' + (c.open ? ' checked' : '') + '> <span class="small">' + (c.open ? 'Open' : 'Closed') + '</span></label></div>'; }).join('');
+    }).catch(fail);
+    fetch(API + '/health').then(function (r) { return r.json(); }).then(function (h) {
+      $('sysKv').innerHTML = '<dt>Server</dt><dd>' + (h.ok ? '✓ online' : '✗') + '</dd><dt>Card payments</dt><dd>' + (h.payments ? '✓ Stripe on' : 'off — bookings come in as requests') + '</dd><dt>API</dt><dd class="mono small">' + esc(API) + '</dd><dt>Signed in as</dt><dd>' + esc(NAME || 'admin') + '</dd>';
+    }).catch(function () {});
+  }
+  $('cityList').addEventListener('change', function (e) { var i = e.target.closest('[data-city]'); if (!i) return; api('/admin/cities/' + i.dataset.city, { open: i.checked }).then(function () { toast(i.checked ? 'City opened' : 'City closed'); loadSettings(); loadCities(); }).catch(fail); });
+
+  // ── global search ──
+  $('gSearch').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var q = this.value.trim().replace(/^hz-?/i, '').toLowerCase(); if (!q) return;
+    var hit = live.jobs.filter(function (j) { return String(j.code).toLowerCase() === q; })[0];
+    if (hit) { openJob(hit.id); return; }
+    jStatus = ''; qa('#jSeg button').forEach(function (x, i) { x.classList.toggle('on', i === 0); }); $('jQ').value = q; show('jobs');
+  });
+
+  function loadCities() { return api('/admin/cities').then(function (j) { (j.cities || []).forEach(function (c) { cityName[c.code] = c.name; }); }).catch(function () {}); }
 
   function start() {
-    call('/admin/stats').then(function (j) {
-      if (j._status === 401) { $('login').hidden = false; $('app').hidden = true; $('loginErr').textContent = key ? 'That key didn’t work.' : ''; return; }
-      $('login').hidden = true; $('app').hidden = false; renderStats(j);
-      call('/admin/drivers?status=approved').then(function (d) { approvedDrivers = d.drivers || []; });
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden'); paintAlert();
+    loadCities().then(function () {
+      var first = (location.hash || '#live').slice(1);
+      show(['live', 'overview', 'book', 'jobs', 'drivers', 'customers', 'activity', 'settings'].indexOf(first) > -1 ? first : 'live');
+      loadLive(); loadDrivers();
+      clearInterval(liveTimer); liveTimer = setInterval(function () { if (!document.hidden) loadLive(); }, 8000);
+      setInterval(function () { if (!document.hidden) loadDrivers(); }, 60000);
     });
+    var t = new Date(); t.setDate(t.getDate() + 1); t.setHours(9, 0, 0, 0); $('nbWhen').value = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   }
-  $('login').addEventListener('submit', function (e) { e.preventDefault(); key = $('key').value.trim(); sessionStorage.setItem('hzKey', key); start(); });
 
-  function renderStats(s) {
-    $('stats').innerHTML = [['Jobs this week', s.week_jobs], ['Delivered', s.week_delivered], ['Gross', money(s.week_gross_cents)], ['You kept', money(s.week_margin_cents)], ['Drivers online', s.drivers_online], ['Drivers to review', s.drivers_pending]]
-      .map(function (x) { return '<div><span class="muted">' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('');
-  }
-  function loadStats() { call('/admin/stats').then(renderStats); }
-
-  // ---- drivers
-  $('dFilter').addEventListener('change', loadDrivers);
-  function loadDrivers() {
-    call('/admin/drivers' + ($('dFilter').value ? '?status=' + $('dFilter').value : '')).then(function (j) {
-      $('dRows').innerHTML = (j.drivers || []).map(function (d) {
-        return '<tr class="click" data-id="' + esc(d.user_id) + '"><td>' + esc(d.full_name) + '</td><td>' + esc(d.city) + '</td><td>' + esc(d.phone) + '</td><td><span class="pill">' + esc(d.status) + '</span></td><td>' + esc(d.background_status) + '</td><td>' + esc(d.completed) + '</td></tr>';
-      }).join('') || '<tr><td colspan="6" class="muted">Nobody here.</td></tr>';
-    });
-  }
-  $('dRows').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) openDriver(tr.getAttribute('data-id')); });
-  function img(u, alt) { return u ? '<a href="' + esc(u) + '" target="_blank"><img src="' + esc(u) + '" alt="' + esc(alt) + '"></a>' : ''; }
-  function openDriver(id) {
-    call('/admin/drivers/' + id).then(function (j) {
-      var d = j.driver; if (!d) return;
-      var h = '<h2>' + esc(d.full_name) + ' <span class="pill">' + esc(d.status) + '</span></h2>' +
-        '<p class="muted">' + esc(d.phone) + ' · ' + esc(d.email) + ' · ' + esc(d.city) + ' · reliability ' + esc(d.reliability) + ' · ' + esc(d.completed) + ' jobs · ' + esc(d.late_cancels) + ' late drops</p>' +
-        '<h3>License</h3><p>' + esc(d.license_state) + ' · expires ' + esc(d.license_expires) + '</p><div class="docs">' + img(d.license_url, 'License') + '</div>' +
-        '<h3>Insurance</h3><p>' + esc(d.insurance_carrier) + ' · policy ' + esc(d.insurance_policy) + ' · expires ' + esc(d.insurance_expires) + '</p><div class="docs">' + img(d.insurance_url, 'Insurance card') + '</div>' +
-        '<h3>Long-distance authority</h3>' + (d.usdot_number ? '<p>USDOT ' + esc(d.usdot_number) + (d.mc_number ? ' · MC ' + esc(d.mc_number) : '') + ' · cargo insurance ' + money(d.cargo_insurance_cents) + ' until ' + esc(d.cargo_insurance_expires) + ' · <b>' + (d.authority_verified ? 'VERIFIED' : 'not verified') + '</b> · <a target="_blank" href="https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot&query_param=USDOT&query_string=' + encodeURIComponent(d.usdot_number) + '">Check on FMCSA SAFER</a></p><div class="docs">' + img(d.authority_url, 'Authority or cargo insurance') + '</div><div class="actions"><button class="btn small" data-auth="1">Verify authority</button><button class="btn small ghost" data-auth="0">Remove verification</button></div>' : '<p class="muted">None added. Needed only for loads that cross state lines.</p>') +
-        '<p>Contractor agreement: ' + (d.contractor_agreed_at ? fmt(d.contractor_agreed_at) : 'no') + ' · Background consent: ' + (d.background_consent_at ? fmt(d.background_consent_at) : 'no') + ' · Payouts: ' + (d.payouts_enabled ? 'set up' : 'not yet') + '</p>' +
-        (j.vehicles || []).map(function (v) {
-          return '<h3>' + esc([v.year, v.make, v.model].join(' ')) + ' <span class="pill">' + esc(v.type) + '</span> <span class="pill">' + esc(v.status) + '</span></h3><p>' + esc(v.color) + ' · plate ' + esc(v.plate) + ' ' + esc(v.plate_state) + (v.has_liftgate ? ' · liftgate' : '') + (v.cargo_length_ft ? ' · ' + esc(v.cargo_length_ft) + ' ft' : '') + '</p><div class="docs">' + (v.photo_urls || []).map(function (u) { return img(u, 'Vehicle photo'); }).join('') + '</div>' +
-            '<div class="actions"><button class="btn small" data-veh="' + esc(v.id) + '" data-d="approve">Approve vehicle</button><button class="btn small ghost" data-veh="' + esc(v.id) + '" data-d="reject">Reject vehicle</button></div>';
-        }).join('') +
-        '<label style="max-width:260px">Checkr result<select id="bg"><option value="">(no change)</option><option value="pending">Pending</option><option value="clear">Clear</option><option value="consider">Consider</option><option value="failed">Failed</option></select></label>' +
-        '<label>Note to driver (sent if rejected)<input id="reason"></label>' +
-        '<div class="actions"><button class="btn" data-dec="approve">Approve driver</button><button class="btn ghost" data-dec="reject">Reject</button><button class="btn ghost" data-dec="deactivate">Deactivate</button><button class="btn ghost" data-dec="reactivate">Reactivate</button></div>';
-      $('dDetail').innerHTML = h; $('dDetail').hidden = false; $('dDetail').dataset.id = id; $('dDetail').scrollIntoView({ behavior: 'smooth' });
-    });
-  }
-  $('dDetail').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    var id = $('dDetail').dataset.id;
-    if (b.dataset.veh) return call('/admin/vehicles/' + b.dataset.veh + '/decision', { decision: b.dataset.d }).then(function () { openDriver(id); });
-    if (b.dataset.auth) return call('/admin/drivers/' + id + '/authority', { verified: b.dataset.auth === '1' }).then(function (j) { $('err').textContent = j._ok ? '' : (j.error || 'Failed'); openDriver(id); });
-    if (b.dataset.dec) {
-      if (b.dataset.dec !== 'approve' && !confirm(b.dataset.dec + ' this driver?')) return;
-      call('/admin/drivers/' + id + '/decision', { decision: b.dataset.dec, reason: $('reason').value, background_status: $('bg').value || undefined }).then(function (j) {
-        $('err').textContent = j._ok ? '' : (j.error || 'Failed'); openDriver(id); loadDrivers();
-      });
-    }
-  });
-
-  // ---- deliveries
-  $('jFilter').addEventListener('change', loadJobs);
-  function loadJobs() {
-    call('/admin/deliveries' + ($('jFilter').value ? '?status=' + $('jFilter').value : '')).then(function (j) {
-      $('jRows').innerHTML = (j.deliveries || []).map(function (d) {
-        return '<tr class="click" data-id="' + esc(d.id) + '"><td>HZ-' + esc(d.code) + '</td><td>' + (d.speed === 'scheduled' ? fmt(d.scheduled_for) : esc(d.speed.toUpperCase())) + '</td><td>' + esc(d.pickup_address) + '<br>→ ' + esc(d.dropoff_address) + '</td><td>' + esc(d.vehicle_type) + (d.long_haul ? ' <span class="pill">LONG ' + Math.round(d.miles) + ' mi</span>' : '') + (d.interstate ? ' <span class="pill">' + esc(d.pickup_state) + '→' + esc(d.dropoff_state) + '</span>' : '') + '</td><td>' + money(d.total_cents) + '</td><td>' + money(d.driver_pay_cents) + '</td><td><span class="pill">' + esc(d.status) + '</span></td></tr>';
-      }).join('') || '<tr><td colspan="7" class="muted">Nothing here.</td></tr>';
-    });
-  }
-  $('jRows').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) openJob(tr.getAttribute('data-id')); });
-  function openJob(id) {
-    call('/admin/deliveries/' + id).then(function (j) {
-      var d = j.delivery; if (!d) return;
-      var opts = approvedDrivers.map(function (x) { return '<option value="' + esc(x.user_id) + '">' + esc(x.full_name) + ' · ' + esc(x.city) + (x.online ? ' · online' : '') + '</option>'; }).join('');
-      $('jDetail').innerHTML = '<h2>HZ-' + esc(d.code) + ' <span class="pill">' + esc(d.status) + '</span></h2>' +
-        '<p><b>' + esc(d.customer_name) + '</b>' + (d.company ? ' · ' + esc(d.company) : '') + ' · ' + esc(d.customer_phone) + ' · ' + esc(d.customer_email) + '</p>' +
-        '<p><b>Pickup:</b> ' + esc(d.pickup_address) + (d.pickup_contact ? ' · ' + esc(d.pickup_contact) : '') + (d.pickup_notes ? '<br><i>' + esc(d.pickup_notes) + '</i>' : '') + '</p>' +
-        '<p><b>Drop-off:</b> ' + esc(d.dropoff_address) + (d.dropoff_contact ? ' · ' + esc(d.dropoff_contact) : '') + (d.dropoff_notes ? '<br><i>' + esc(d.dropoff_notes) + '</i>' : '') + '</p>' +
-        '<p><b>Load:</b> ' + esc(d.item_description) + ' · ' + esc(d.load_size) + (d.pallets ? ' · ' + d.pallets + ' pallets' : '') + (d.weight_lbs ? ' · ' + d.weight_lbs + ' lbs' : '') + ' · ' + esc(d.vehicle_type) + (d.needs_liftgate ? ' (liftgate)' : '') + '</p>' +
-        '<p><b>Price:</b> ' + money(d.total_cents) + ' · driver ' + money(d.driver_pay_cents) + ' · ' + esc(d.miles) + ' mi · ~' + esc(d.est_minutes) + ' min · paid: ' + (d.paid_at ? fmt(d.paid_at) : 'no') + '</p>' +
-        '<div class="docs">' + (d.pickup_urls || []).concat(d.dropoff_urls || []).map(function (u) { return img(u, 'Proof photo'); }).join('') + '</div>' +
-        '<p class="muted">Offers: ' + (j.offers || []).map(function (o) { return esc(o.status) + ' (' + esc(o.distance_mi) + ' mi)'; }).join(', ') + '</p>' +
-        '<div class="actions">' +
-        (['requested', 'pending_payment', 'unassigned'].indexOf(d.status) > -1 ? '<button class="btn" data-act="release">Paid · send to drivers</button>' : '') +
-        (!d.driver_id && d.status !== 'cancelled' && d.status !== 'delivered' ? '<select id="assignTo" style="max-width:280px">' + opts + '</select><button class="btn ghost" data-act="assign">Assign driver</button>' : '') +
-        (d.status !== 'delivered' && d.status !== 'cancelled' ? '<button class="btn ghost" data-act="cancel">Cancel + refund</button>' : '') +
-        '<a class="btn ghost" target="_blank" href="/track/?id=' + esc(d.id) + '&t=' + esc(d.track_token) + '">Tracking page</a></div>';
-      $('jDetail').hidden = false; $('jDetail').dataset.id = id; $('jDetail').scrollIntoView({ behavior: 'smooth' });
-    });
-  }
-  $('jDetail').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-act]'); if (!b) return;
-    var id = $('jDetail').dataset.id, act = b.dataset.act, body = {};
-    if (act === 'assign') body.driver_id = $('assignTo').value;
-    if (act === 'cancel') { if (!confirm('Cancel this job and refund the customer?')) return; body.refund = true; }
-    call('/admin/deliveries/' + id + '/' + act, body).then(function (j) { $('err').textContent = j._ok ? '' : (j.error || 'Failed'); openJob(id); loadJobs(); });
-  });
-
-  if (key) start(); else { $('login').hidden = false; }
+  if (KEY) { api('/admin/live').then(start).catch(function (e) { showLogin(e.auth ? '' : e.message); }); } else showLogin('');
 })();
 </script>
 </body>

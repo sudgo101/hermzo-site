@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /track/
+Disallow: /book/thanks/
+
+Sitemap: https://hermzo.com/sitemap.xml
+Sitemap: https://hermzo.com/sitemap-core.xml
+Sitemap: https://hermzo.com/sitemap-houston.xml
+Sitemap: https://hermzo.com/sitemap-dallas.xml
+Sitemap: https://hermzo.com/sitemap-austin.xml

@@ -2,43 +2,131 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Track your delivery · Hermzo</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1230">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/hermzo.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  body{background:#F1F5F9}
+  .top{background:#0A1230;border-bottom:0}.top .brand{color:#fff}
+  .tk{max-width:760px;margin:0 auto;padding:0 0 48px}
+  .mapwrap{position:relative;background:#000}
+  #map{height:min(58vh,520px);margin:0;border:0;border-radius:0;background:#000}
+  .leaflet-tile-pane{filter:brightness(.95) contrast(1.45) saturate(.8)}
+  .leaflet-overlay-pane img.leaflet-tile{filter:brightness(1.4)}
+  .leaflet-control-attribution{background:rgba(0,0,0,.6)!important;color:#9CA3AF!important}.leaflet-control-attribution a{color:#D1D5DB!important}
+  .eta{position:absolute;left:12px;right:12px;top:12px;z-index:500;background:#000;border:1px solid #1F2937;color:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+  .eta .big{font-family:'Space Grotesk';font-size:1.6rem;line-height:1;font-weight:700}
+  .eta .lbl{font-size:.88rem;color:#CBD5E1}
+  .eta .pulse{width:12px;height:12px;border-radius:50%;background:#22C55E;flex:none;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:beat 1.6s infinite}
+  .eta.stale .pulse{background:#F59E0B;animation:none}
+  .eta.idle .pulse{background:#94A3B8;animation:none}
+  @keyframes beat{70%{box-shadow:0 0 0 12px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  .fresh{position:absolute;right:12px;bottom:12px;z-index:500;background:rgba(10,18,48,.82);color:#E2E8F0;font:500 .76rem 'IBM Plex Mono',monospace;border-radius:999px;padding:5px 10px}
+  .recenter{position:absolute;left:12px;bottom:12px;z-index:500;background:#111;color:#fff;border:1px solid #333!important;border:0;border-radius:999px;padding:8px 14px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+  .panel{background:#fff;border-radius:22px 22px 0 0;margin-top:-18px;position:relative;z-index:600;padding:22px 18px 8px}
+  .code{font:600 .8rem 'IBM Plex Mono',monospace;color:#64748B;letter-spacing:.06em}
+  .ttl{font-size:1.5rem;margin:4px 0 2px}
+  .bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 6px}
+  .bar i{height:6px;border-radius:6px;background:#E2E8F0}
+  .bar i.on{background:#F97316}
+  .bar i.now{background:linear-gradient(90deg,#F97316 50%,#FED7AA 50%);background-size:200% 100%;animation:slide 1.4s linear infinite}
+  @keyframes slide{from{background-position:100% 0}to{background-position:0 0}}
+  .barl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:.72rem;color:#64748B;text-align:center}
+  .drv{display:flex;align-items:center;gap:12px;border:1px solid #E2E8F0;border-radius:16px;padding:12px;margin:16px 0}
+  .drv .av{width:46px;height:46px;border-radius:50%;background:#0F1B3D;color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.1rem;flex:none}
+  .drv b{display:block;font-family:'Space Grotesk';font-size:1.1rem}
+  .drv small{color:#475569}
+  .drv .plate{margin-left:auto;font:600 .9rem 'IBM Plex Mono',monospace;border:2px solid #0F1B3D;border-radius:8px;padding:4px 8px;color:#0F1B3D}
+  .stops{position:relative;margin:8px 0 0;padding:0;list-style:none}
+  .stops li{position:relative;padding:0 0 16px 30px}
+  .stops li:before{content:"";position:absolute;left:6px;top:20px;bottom:-2px;width:2px;background:#E2E8F0}
+  .stops li:last-child:before{display:none}
+  .stops li i{position:absolute;left:0;top:4px;width:14px;height:14px;border-radius:50%;background:#0F1B3D;border:3px solid #fff;box-shadow:0 0 0 2px #0F1B3D}
+  .stops li.drop i{background:#F97316;box-shadow:0 0 0 2px #F97316}
+  .stops b{font-size:.8rem;color:#64748B;text-transform:uppercase;letter-spacing:.06em;display:block}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+  .meta span{background:#F1F5F9;border-radius:999px;padding:5px 11px;font-size:.85rem;font-weight:500}
+  .sec{padding:18px;background:#fff;margin-top:10px}
+  .sec h2{font-size:1.15rem;margin:0 0 10px}
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .photos a{position:relative;display:block}
+  .photos img{width:100%;height:140px;object-fit:cover;border-radius:12px;display:block}
+  .photos em{position:absolute;left:8px;top:8px;font:600 .68rem 'IBM Plex Mono',monospace;background:rgba(10,18,48,.8);color:#fff;border-radius:6px;padding:2px 6px;font-style:normal}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .acts .btn{flex:1}
+  .done-banner{background:#DCFCE7;color:#14532D;border-radius:16px;padding:14px 16px;font-weight:600;margin-top:14px}
+  .vanicon{transition:transform .2s linear;transform-origin:50% 50%}
+  .leaflet-container{font-family:Inter,sans-serif}
+  @media (min-width:780px){.panel{border-radius:22px;margin:-18px 12px 0}.sec{border-radius:18px;margin:10px 12px 0}}
+.leaflet-bar a{background:#111!important;color:#fff!important;border-color:#2a2a2a!important}.leaflet-bar a:hover{background:#1f1f1f!important}.leaflet-bar{border:1px solid #2a2a2a!important}
+.sigbox{margin-top:14px;padding:14px;border-radius:14px;background:#fff;color:#0F1B3D}
+.sigbox img{display:block;width:100%;max-width:420px;height:auto;border-bottom:1px solid #CBD5E1}
+.siglbl{margin:0 0 6px;font-size:.92rem}.sigat{margin:8px 0 0;font-size:.82rem;color:#475569}
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap row">
-  <a href="/" class="brand" aria-label="Hermzo home"><svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0F1B3D"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#F97316" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg><span>hermzo</span></a>
+  <a href="/" class="brand" aria-label="Hermzo home"><svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg><span>hermzo</span></a>
+  <span style="color:#94A3B8;font:500 .8rem 'IBM Plex Mono',monospace">LIVE TRACKING</span>
 </div></header>
-<main class="wrap" style="max-width:720px;padding-top:28px;padding-bottom:48px">
-  <p id="paidNote" class="status" hidden>Payment received. Thank you!</p>
-  <h1 id="title" style="font-size:2rem">Your delivery</h1>
-  <p><span class="status" id="status">Loading…</span></p>
-  <p class="err" id="err" role="alert"></p>
-  <div class="card" id="driverCard" hidden>
-    <h3 id="driverName"></h3>
-    <p class="muted" id="driverVeh" style="margin:0"></p>
+
+<main class="tk">
+  <div class="mapwrap" id="mapwrap" hidden>
+    <div id="map"></div>
+    <div class="eta idle" id="eta"><span class="pulse"></span><div><div class="big" id="etaBig">—</div><div class="lbl" id="etaLbl">Loading…</div></div></div>
+    <button class="recenter" id="recenter" type="button">Re-center</button>
+    <span class="fresh" id="fresh" hidden></span>
   </div>
-  <div id="map" hidden></div>
-  <div class="card">
-    <p style="margin:0"><b>Pickup</b><br><span id="from"></span></p>
-    <p style="margin:12px 0 0"><b>Drop-off</b><br><span id="to"></span></p>
-    <p class="muted" style="margin:12px 0 0" id="meta"></p>
+
+  <div class="panel">
+    <p id="paidNote" class="status" hidden>Payment received. Thank you!</p>
+    <span class="code" id="code">HERMZO DELIVERY</span>
+    <h1 class="ttl" id="status">Loading…</h1>
+    <p class="err" id="err" role="alert" style="margin:0"></p>
+    <div class="bar" id="bar"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="barl"><span>Booked</span><span>Driver</span><span>Pickup</span><span>On the way</span><span>Delivered</span></div>
+
+    <div class="drv" id="driverCard" hidden>
+      <span class="av" id="driverAv">H</span>
+      <div><b id="driverName"></b><small id="driverVeh"></small></div>
+      <span class="plate" id="plate" hidden></span>
+    </div>
+
+    <ul class="stops" style="margin-top:16px">
+      <li><i></i><b>Pickup</b><span id="from"></span></li>
+      <li class="drop"><i></i><b>Drop-off</b><span id="to"></span></li>
+    </ul>
+    <div class="meta" id="meta"></div>
+    <div class="done-banner" id="doneBanner" hidden></div>
   </div>
-  <div id="proof" hidden>
-    <h2 style="margin-top:28px">Photo proof</h2>
-    <p class="muted" id="recv"></p>
-    <div id="photos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px"></div>
+
+  <div class="sec" id="proof" hidden>
+    <h2>Photo proof</h2>
+    <div class="photos" id="photos"></div>
+    <div class="sigbox" id="sigbox" hidden>
+      <p class="siglbl">✍️ Signed for by <b id="sigName"></b></p>
+      <img id="sigImg" alt="Receiver's signature">
+      <p class="sigat" id="sigAt"></p>
+    </div>
   </div>
-  <h2 style="margin-top:28px">Timeline</h2>
-  <ul class="timeline" id="timeline"></ul>
-  <button class="btn ghost" id="cancelBtn" hidden>Cancel delivery</button>
-  <p class="fine">Questions? Email <a href="mailto:support@hermzo.com">support@hermzo.com</a> with your code.</p>
+
+  <div class="sec">
+    <h2>Timeline</h2>
+    <ul class="timeline" id="timeline"></ul>
+    <div class="acts">
+      <button class="btn ghost" id="shareBtn" type="button">Share tracking link</button>
+      <button class="btn ghost" id="cancelBtn" hidden type="button">Cancel delivery</button>
+    </div>
+    <p class="fine">Questions? Email <a href="mailto:support@hermzo.com">support@hermzo.com</a> with your code.</p>
+  </div>
 </main>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
@@ -46,50 +134,163 @@
   var q = new URLSearchParams(location.search), id = q.get('id'), t = q.get('t');
   var $ = function (x) { return document.getElementById(x); };
   if (q.get('paid')) $('paidNote').hidden = false;
-  var map, markers = {}, fitted = false, shownPhotos = 0;
+  var ACTIVE = ['assigned', 'to_pickup', 'at_pickup', 'picked_up', 'to_dropoff'];
+  var STEP = { requested: 0, pending_payment: 0, searching: 0, unassigned: 0, assigned: 1, to_pickup: 1, at_pickup: 2, picked_up: 3, to_dropoff: 3, delivered: 5, cancelled: -1 };
+  var map, layers = {}, van = null, vanEl = null, trailLine = null, aimLine = null, userMoved = false, firstFit = false;
+  var anim = null, lastLoc = null, lastSeenAt = null, shownPhotos = '', timer = null, data = null;
+
   function fmt(iso) { return new Date(iso).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
-  function marker(key, lat, lng, color, label) {
-    if (lat == null) return;
-    var icon = L.divIcon({ className: '', html: '<div style="width:18px;height:18px;border-radius:50%;background:' + color + ';border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>', iconSize: [18, 18] });
-    if (markers[key]) markers[key].setLatLng([lat, lng]); else markers[key] = L.marker([lat, lng], { icon: icon, title: label }).addTo(map).bindTooltip(label);
+  function time(iso) { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  function money(c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function pin(color, label) {
+    return L.divIcon({ className: '', iconSize: [30, 38], iconAnchor: [15, 36],
+      html: '<svg width="30" height="38" viewBox="0 0 30 38"><path d="M15 37s13-12.4 13-22A13 13 0 0 0 2 15c0 9.6 13 22 13 22z" fill="' + color + '" stroke="#000" stroke-width="2"/><text x="15" y="19.5" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="11" fill="' + (color === '#FFFFFF' ? '#000' : '#fff') + '">' + label + '</text></svg>' });
   }
+  function vanIcon() {
+    return L.divIcon({ className: '', iconSize: [64, 64], iconAnchor: [32, 32],
+      html: '<div style="position:relative;width:64px;height:64px;border-radius:50%;background:rgba(249,115,22,.16)"><div class="vanicon" style="position:absolute;left:19px;top:7px;width:26px;height:50px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))"><svg width="26" height="49" viewBox="0 0 40 76" ><ellipse cx="20" cy="40" rx="19" ry="36" fill="rgba(0,0,0,.35)"/><rect x="1.5" y="12" width="4" height="6" rx="1.5" fill="#0F1B3D"/><rect x="34.5" y="12" width="4" height="6" rx="1.5" fill="#0F1B3D"/><rect x="6" y="3" width="28" height="22" rx="8" fill="#F97316" stroke="#fff" stroke-width="1.5"/><path d="M9.5 10 Q20 6 30.5 10 L29.5 15.5 Q20 13 10.5 15.5Z" fill="#0F1B3D"/><rect x="4" y="24" width="32" height="49" rx="4" fill="#fff" stroke="#0F1B3D" stroke-width="1.5"/><rect x="4" y="66" width="32" height="3" fill="#F97316"/><svg x="9" y="34" width="22" height="22" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg></svg></div></div>' });
+  }
+  function bearing(a, b) {
+    var r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r);
+    var x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  }
+  function moveVan(to, heading) {
+    if (!van) {
+      van = L.marker(to, { icon: vanIcon(), zIndexOffset: 1000, title: 'Your driver' }).addTo(map);
+      vanEl = van.getElement() && van.getElement().querySelector('.vanicon');
+      lastLoc = to; if (heading != null && vanEl) vanEl.style.transform = 'rotate(' + heading + 'deg)'; return;
+    }
+    var from = van.getLatLng(), start = performance.now(), dur = 4200;
+    if (heading == null && (Math.abs(from.lat - to[0]) > 1e-5 || Math.abs(from.lng - to[1]) > 1e-5)) heading = bearing([from.lat, from.lng], to);
+    if (heading != null && vanEl) vanEl.style.transform = 'rotate(' + heading + 'deg)';
+    if (anim) cancelAnimationFrame(anim);
+    (function step(now) {
+      var k = Math.min(1, (now - start) / dur), e = k < .5 ? 2 * k * k : -1 + (4 - 2 * k) * k;
+      van.setLatLng([from.lat + (to[0] - from.lat) * e, from.lng + (to[1] - from.lng) * e]);
+      if (k < 1) anim = requestAnimationFrame(step);
+    })(performance.now());
+    lastLoc = to;
+  }
+  function fit() {
+    var pts = [];
+    ['p', 'd'].forEach(function (k) { if (layers[k]) pts.push(layers[k].getLatLng()); });
+    if (van) pts.push(van.getLatLng());
+    if (pts.length) map.fitBounds(pts, { padding: [70, 50], maxZoom: 15 });
+  }
+  function tickFresh() {
+    if (!lastSeenAt || !data || ACTIVE.indexOf(data.status) === -1) { $('fresh').hidden = true; return; }
+    var s = Math.max(0, Math.round((Date.now() - new Date(lastSeenAt).getTime()) / 1000));
+    $('fresh').hidden = false;
+    $('fresh').textContent = s < 15 ? '● LIVE · just now' : s < 90 ? 'Updated ' + s + 's ago' : 'Updated ' + Math.round(s / 60) + ' min ago';
+    $('eta').classList.toggle('stale', s >= 180);
+  }
+  setInterval(tickFresh, 1000);
+
+  function render(d) {
+    data = d;
+    $('code').textContent = 'HZ-' + d.code + ' · ' + (d.vehicle_label || '').toUpperCase();
+    $('status').textContent = d.status_text;
+    $('from').textContent = d.pickup.address; $('to').textContent = d.dropoff.address;
+    var step = STEP[d.status], bars = $('bar').children;
+    for (var i = 0; i < 5; i++) { bars[i].className = step < 0 ? '' : i < step ? 'on' : (i === step && step < 5 ? 'now' : ''); if (step === 5) bars[i].className = 'on'; }
+    var when = d.speed === 'scheduled' && d.scheduled_for ? 'Pickup ' + fmt(d.scheduled_for) : d.speed === 'asap' ? (d.long_haul ? 'Expedited' : 'ASAP') : 'Same day';
+    $('meta').innerHTML = '';
+    [when, d.long_haul ? Math.round(d.miles) + ' mi · ~' + d.transit_days + ' day' + (d.transit_days > 1 ? 's' : '') : Math.round(d.miles * 10) / 10 + ' mi', money(d.total_cents)].forEach(function (x) { var s = document.createElement('span'); s.textContent = x; $('meta').appendChild(s); });
+
+    if (d.driver) {
+      $('driverCard').hidden = false;
+      $('driverAv').textContent = (d.driver.first_name || 'H').charAt(0).toUpperCase();
+      $('driverName').textContent = d.driver.first_name + (ACTIVE.indexOf(d.status) > -1 ? ' is your driver' : '');
+      $('driverVeh').textContent = d.driver.vehicle || d.vehicle_label || '';
+      $('plate').hidden = !d.driver.plate_last4; $('plate').textContent = d.driver.plate_last4 ? '•••' + d.driver.plate_last4 : '';
+    }
+
+    // ETA banner
+    var eta = $('eta'), big = $('etaBig'), lbl = $('etaLbl');
+    eta.className = 'eta';
+    if (d.status === 'delivered') { eta.className = 'eta idle'; big.textContent = 'Delivered'; lbl.textContent = d.delivered_at ? time(d.delivered_at) + (d.received_by ? ' · received by ' + d.received_by : '') : ''; }
+    else if (d.status === 'cancelled') { eta.className = 'eta idle'; big.textContent = 'Cancelled'; lbl.textContent = ''; }
+    else if (d.eta) { big.textContent = d.eta.minutes < 2 ? 'Arriving now' : 'Arriving in ' + d.eta.minutes + ' min'; lbl.textContent = (d.eta.to === 'pickup' ? 'Driver heading to pickup' : 'On the way to drop-off') + ' · ' + d.eta.miles + ' mi away' + (d.driver && d.driver.location && d.driver.location.mph > 3 ? ' · ' + d.driver.location.mph + ' mph' : ''); }
+    else if (d.status === 'at_pickup') { big.textContent = 'At pickup'; lbl.textContent = 'Your driver is loading up'; }
+    else if (['searching', 'unassigned'].indexOf(d.status) > -1) { eta.className = 'eta idle'; big.textContent = 'Finding your driver'; lbl.textContent = 'Matching the closest driver with the right vehicle'; }
+    else if (['requested', 'pending_payment'].indexOf(d.status) > -1) { eta.className = 'eta idle'; big.textContent = 'Request received'; lbl.textContent = 'We’ll confirm by text shortly'; }
+    else { big.textContent = d.status_text; lbl.textContent = d.driver ? 'Waiting for your driver’s location' : ''; }
+
+    // map
+    if (window.L && d.pickup.lat != null) {
+      $('mapwrap').hidden = false;
+      if (!map) {
+        map = L.map('map', { zoomControl: false, scrollWheelZoom: false, attributionControl: true });
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Tiles © Esri' }).addTo(map);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, pane: 'overlayPane', opacity: .85 }).addTo(map);
+        map.on('dragstart zoomstart', function (e) { if (e.originalEvent || e.type === 'dragstart') userMoved = true; });
+      }
+      if (!layers.p) layers.p = L.marker([d.pickup.lat, d.pickup.lng], { icon: pin('#FFFFFF', 'A'), title: 'Pickup' }).addTo(map).bindTooltip('Pickup');
+      if (!layers.d && d.dropoff.lat != null) layers.d = L.marker([d.dropoff.lat, d.dropoff.lng], { icon: pin('#F97316', 'B'), title: 'Drop-off' }).addTo(map).bindTooltip('Drop-off');
+      var loc = d.driver && d.driver.location;
+      if (loc) {
+        lastSeenAt = loc.at;
+        moveVan([loc.lat, loc.lng], loc.heading);
+        var trail = (d.trail || []).concat([[loc.lat, loc.lng]]);
+        if (trailLine) trailLine.setLatLngs(trail); else trailLine = L.polyline(trail, { color: '#F97316', weight: 5, opacity: .85, lineCap: 'round' }).addTo(map);
+        var tgt = d.eta && d.eta.to === 'pickup' ? layers.p : layers.d;
+        if (tgt) { var aim = [[loc.lat, loc.lng], tgt.getLatLng()]; if (aimLine) aimLine.setLatLngs(aim); else aimLine = L.polyline(aim, { color: '#FFFFFF', weight: 2.5, opacity: .55, dashArray: '6 8' }).addTo(map); }
+      } else if (van && ACTIVE.indexOf(d.status) === -1) { map.removeLayer(van); van = null; if (aimLine) { map.removeLayer(aimLine); aimLine = null; } }
+      if (!firstFit || !userMoved) { fit(); firstFit = true; }
+    }
+
+    // proof photos
+    var pick = (d.proof.pickup || []).filter(Boolean), drop = (d.proof.dropoff || []).filter(Boolean), sig = pick.length + ':' + drop.length;
+    if ((pick.length || drop.length) && sig !== shownPhotos) {
+      shownPhotos = sig; $('proof').hidden = false; $('photos').innerHTML = '';
+      pick.map(function (u) { return [u, 'PICKUP']; }).concat(drop.map(function (u) { return [u, 'DROP-OFF']; })).forEach(function (p) {
+        var a = document.createElement('a'); a.href = p[0]; a.target = '_blank'; a.rel = 'noopener';
+        var im = document.createElement('img'); im.src = p[0]; im.alt = p[1] + ' photo'; im.loading = 'lazy';
+        var tag = document.createElement('em'); tag.textContent = p[1];
+        a.appendChild(im); a.appendChild(tag); $('photos').appendChild(a);
+      });
+    }
+    if (d.proof.signature && $('sigImg').getAttribute('src') !== d.proof.signature) {
+      $('proof').hidden = false; $('sigbox').hidden = false;
+      $('sigImg').src = d.proof.signature; $('sigName').textContent = d.received_by || 'receiver';
+      $('sigAt').textContent = d.proof.signed_at ? new Date(d.proof.signed_at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+    }
+    $('doneBanner').hidden = d.status !== 'delivered';
+    if (d.status === 'delivered') $('doneBanner').textContent = '✓ Delivered' + (d.delivered_at ? ' ' + fmt(d.delivered_at) : '') + (d.received_by ? ' · received by ' + d.received_by : '');
+
+    $('timeline').innerHTML = '';
+    d.timeline.slice().reverse().forEach(function (e) { var li = document.createElement('li'); li.textContent = e.text; var tm = document.createElement('time'); tm.textContent = fmt(e.at); li.appendChild(tm); $('timeline').appendChild(li); });
+    $('cancelBtn').hidden = !d.can_cancel;
+    tickFresh();
+  }
+
   function load() {
-    if (!id || !t) { $('status').textContent = 'Link not valid'; return; }
-    fetch(API + '/track/' + encodeURIComponent(id) + '?t=' + encodeURIComponent(t)).then(function (r) { return r.json().then(function (j) { j._ok = r.ok; return j; }); }).then(function (d) {
-      if (!d._ok) { $('status').textContent = 'Not found'; $('err').textContent = d.error || ''; return; }
-      $('title').textContent = 'Delivery HZ-' + d.code;
-      $('status').textContent = d.status_text;
-      $('from').textContent = d.pickup.address; $('to').textContent = d.dropoff.address;
-      $('meta').textContent = d.vehicle_label + ' · ' + (d.speed === 'scheduled' && d.scheduled_for ? 'Scheduled for ' + fmt(d.scheduled_for) : d.speed === 'asap' ? (d.long_haul ? 'Expedited' : 'ASAP') : 'Same day') + (d.long_haul ? ' · ' + Math.round(d.miles) + ' mi · about ' + d.transit_days + ' day' + (d.transit_days > 1 ? 's' : '') + ' on the road' : '') + ' · $' + (d.total_cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      if (d.driver) {
-        $('driverCard').hidden = false;
-        $('driverName').textContent = 'Your driver: ' + d.driver.first_name;
-        $('driverVeh').textContent = [d.driver.vehicle, d.driver.plate_last4 ? 'plate ending ' + d.driver.plate_last4 : ''].filter(Boolean).join(' · ');
-      }
-      if (window.L && d.pickup.lat != null) {
-        $('map').hidden = false;
-        if (!map) { map = L.map('map', { scrollWheelZoom: false }); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map); }
-        marker('p', d.pickup.lat, d.pickup.lng, '#0F1B3D', 'Pickup');
-        marker('d', d.dropoff.lat, d.dropoff.lng, '#15803D', 'Drop-off');
-        if (d.driver && d.driver.location) marker('v', d.driver.location.lat, d.driver.location.lng, '#F97316', 'Driver');
-        if (!fitted) { map.fitBounds(Object.keys(markers).map(function (k) { return markers[k].getLatLng(); }), { padding: [40, 40] }); fitted = true; }
-      }
-      var photos = (d.proof.pickup || []).concat(d.proof.dropoff || []).filter(Boolean);
-      if (photos.length && photos.length !== shownPhotos) {
-        shownPhotos = photos.length; $('proof').hidden = false; $('photos').innerHTML = '';
-        photos.forEach(function (u, i) { var a = document.createElement('a'); a.href = u; a.target = '_blank'; var im = document.createElement('img'); im.src = u; im.alt = i < (d.proof.pickup || []).length ? 'Pickup photo' : 'Drop-off photo'; im.style.cssText = 'width:100%;height:150px;object-fit:cover;border-radius:12px'; a.appendChild(im); $('photos').appendChild(a); });
-      }
-      $('recv').textContent = d.received_by ? 'Received by ' + d.received_by + (d.delivered_at ? ' · ' + fmt(d.delivered_at) : '') : '';
-      $('timeline').innerHTML = '';
-      d.timeline.forEach(function (e) { var li = document.createElement('li'); li.textContent = e.text; var tm = document.createElement('time'); tm.textContent = fmt(e.at); li.appendChild(tm); $('timeline').appendChild(li); });
-      $('cancelBtn').hidden = !d.can_cancel;
-      if (['delivered', 'cancelled'].indexOf(d.status) === -1) setTimeout(load, 10000);
-    }).catch(function () { $('err').textContent = 'Couldn’t load. Retrying…'; setTimeout(load, 15000); });
+    clearTimeout(timer);
+    if (!id || !t) { $('status').textContent = 'This tracking link isn’t valid'; return; }
+    fetch(API + '/track/' + encodeURIComponent(id) + '?t=' + encodeURIComponent(t), { cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (j) { j._ok = r.ok; return j; }); })
+      .then(function (d) {
+        if (!d._ok) { $('status').textContent = 'Delivery not found'; $('err').textContent = d.error || ''; return; }
+        $('err').textContent = '';
+        render(d);
+        if (['delivered', 'cancelled'].indexOf(d.status) > -1) return;
+        var fast = ACTIVE.indexOf(d.status) > -1 && !document.hidden;
+        timer = setTimeout(load, fast ? 5000 : document.hidden ? 30000 : 12000);
+      })
+      .catch(function () { $('err').textContent = 'Reconnecting…'; timer = setTimeout(load, 8000); });
   }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  $('recenter').addEventListener('click', function () { userMoved = false; fit(); });
+  $('shareBtn').addEventListener('click', function () {
+    var url = location.href.replace(/[?&]paid=1/, '');
+    if (navigator.share) navigator.share({ title: 'Hermzo delivery', text: 'Track this delivery live', url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { $('shareBtn').textContent = 'Link copied ✓'; setTimeout(function () { $('shareBtn').textContent = 'Share tracking link'; }, 2000); });
+  });
   $('cancelBtn').addEventListener('click', function () {
     if (!confirm('Cancel this delivery? You’ll get a full refund.')) return;
     fetch(API + '/track/' + encodeURIComponent(id) + '/cancel?t=' + encodeURIComponent(t), { method: 'POST' }).then(function (r) { return r.json().then(function (j) { j._ok = r.ok; return j; }); })
-      .then(function (j) { if (!j._ok) { $('err').textContent = j.error; return; } $('err').textContent = ''; load(); });
+      .then(function (j) { if (!j._ok) { $('err').textContent = j.error; return; } load(); });
   });
   load();
 })();

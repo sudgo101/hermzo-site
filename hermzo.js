@@ -42,7 +42,7 @@
       pickup_address: $('pickup').value.trim(), dropoff_address: $('dropoff').value.trim(),
       load_size: state.size, pallets: +$('pallets').value || 0, weight_lbs: +$('weight').value || 0,
       speed: state.speed, scheduled_for: state.speed === 'scheduled' && $('when').value ? new Date($('when').value).toISOString() : null,
-      helpers: +$('helpers').value, stairs_flights: +$('stairs').value,
+      helpers: 0, stairs_flights: 0,
     };
   }
 
@@ -80,7 +80,7 @@
   function getQuote() {
     var f = form();
     if (!f.pickup_address || !f.dropoff_address) { $('err1').textContent = 'Enter both addresses.'; return; }
-    if (!f.load_size) { $('err1').textContent = 'Pick what we’re moving.'; return; }
+    if (!f.load_size) { $('err1').textContent = 'Pick what you’re sending.'; return; }
     $('quoteBtn').disabled = true; $('quoteBtn').textContent = 'Getting your price…'; $('err1').textContent = '';
     post('/quote', f).then(function (j) {
       $('quoteBtn').disabled = false; $('quoteBtn').textContent = 'See my price';

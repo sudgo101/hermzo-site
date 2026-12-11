@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Delivery, Shop for Me, Movers or Junk Removal | Hermzo</title>
+<meta name="description" content="See your price and book in 60 seconds: same-day delivery, Shop for Me, movers and junk removal in Houston, Dallas–Fort Worth and Austin.">
+<link rel="canonical" href="https://hermzo.com/book/">
+<meta name="theme-color" content="#0A1230">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hermzo.css">
+<link rel="stylesheet" href="/book/book.css">
+<style>
+.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--panel2);border:1.5px solid var(--edge);border-radius:999px;padding:8px 14px;color:#fff;font:inherit;font-size:.9rem;cursor:pointer}
+.ql{display:block;margin:18px 0 8px;color:var(--mut);font-size:.85rem;font-weight:600}
+.cnt{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--panel2);border:1.5px solid var(--edge);border-radius:16px;padding:12px 14px;margin-top:10px}
+.cnt b{display:block}.cnt small{color:var(--mut);font-size:.8rem}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--edge);background:#1B2652;color:#fff;font:600 1.1rem var(--sans,inherit);cursor:pointer}
+.stepper output{min-width:20px;text-align:center;font-weight:700}
+.money-in{position:relative}.money-in span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.money-in input{padding-left:28px}
+.hint{color:var(--mut);font-size:.82rem;margin:8px 0 0}
+</style>
+</head>
+<body class="bk">
+<header class="top">
+  <div class="wrap row">
+    <a href="/" class="brand" aria-label="Hermzo home">
+      <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg>
+      <span>hermzo</span>
+    </a>
+    <a class="bk-biz" href="/book/business/">Pallets &amp; freight →</a>
+  </div>
+</header>
+
+<main class="wrap bk-wrap">
+  <div class="bk-head">
+    <h1>Delivered. Shopped. Moved. Hauled.<br><em>Booked in 60 seconds.</em></h1>
+    <p>See your price before you book, then track your crew live. Houston, Dallas–Fort Worth and Austin.</p>
+  </div>
+
+  <div class="bk-grid">
+    <form class="bk-form" id="bk" novalidate>
+      <section class="bk-step">
+        <h2><span class="n">1</span>What do you need?</h2>
+        <div class="tiles four" id="fams">
+          <button type="button" class="tile" data-fam="delivery"><span class="em">🚚</span><b>Delivery</b><small>Pickups, stores, Marketplace</small></button>
+          <button type="button" class="tile" data-fam="shop"><span class="em">🛒</span><b>Shop for Me</b><small>We buy it and bring it</small></button>
+          <button type="button" class="tile" data-fam="move"><span class="em">📦</span><b>Moving</b><small>Truck + movers or labor</small></button>
+          <button type="button" class="tile" data-fam="junk"><span class="em">🗑️</span><b>Junk removal</b><small>Hauled away, dump fees in</small></button>
+        </div>
+        <div class="chips" id="svcs" hidden></div>
+      </section>
+
+      <section class="bk-step" id="stepSize" hidden>
+        <h2><span class="n">2</span><span id="sizeTitle">How big is it?</span></h2>
+        <div class="chips" id="sizes"></div>
+        <div id="shopBox" hidden>
+          <label>Which store? (optional)<input id="store" placeholder="e.g. H-E-B on Lamar, Costco Katy"></label>
+          <label class="ql">About how much will the items cost?</label>
+          <div class="money-in"><span>$</span><input id="itemTotal" type="number" min="25" step="5" value="100" inputmode="numeric"></div>
+          <p class="hint">You pay store shelf prices from the receipt. We hold the estimate on your card and only charge what's on the receipt plus fees.</p>
+        </div>
+        <div id="junkBox" hidden>
+          <div class="cnt"><div><b>Stairs</b><small>$15 per flight</small></div><div class="stepper" data-k="stairs"><button type="button">−</button><output>0</output><button type="button">+</button></div></div>
+          <div class="cnt"><div><b>Items over 250 lb</b><small>Piano, safe, hot tub panel · $50 each</small></div><div class="stepper" data-k="heavy"><button type="button">−</button><output>0</output><button type="button">+</button></div></div>
+        </div>
+        <div id="addBox" hidden></div>
+      </section>
+
+      <section class="bk-step" id="stepWhere" hidden>
+        <h2><span class="n">3</span>Where?</h2>
+        <label id="pickupL"><span id="pickupT">📍 Pickup address</span><input id="pickup" autocomplete="street-address" placeholder="Street, city, ZIP"></label>
+        <label id="dropoffL"><span id="dropoffT">🏁 Drop-off address</span><input id="dropoff" autocomplete="off" placeholder="Street, city, ZIP"></label>
+      </section>
+
+      <section class="bk-step" id="stepWhen" hidden>
+        <h2><span class="n">4</span>When?</h2>
+        <div class="tiles" id="speeds" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <button type="button" class="tile on" data-speed="asap"><span class="em">⚡</span><b>ASAP</b><small id="asapNote">Closest crew, often within hours</small></button>
+          <button type="button" class="tile" data-speed="scheduled"><span class="em">📅</span><b>Schedule</b><small>Pick a time</small></button>
+        </div>
+        <label id="whenWrap" hidden>Date and start time<input id="when" type="datetime-local"></label>
+      </section>
+
+      <section class="bk-step" id="stepYou" hidden>
+        <h2><span class="n">5</span>Your details</h2>
+        <label><span id="itemsT">What are we picking up?</span><textarea id="items" rows="3" placeholder=""></textarea></label>
+        <div class="two">
+          <label>Full name<input id="name" autocomplete="name"></label>
+          <label>Mobile number<input id="phone" type="tel" autocomplete="tel" placeholder="(512) 555-0123"></label>
+        </div>
+        <label>Email (for your receipt)<input id="email" type="email" autocomplete="email"></label>
+        <label>Notes for the crew (optional)<input id="notes" placeholder="Gate code, parking, which items stay…"></label>
+        <label class="agree"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>, and to get texts about this booking.</span></label>
+        <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </section>
+    </form>
+
+    <aside class="bk-card" id="card">
+      <p class="pk">YOUR PRICE</p>
+      <div class="pbig" id="total">—</div>
+      <p class="pnote" id="pnote">Pick a service to see your price.</p>
+      <dl class="sum">
+        <div><dt>Service</dt><dd id="sSvc">—</dd></div>
+        <div><dt>Crew</dt><dd id="sVeh">—</dd></div>
+        <div><dt>When</dt><dd id="sWhen">⚡ ASAP</dd></div>
+      </dl>
+      <ul class="plines" id="lines"></ul>
+      <p class="perr" id="err" role="alert"></p>
+      <button type="button" class="btn wide" id="bookBtn" disabled>Book now</button>
+      <ul class="trust"><li>✓ Background-checked crews</li><li>✓ Live tracking and a text at every step</li><li>✓ Free cancellation until a crew is on the way</li></ul>
+      <p class="fine" id="fine">Secure card checkout. Crews keep 75% of every job, plus 100% of tips.</p>
+      <div id="done" hidden>
+        <h3>You're booked ✅</h3>
+        <p id="doneText"></p>
+        <a class="btn wide" id="trackLink" href="#">Track your booking</a>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap row">
+    <p>© <span id="yr"></span> Hermzo · operated by Lemont Holdings LLC · <a href="mailto:support@hermzo.com">support@hermzo.com</a></p>
+    <p><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/drive/">Drive with Hermzo</a></p>
+  </div>
+</footer>
+<script src="/book/svc.js"></script>
+</body>
+</html>

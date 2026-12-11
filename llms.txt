@@ -1,0 +1,178 @@
+# Hermzo
+
+> Hermzo is an on-demand app for delivery, shopping (Shop for Me), moving and junk removal in Houston, Dallas–Fort Worth and Austin, Texas. Customers see an upfront price and book instantly; background-checked crews arrive ASAP or on schedule. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
+
+Hermzo is known for four things: Delivery, Shop for Me, Moving and Junk Removal.
+
+## Delivery: Same-day pickups and deliveries for anything that fits in a car, van or truck.
+- Overview: https://hermzo.com/delivery/
+- [Furniture & Appliance Delivery](https://hermzo.com/furniture-delivery/): from $79. Same-day delivery for furniture, appliances, mattresses and TVs.
+- [Delivery + Haul-Away](https://hermzo.com/delivery-haul-away/): from $87. We bring the new couch, mattress or fridge and take the old one away.
+- [Furniture Assembly](https://hermzo.com/furniture-assembly/): from $39. Flat-price assembly for IKEA, Amazon and Wayfair furniture, boxes hauled away.
+- [Store Pickup & Delivery](https://hermzo.com/store-pickup-delivery/): from $79. We pick up your IKEA, Home Depot, Lowe's or Costco order and bring it home.
+- [Facebook Marketplace Pickup](https://hermzo.com/marketplace-pickup/): from $79. Pickup and delivery for Facebook Marketplace, OfferUp and Craigslist finds.
+- [Gym Equipment Moving](https://hermzo.com/gym-equipment-movers/): from $79. Treadmills, Pelotons, racks and home gyms moved or delivered.
+- [Building Materials Delivery](https://hermzo.com/building-materials-delivery/): from $35 base. Lumber, drywall, pavers and supplies from the store to your job site.
+- [Returns Pickup](https://hermzo.com/returns-pickup/): from $12 base. We take your returns to the store, UPS, FedEx or post office.
+- [Gift & Flower Delivery](https://hermzo.com/gift-delivery/): from $12 base. Same-day delivery for gifts, flowers, cakes and care packages.
+- [Luggage Delivery](https://hermzo.com/luggage-delivery/): from $12 base. Bags taken between your home, hotel, Airbnb or airport.
+- [Bike & E-Bike Delivery](https://hermzo.com/bike-delivery/): from $79. Bikes and e-bikes picked up and delivered, from shops, sellers or your home.
+- [Marketplace Seller Delivery](https://hermzo.com/seller-delivery/): from $79. Sell big items faster: we deliver to your buyer.
+- [Event Rental Delivery](https://hermzo.com/event-rental-delivery/): from $129 base. Tables, chairs, tents and decor delivered and picked up for events.
+- [Delivery for Stores](https://hermzo.com/retail-store-delivery/): from $79. Same-day delivery for furniture, mattress and appliance stores without their own trucks.
+- [Courier & Business Delivery](https://hermzo.com/business-delivery/): from $29. Same-day courier, parts and supply runs for local businesses.
+
+## Shop for Me: A driver buys what you need with a Hermzo card and delivers it, at shelf prices.
+- Overview: https://hermzo.com/shopping/
+- [Shop for Me Delivery](https://hermzo.com/shop-for-me/): from $7.99 + 10%. A driver buys and delivers from Costco, Walmart, Target and Home Depot.
+- [Grocery Delivery](https://hermzo.com/grocery-delivery/): from $7.99 + 10%. Groceries bought and delivered from H-E-B, Kroger, Walmart, Costco and more.
+- [Costco & Sam's Club Delivery](https://hermzo.com/costco-delivery/): from $12.99 + 10%. Bulk runs from Costco and Sam's Club, including the big stuff.
+- [Pharmacy & OTC Delivery](https://hermzo.com/pharmacy-delivery/): from $7.99 + 10%. Over-the-counter medicine and pharmacy items delivered today.
+- [Pet Supply Delivery](https://hermzo.com/pet-supply-delivery/): from $7.99 + 10%. Dog food, litter and pet supplies bought and carried in today.
+- [Bottled Water Delivery](https://hermzo.com/water-delivery/): from $7.99 + 10%. Cases of water and jugs carried in for homes and offices.
+- [Moving Supplies Delivery](https://hermzo.com/moving-supplies-delivery/): from $7.99 + 10%. Boxes, tape, bubble wrap and blankets delivered before your move.
+- [Storm Prep Supply Delivery](https://hermzo.com/storm-prep-delivery/): from $7.99 + 10%. Water, batteries, flashlights and supplies before a storm hits.
+- [Errands for Seniors](https://hermzo.com/senior-errands/): from $7.99 + 10%. Groceries, supplies and pickups for older family members.
+- [Airbnb & Rental Restocking](https://hermzo.com/airbnb-restocking/): from $7.99 + 10%. Supplies bought and stocked between guests.
+
+## Moving: Movers with a truck, or just the muscle, billed by the minute.
+- Overview: https://hermzo.com/moving/
+- [Small Movers](https://hermzo.com/movers/): from $129 base. Studio, 1-bedroom and dorm moves with a truck and two movers.
+- [Move-Out Package](https://hermzo.com/move-out-package/): from $129 base. Move, junk haul-away and a move-out cleaning, planned together.
+- [Furniture Movers](https://hermzo.com/furniture-movers/): from $79. Move one couch, bed or dresser across town today.
+- [Storage Unit Movers](https://hermzo.com/storage-unit-movers/): from $129 base. Into or out of a storage unit, with the truck and two movers.
+- [Senior Moving & Downsizing](https://hermzo.com/senior-movers/): from $129 base. Patient, careful moves for seniors downsizing or moving to assisted living.
+- [College & Dorm Movers](https://hermzo.com/college-movers/): from $129 base. Dorm and student apartment moves at the start and end of the semester.
+- [Piano Movers](https://hermzo.com/piano-movers/): from $349. Upright pianos moved across town for a flat price.
+- [Moving Labor](https://hermzo.com/moving-labor/): from $95/hr for 2. Two movers to load or unload your U-Haul, PODS or rental truck.
+- [In-Home Furniture Moving](https://hermzo.com/heavy-lifting/): from $95/hr for 2. Two movers to move heavy furniture inside your home or upstairs.
+- [Small Office Movers](https://hermzo.com/office-movers/): from $129 base. Desks, files and equipment for small offices, studios and shops.
+- [Home Staging Movers](https://hermzo.com/home-staging-movers/): from $129 base. Staging furniture moved in and out of listings for realtors and stagers.
+- [Packing & Unpacking Help](https://hermzo.com/packing-help/): from $95/hr for 2. Two pros pack up or unpack your home, by the minute.
+
+## Junk Removal: Junk hauled away from photos, dump fees included, donated when possible.
+- Overview: https://hermzo.com/junk-removal/
+- [Junk Removal](https://hermzo.com/junk-removal/): from $109. Same-day junk pickup with an instant price from your photos.
+- [Couch Removal](https://hermzo.com/couch-removal/): from $109. Same-day pickup and disposal for your couch, sofa or sectional.
+- [Mattress Disposal & Pickup](https://hermzo.com/mattress-disposal/): from $109. Same-day pickup and disposal for your mattress and box spring.
+- [Appliance Removal](https://hermzo.com/appliance-removal/): from $109. Same-day pickup and disposal for your fridge, washer, dryer or stove.
+- [Furniture Removal](https://hermzo.com/furniture-removal/): from $109. Same-day pickup and disposal for your old furniture.
+- [TV & Electronics Disposal](https://hermzo.com/electronics-disposal/): from $109. Same-day pickup and disposal for your old TVs, computers and electronics.
+- [One-Time Trash Pickup](https://hermzo.com/trash-pickup/): from $59. Extra trash bags hauled away today, no subscription.
+- [Christmas Tree Removal](https://hermzo.com/christmas-tree-removal/): from $79. Your real Christmas tree picked up and recycled, no needles in the car.
+- [Hot Tub, Piano & Safe Removal](https://hermzo.com/heavy-item-removal/): from $149. Hot tubs, pianos, safes and gym machines that other haulers won't take.
+- [Water Heater, Toilet & Bathtub Removal](https://hermzo.com/fixture-removal/): from $89. Old water heaters, toilets, sinks and tubs hauled away after a remodel.
+- [Trampoline, Playset & Shed Removal](https://hermzo.com/outdoor-removal/): from $149. Trampolines, swing sets, above-ground pools and small sheds taken down and hauled.
+- [Scrap Metal Pickup](https://hermzo.com/scrap-metal-pickup/): from $49. Scrap metal, old appliances and metal junk picked up cheap.
+- [Pallet Pickup](https://hermzo.com/pallet-pickup/): from $69. Wood pallets cleared out of your garage, store or warehouse.
+- [Garage Cleanout](https://hermzo.com/garage-cleanout/): from $199. Clear out the whole garage in one visit, priced by truck volume.
+- [Estate Cleanout](https://hermzo.com/estate-cleanout/): from $349. Whole-home cleanouts for families, executors and realtors.
+- [Yard Waste Removal](https://hermzo.com/yard-waste-removal/): from $109. Branches, brush, leaves and storm debris hauled away.
+- [Storm Debris Removal](https://hermzo.com/storm-debris-removal/): from $109. Fallen branches, fencing and damaged items hauled after a storm.
+- [Carpet Removal](https://hermzo.com/carpet-removal/): from $109. Old carpet and padding hauled away after you or your installer pull it up.
+- [Cardboard Box Pickup](https://hermzo.com/box-haul-away/): from $49. Empty moving boxes and packaging hauled away after a move or delivery.
+- [Construction Debris Removal](https://hermzo.com/construction-debris-removal/): from $199. Drywall, wood, flooring and renovation debris hauled away.
+- [Property & Eviction Cleanouts](https://hermzo.com/property-cleanouts/): from $199. Move-out and eviction cleanouts for landlords, realtors and property managers.
+- [Donation Pickup](https://hermzo.com/donation-pickup/): from $87. We pick up usable furniture and household items and drop them at a donation center.
+
+## Service areas
+- [Houston](https://hermzo.com/houston/): Katy, Sugar Land, The Woodlands, Pearland, Fulshear, Spring, Cypress, Conroe, Tomball, Humble, Baytown, League City, Missouri City, Richmond, Galveston
+- [Dallas–Fort Worth](https://hermzo.com/dallas/): Fort Worth, Plano, Frisco, McKinney, Celina, Arlington, Irving, Garland, Grand Prairie, Mesquite, Denton, Allen, Prosper, Little Elm, Rockwall
+- [Austin](https://hermzo.com/austin/): Round Rock, Pflugerville, Cedar Park, Georgetown, Hutto, San Marcos, Kyle, Buda, Leander, Lakeway, Dripping Springs, Manor, Bastrop, New Braunfels
+
+## Key pages
+- [Home](https://hermzo.com/)
+- [Service areas](https://hermzo.com/service-areas/)
+- [Guides](https://hermzo.com/guides/)
+- [Book](https://hermzo.com/book/)
+
+## Disposal guides
+- [Paint disposal in Houston](https://hermzo.com/guides/paint-disposal-houston/)
+- [Batteries disposal in Houston](https://hermzo.com/guides/batteries-disposal-houston/)
+- [Motor oil disposal in Houston](https://hermzo.com/guides/motor-oil-disposal-houston/)
+- [Propane tanks disposal in Houston](https://hermzo.com/guides/propane-tanks-disposal-houston/)
+- [Old tires disposal in Houston](https://hermzo.com/guides/tires-disposal-houston/)
+- [Old gasoline disposal in Houston](https://hermzo.com/guides/old-gas-disposal-houston/)
+- [Paint disposal in Dallas](https://hermzo.com/guides/paint-disposal-dallas/)
+- [Batteries disposal in Dallas](https://hermzo.com/guides/batteries-disposal-dallas/)
+- [Motor oil disposal in Dallas](https://hermzo.com/guides/motor-oil-disposal-dallas/)
+- [Propane tanks disposal in Dallas](https://hermzo.com/guides/propane-tanks-disposal-dallas/)
+- [Old tires disposal in Dallas](https://hermzo.com/guides/tires-disposal-dallas/)
+- [Old gasoline disposal in Dallas](https://hermzo.com/guides/old-gas-disposal-dallas/)
+- [Paint disposal in Austin](https://hermzo.com/guides/paint-disposal-austin/)
+- [Batteries disposal in Austin](https://hermzo.com/guides/batteries-disposal-austin/)
+- [Motor oil disposal in Austin](https://hermzo.com/guides/motor-oil-disposal-austin/)
+- [Propane tanks disposal in Austin](https://hermzo.com/guides/propane-tanks-disposal-austin/)
+- [Old tires disposal in Austin](https://hermzo.com/guides/tires-disposal-austin/)
+- [Old gasoline disposal in Austin](https://hermzo.com/guides/old-gas-disposal-austin/)
+
+## Guides
+- [How much does junk removal cost in Houston, Dallas and Austin?](https://hermzo.com/guides/junk-removal-cost-texas/): Real 2026 junk removal prices by truck load, what changes the price and how to pay less.
+- [How to get rid of a couch: 5 options, from free to same-day](https://hermzo.com/guides/how-to-get-rid-of-a-couch/): Sell it, donate it, set it out for bulk pickup or have it hauled today. Here's how each option works.
+- [How to dispose of a mattress in Texas](https://hermzo.com/guides/mattress-disposal-texas/): Where old mattresses can go, what bulk pickup takes, and when hauling it away is worth it.
+- [Moving labor vs. full-service movers: which should you book?](https://hermzo.com/guides/moving-labor-vs-full-service-movers/): When it makes sense to rent the truck and hire help by the hour, and when it's better to book the whole move.
+- [Is it cheaper to rent a U-Haul or hire movers?](https://hermzo.com/guides/u-haul-vs-hiring-movers/): A side-by-side look at the real cost of a one-bedroom local move in 2026.
+- [How to get Facebook Marketplace furniture home without a truck](https://hermzo.com/guides/facebook-marketplace-pickup-without-truck/): Tips for buying big items on Marketplace or OfferUp and getting them home the same day.
+- [What junk removal companies won't take, and what to do with it](https://hermzo.com/guides/what-junk-removal-wont-take/): Paint, chemicals, tires and other items crews can't haul, and where those usually go instead.
+- [Small move checklist: get your studio or one-bedroom moved in one trip](https://hermzo.com/guides/small-move-checklist/): A simple checklist for apartment, dorm and storage moves so the crew finishes fast and you pay less.
+- [Move-out and eviction cleanout checklist for landlords](https://hermzo.com/guides/eviction-cleanout-checklist/): How landlords and property managers can get a unit cleared and rent-ready fast.
+- [How Shop for Me works: Costco, Walmart and Home Depot delivered](https://hermzo.com/guides/shop-for-me-delivery/): A driver shops your list at store prices and brings it the same day. Here's how pricing and substitutions work.
+
+## Store delivery
+- [Walmart delivery](https://hermzo.com/stores/walmart-delivery/)
+- [Target delivery](https://hermzo.com/stores/target-delivery/)
+- [H-E-B delivery](https://hermzo.com/stores/heb-delivery/)
+- [Kroger delivery](https://hermzo.com/stores/kroger-delivery/)
+- [Trader Joe's delivery](https://hermzo.com/stores/trader-joes-delivery/)
+- [Whole Foods delivery](https://hermzo.com/stores/whole-foods-delivery/)
+- [Aldi delivery](https://hermzo.com/stores/aldi-delivery/)
+- [Walgreens delivery](https://hermzo.com/stores/walgreens-delivery/)
+- [CVS delivery](https://hermzo.com/stores/cvs-delivery/)
+- [Home Depot delivery](https://hermzo.com/stores/home-depot-delivery/)
+- [Lowe's delivery](https://hermzo.com/stores/lowes-delivery/)
+- [IKEA delivery](https://hermzo.com/stores/ikea-delivery/)
+- [Best Buy delivery](https://hermzo.com/stores/best-buy-delivery/)
+- [Harbor Freight delivery](https://hermzo.com/stores/harbor-freight-delivery/)
+- [Tractor Supply delivery](https://hermzo.com/stores/tractor-supply-delivery/)
+- [Academy Sports + Outdoors delivery](https://hermzo.com/stores/academy-delivery/)
+- [Hobby Lobby delivery](https://hermzo.com/stores/hobby-lobby-delivery/)
+- [Floor & Decor delivery](https://hermzo.com/stores/floor-and-decor-delivery/)
+- [Ashley delivery](https://hermzo.com/stores/ashley-delivery/)
+- [Rooms To Go delivery](https://hermzo.com/stores/rooms-to-go-delivery/)
+
+## Business
+- [Hermzo for business](https://hermzo.com/business/): accounts with monthly invoicing for property managers, stores, contractors, realtors and hosts
+
+## Answers
+- [How much does junk removal cost?](https://hermzo.com/answers/how-much-does-junk-removal-cost/): Hermzo junk removal costs $109 for a minimum load (1–2 items), $199 for 1/4 truck, $349 for 1/2 truck, $479 for 3/4 truck and $599 for a full truck in Houston, Dallas–Fort Worth and Austin. Dump fees, loading and sweep-up are included.
+- [How much does couch removal cost?](https://hermzo.com/answers/how-much-does-couch-removal-cost/): A standard couch usually fits Hermzo's $109 minimum load. A large sectional is often a 1/4 truck at $199. The price includes carrying it out, loading, and drop-off at a donation center or licensed disposal site.
+- [How much does mattress disposal cost?](https://hermzo.com/answers/how-much-does-mattress-disposal-cost/): One mattress and box spring fit Hermzo's $109 minimum load. Two sets usually still fit the minimum or a 1/4 truck at $199. Crews carry it out, so it never has to sit on the curb.
+- [How much does it cost to move a couch across town?](https://hermzo.com/answers/how-much-does-it-cost-to-move-a-couch/): Moving one couch with Hermzo starts at $79. For example, a couch moved 8 miles with about 20 minutes of labor in a pickup truck with 2 helpers comes to about $79. Longer drives or stairs add miles and labor minutes.
+- [How much do movers cost per hour?](https://hermzo.com/answers/how-much-do-movers-cost-per-hour/): Hermzo movers-only labor is $95 per hour for 2 movers, with a 1-hour minimum, then billed by the minute. If you need a truck too, moves are priced by vehicle, miles and labor minutes, from a $35 base for a pickup truck to a $129 base for a box truck.
+- [What is labor-only moving help?](https://hermzo.com/answers/what-is-labor-only-moving/): Labor-only moving means you supply the truck, POD or storage unit and Hermzo sends 2 movers to load or unload it. It costs $95 per hour for 2 movers (1-hour minimum, then by the minute) and works for U-Haul, Penske, PODS, U-Box and storage units.
+- [Can I hire movers just to load a U-Haul or PODS container?](https://hermzo.com/answers/can-movers-load-a-u-haul-or-pod/): Yes. Book Hermzo moving labor, enter where the truck or container is parked, and 2 movers come to load or unload it for $95 per hour, with a 1-hour minimum. You don't need a truck from us.
+- [Can someone pick up a Facebook Marketplace item for me?](https://hermzo.com/answers/can-someone-pick-up-a-facebook-marketplace-item-for-me/): Yes. Book a Hermzo marketplace pickup, enter the seller's address and yours, and a driver with a truck or van picks up the item and brings it in. Pickups start at $79 with a pickup truck and 2 helpers. You pay the seller yourself unless you arrange it ahead of time.
+- [How do I get furniture home from a store without a truck?](https://hermzo.com/answers/how-to-get-furniture-home-without-a-truck/): Book a Hermzo store pickup and delivery. A driver with a pickup truck, cargo van or box truck meets you at the store or picks up your order, loads it and carries it into your home. Store pickups start at $79.
+- [Can I get junk removed today?](https://hermzo.com/answers/is-same-day-junk-removal-possible/): Usually, yes. Choose ASAP when you book Hermzo and the closest available crew is sent, often within a few hours, in Houston, Dallas–Fort Worth and Austin. ASAP pickups add 15%. Scheduled pickups cost the regular price.
+- [Do I need to be home for junk removal?](https://hermzo.com/answers/do-i-need-to-be-home-for-junk-removal/): No, as long as the items are outside or the crew can get to them. Leave them on the curb, in the driveway or in an open garage, add notes when you book, and you'll get before and after photos when the job is done.
+- [Will junk removal take a refrigerator?](https://hermzo.com/answers/will-junk-removal-take-a-refrigerator/): Yes. Hermzo removes refrigerators, freezers, washers, dryers, stoves and other appliances. Most single appliances fit the $109 minimum load. Items over 250 lb add $50. Fridges and freezers go to recyclers that handle the refrigerant properly.
+- [What won't junk removal take?](https://hermzo.com/answers/what-will-junk-removal-not-take/): Hermzo doesn't take hazardous materials: paint, solvents, chemicals, pool chemicals, gas cans, propane tanks, anything with fuel in it, asbestos, medical waste or biohazards. Almost everything else that two people can lift is fine.
+- [Do junk removal companies donate your stuff?](https://hermzo.com/answers/does-hermzo-donate-items/): Hermzo does when items are in usable shape. Furniture, appliances and household goods that are clean and working go to donation partners first, then recycling, and the rest to licensed disposal. You can also book a donation pickup from $87.
+- [How does Hermzo Shop for Me work?](https://hermzo.com/answers/how-does-shop-for-me-work/): You send your list and store, a Hermzo driver buys the items with a Hermzo card and delivers them. You pay the item cost plus a $7.99 fee and 10% of the order, with a $25 minimum order. Warehouse clubs add $5.
+- [How much does it cost to move a storage unit?](https://hermzo.com/answers/how-much-does-a-storage-unit-move-cost/): Hermzo storage unit moves start at a $129 base with a box truck and 2 movers, plus $4.50 per mile and $2.60 per labor minute. A 5x10 unit moved 10 miles often lands between $300 and $450, depending on how full it is.
+- [Do movers take apart beds and furniture?](https://hermzo.com/answers/do-movers-take-apart-beds/): Hermzo movers do basic disassembly and reassembly of bed frames, tables and desks when you ask for it at booking. It's billed as normal labor minutes, so there's no separate fee.
+- [Should I tip movers or junk removal crews?](https://hermzo.com/answers/should-i-tip-movers/): Tipping is optional with Hermzo. Many customers tip $10–$20 per person for small jobs and more for long or heavy moves. You can tip the crew after the job.
+- [What areas does Hermzo serve?](https://hermzo.com/answers/how-far-does-hermzo-travel/): Hermzo serves Houston, Dallas–Fort Worth and Austin, plus towns within about an hour's drive of each city, such as Katy, The Woodlands, Plano, Frisco, Fort Worth, Round Rock and New Braunfels. San Antonio is available by request.
+- [How do I book Hermzo?](https://hermzo.com/answers/how-to-book-hermzo/): Book on hermzo.com or in the Hermzo app: pick a service, add your address and photos or item list, and see your price instantly. Confirm ASAP or pick a time window. Every Hermzo booking is instant, with no callback or estimate visit.
+- [How much does furniture assembly cost?](https://hermzo.com/answers/how-much-does-furniture-assembly-cost/): Hermzo charges a flat price per item instead of an hourly rate: $39 for small items like chairs and nightstands, $69 for dressers, desks and bed frames, and $119 for wardrobes, sectionals and bunk beds. 2–3 items are $149.
+- [How do I get rid of my Christmas tree?](https://hermzo.com/answers/how-to-get-rid-of-a-christmas-tree/): Hermzo picks up a real Christmas tree from inside your home or the curb for a flat $79 in Houston, Dallas–Fort Worth and Austin, and takes it to mulch or recycling. Tree plus holiday boxes and packaging is $109.
+- [How much does hot tub removal cost?](https://hermzo.com/answers/how-much-does-hot-tub-removal-cost/): Hermzo removes a drained, disconnected hot tub for a flat $499, including cutting it up on site and disposal. Upright pianos are $349, safes up to 500 lb $299 and treadmills $149.
+- [How much does trampoline removal cost?](https://hermzo.com/answers/how-much-does-trampoline-removal-cost/): Hermzo takes down and hauls away a trampoline for a flat $149. Swing sets and playsets are $249, above-ground pools $299 and small sheds up to 8x10 $399.
+
+## Comparisons
+- [Hermzo vs. Lugg](https://hermzo.com/alternatives/lugg/)
+- [Hermzo vs. Dolly](https://hermzo.com/alternatives/dolly/)
+- [Hermzo vs. 1-800-GOT-JUNK?](https://hermzo.com/alternatives/1-800-got-junk/)
+- [Hermzo vs. LoadUp](https://hermzo.com/alternatives/loadup/)
+- [Hermzo vs. GoShare](https://hermzo.com/alternatives/goshare/)
+- [Hermzo vs. Taskrabbit](https://hermzo.com/alternatives/taskrabbit/)
