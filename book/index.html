@@ -16,6 +16,8 @@
 .tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:700px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.area-row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.area-row select{flex:1;min-width:0;background:var(--panel2);border:1.5px solid var(--edge);border-radius:12px;color:#fff;font:inherit;padding:10px 12px}
 .stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 4px;max-height:300px;overflow:auto;padding:2px}
 .store{background:var(--panel2);border:1.5px solid var(--edge);border-radius:12px;padding:10px 12px;color:#fff;font:inherit;text-align:left;cursor:pointer}
 .stores-h{grid-column:1/-1;margin:8px 0 0}
@@ -80,7 +82,7 @@
         <div id="truckBox" class="truck" hidden aria-live="polite"></div>
         <div id="shopBox" hidden>
           <label class="ql">Your area</label>
-          <div class="chips" id="areaPick"><button type="button" class="chip" data-a="houston">Houston</button><button type="button" class="chip" data-a="dfw">Dallas–Fort Worth</button><button type="button" class="chip" data-a="austin">Austin</button></div>
+          <div class="area-row" id="areaPick"><select id="areaSel" aria-label="Your area"><option value="">Choose your area…</option><option value="amarillo">Amarillo, TX</option><option value="austin">Austin, TX</option><option value="beaumont">Beaumont–Port Arthur, TX</option><option value="bryan-college-station">Bryan–College Station, TX</option><option value="corpus-christi">Corpus Christi, TX</option><option value="dfw">Dallas–Fort Worth, TX</option><option value="el-paso">El Paso, TX</option><option value="houston">Houston, TX</option><option value="killeen-temple">Killeen–Temple, TX</option><option value="lubbock">Lubbock, TX</option><option value="rio-grande-valley">McAllen & the Rio Grande Valley, TX</option><option value="tyler">Tyler–Longview, TX</option><option value="waco">Waco, TX</option><option value="charlotte">Charlotte, NC</option><option value="columbus">Columbus, OH</option><option value="detroit">Detroit, MI</option><option value="indianapolis">Indianapolis, IN</option><option value="jacksonville">Jacksonville, FL</option><option value="kansas-city">Kansas City, MO</option><option value="minneapolis">Minneapolis–St. Paul, MN</option><option value="nashville">Nashville, TN</option><option value="new-orleans">New Orleans, LA</option><option value="oklahoma-city">Oklahoma City, OK</option><option value="orlando">Orlando, FL</option><option value="raleigh">Raleigh–Durham, NC</option><option value="st-louis">St. Louis, MO</option><option value="tampa">Tampa Bay, FL</option></select><button type="button" class="chip" id="areaNear">📍 Near me</button></div>
           <label class="ql">Pick a store</label>
           <input id="storeFind" placeholder="Search stores (Walmart, Home Depot, H-E-B…)" autocomplete="off">
           <div class="chips cats" id="storeCats"></div>

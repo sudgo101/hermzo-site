@@ -1,6 +1,6 @@
 # Hermzo
 
-> Hermzo is an on-demand app for delivery, shopping (Shop for Me), moving and junk removal in Houston, Dallas–Fort Worth and Austin, Texas. Customers see an upfront price and book instantly; background-checked crews arrive ASAP or on schedule. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
+> Hermzo is an on-demand app for delivery, shopping (Shop for Me), moving and junk removal in 27 metros: Houston, Dallas–Fort Worth, Austin and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City and New Orleans. Customers see an upfront price and book instantly; background-checked crews arrive ASAP or on schedule. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
 
 Hermzo is known for four things: Delivery, Shop for Me, Moving and Junk Removal.
 
@@ -79,6 +79,30 @@ Hermzo is known for four things: Delivery, Shop for Me, Moving and Junk Removal.
 - [Houston](https://hermzo.com/houston/): Katy, Sugar Land, The Woodlands, Pearland, Fulshear, Spring, Cypress, Conroe, Tomball, Humble, Baytown, League City, Missouri City, Richmond, Galveston
 - [Dallas–Fort Worth](https://hermzo.com/dallas/): Fort Worth, Plano, Frisco, McKinney, Celina, Arlington, Irving, Garland, Grand Prairie, Mesquite, Denton, Allen, Prosper, Little Elm, Rockwall
 - [Austin](https://hermzo.com/austin/): Round Rock, Pflugerville, Cedar Park, Georgetown, Hutto, San Marcos, Kyle, Buda, Leander, Lakeway, Dripping Springs, Manor, Bastrop, New Braunfels
+- [El Paso](https://hermzo.com/el-paso/): Socorro, Horizon City, Canutillo, Anthony, San Elizario, Clint, Fabens, Vinton
+- [Corpus Christi](https://hermzo.com/corpus-christi/): Portland, Robstown, Rockport, Aransas Pass, Kingsville, Ingleside, Port Aransas, Sinton
+- [McAllen & the Rio Grande Valley](https://hermzo.com/rio-grande-valley/): Edinburg, Mission, Pharr, Weslaco, Harlingen, Brownsville, San Benito, Mercedes
+- [Lubbock](https://hermzo.com/lubbock/): Wolfforth, Shallowater, Slaton, Idalou, Levelland, Abernathy, Lorenzo, Plainview
+- [Killeen–Temple](https://hermzo.com/killeen-temple/): Temple, Harker Heights, Copperas Cove, Belton, Nolanville, Lampasas, Salado, Troy
+- [Waco](https://hermzo.com/waco/): Hewitt, Woodway, Robinson, McGregor, Bellmead, Lacy Lakeview, China Spring, Lorena
+- [Bryan–College Station](https://hermzo.com/bryan-college-station/): Bryan, Navasota, Caldwell, Hearne, Madisonville, Brenham, Wellborn, Kurten
+- [Beaumont–Port Arthur](https://hermzo.com/beaumont/): Port Arthur, Nederland, Port Neches, Orange, Vidor, Lumberton, Silsbee, Groves
+- [Tyler–Longview](https://hermzo.com/tyler/): Longview, Whitehouse, Lindale, Bullard, Jacksonville, Kilgore, Henderson, Athens
+- [Amarillo](https://hermzo.com/amarillo/): Canyon, Hereford, Dumas, Pampa, Borger, Panhandle, Bushland, Fritch
+- [Nashville](https://hermzo.com/nashville/): Franklin, Brentwood, Murfreesboro, Hendersonville, Smyrna, Gallatin, Mount Juliet, Spring Hill
+- [Charlotte](https://hermzo.com/charlotte/): Concord, Gastonia, Huntersville, Matthews, Mooresville, Cornelius, Indian Trail, Kannapolis
+- [Raleigh–Durham](https://hermzo.com/raleigh/): Durham, Cary, Chapel Hill, Apex, Wake Forest, Garner, Holly Springs, Morrisville
+- [Orlando](https://hermzo.com/orlando/): Kissimmee, Winter Park, Sanford, Oviedo, Clermont, Apopka, Winter Garden, Altamonte Springs
+- [Tampa Bay](https://hermzo.com/tampa/): St. Petersburg, Clearwater, Brandon, Riverview, Wesley Chapel, Lakeland, Largo, Plant City
+- [Jacksonville](https://hermzo.com/jacksonville/): Orange Park, St. Augustine, Jacksonville Beach, Fernandina Beach, Fleming Island, Ponte Vedra Beach, Middleburg, Yulee
+- [Kansas City](https://hermzo.com/kansas-city/): Independence, Lee's Summit, Blue Springs, Liberty, Raytown, Gladstone, Grandview, Belton
+- [St. Louis](https://hermzo.com/st-louis/): Chesterfield, St. Charles, O'Fallon, Florissant, Kirkwood, Ballwin, Wildwood, St. Peters
+- [Indianapolis](https://hermzo.com/indianapolis/): Carmel, Fishers, Noblesville, Greenwood, Westfield, Avon, Plainfield, Brownsburg
+- [Columbus](https://hermzo.com/columbus/): Dublin, Westerville, Hilliard, Grove City, Delaware, Gahanna, Reynoldsburg, Upper Arlington
+- [Detroit](https://hermzo.com/detroit/): Dearborn, Troy, Warren, Southfield, Livonia, Sterling Heights, Novi, Ann Arbor
+- [Minneapolis–St. Paul](https://hermzo.com/minneapolis/): St. Paul, Bloomington, Edina, Eden Prairie, Plymouth, Maple Grove, Eagan, Woodbury
+- [Oklahoma City](https://hermzo.com/oklahoma-city/): Edmond, Norman, Moore, Yukon, Midwest City, Mustang, Del City, Shawnee
+- [New Orleans](https://hermzo.com/new-orleans/): Metairie, Kenner, Slidell, Gretna, Harvey, Covington, Mandeville, Chalmette
 
 ## Key pages
 - [Home](https://hermzo.com/)
@@ -144,7 +168,7 @@ Hermzo is known for four things: Delivery, Shop for Me, Moving and Junk Removal.
 - [Hermzo for business](https://hermzo.com/business/): accounts with monthly invoicing for property managers, stores, contractors, realtors and hosts
 
 ## Answers
-- [How much does junk removal cost?](https://hermzo.com/answers/how-much-does-junk-removal-cost/): Hermzo junk removal costs $109 for a minimum load (1–2 items), $199 for 1/4 truck, $349 for 1/2 truck, $479 for 3/4 truck and $599 for a full truck in Houston, Dallas–Fort Worth and Austin. Dump fees, loading and sweep-up are included.
+- [How much does junk removal cost?](https://hermzo.com/answers/how-much-does-junk-removal-cost/): Hermzo junk removal costs $109 for a minimum load (1–2 items), $199 for 1/4 truck, $349 for 1/2 truck, $479 for 3/4 truck and $599 for a full truck in Houston, Dallas–Fort Worth, Austin and 24 more metros. Dump fees, loading and sweep-up are included.
 - [How much does couch removal cost?](https://hermzo.com/answers/how-much-does-couch-removal-cost/): A standard couch usually fits Hermzo's $109 minimum load. A large sectional is often a 1/4 truck at $199. The price includes carrying it out, loading, and drop-off at a donation center or licensed disposal site.
 - [How much does mattress disposal cost?](https://hermzo.com/answers/how-much-does-mattress-disposal-cost/): One mattress and box spring fit Hermzo's $109 minimum load. Two sets usually still fit the minimum or a 1/4 truck at $199. Crews carry it out, so it never has to sit on the curb.
 - [How much does it cost to move a couch across town?](https://hermzo.com/answers/how-much-does-it-cost-to-move-a-couch/): Moving one couch with Hermzo starts at $79. For example, a couch moved 8 miles with about 20 minutes of labor in a pickup truck with 2 helpers comes to about $79. Longer drives or stairs add miles and labor minutes.
@@ -153,7 +177,7 @@ Hermzo is known for four things: Delivery, Shop for Me, Moving and Junk Removal.
 - [Can I hire movers just to load a U-Haul or PODS container?](https://hermzo.com/answers/can-movers-load-a-u-haul-or-pod/): Yes. Book Hermzo moving labor, enter where the truck or container is parked, and 2 movers come to load or unload it for $95 per hour, with a 1-hour minimum. You don't need a truck from us.
 - [Can someone pick up a Facebook Marketplace item for me?](https://hermzo.com/answers/can-someone-pick-up-a-facebook-marketplace-item-for-me/): Yes. Book a Hermzo marketplace pickup, enter the seller's address and yours, and a driver with a truck or van picks up the item and brings it in. Pickups start at $79 with a pickup truck and 2 helpers. You pay the seller yourself unless you arrange it ahead of time.
 - [How do I get furniture home from a store without a truck?](https://hermzo.com/answers/how-to-get-furniture-home-without-a-truck/): Book a Hermzo store pickup and delivery. A driver with a pickup truck, cargo van or box truck meets you at the store or picks up your order, loads it and carries it into your home. Store pickups start at $79.
-- [Can I get junk removed today?](https://hermzo.com/answers/is-same-day-junk-removal-possible/): Usually, yes. Choose ASAP when you book Hermzo and the closest available crew is sent, often within a few hours, in Houston, Dallas–Fort Worth and Austin. ASAP pickups add 15%. Scheduled pickups cost the regular price.
+- [Can I get junk removed today?](https://hermzo.com/answers/is-same-day-junk-removal-possible/): Usually, yes. Choose ASAP when you book Hermzo and the closest available crew is sent, often within a few hours, in Houston, Dallas–Fort Worth, Austin and 24 more metros. ASAP pickups add 15%. Scheduled pickups cost the regular price.
 - [Do I need to be home for junk removal?](https://hermzo.com/answers/do-i-need-to-be-home-for-junk-removal/): No, as long as the items are outside or the crew can get to them. Leave them on the curb, in the driveway or in an open garage, add notes when you book, and you'll get before and after photos when the job is done.
 - [Will junk removal take a refrigerator?](https://hermzo.com/answers/will-junk-removal-take-a-refrigerator/): Yes. Hermzo removes refrigerators, freezers, washers, dryers, stoves and other appliances. Most single appliances fit the $109 minimum load. Items over 250 lb add $50. Fridges and freezers go to recyclers that handle the refrigerant properly.
 - [What won't junk removal take?](https://hermzo.com/answers/what-will-junk-removal-not-take/): Hermzo doesn't take hazardous materials: paint, solvents, chemicals, pool chemicals, gas cans, propane tanks, anything with fuel in it, asbestos, medical waste or biohazards. Almost everything else that two people can lift is fine.
@@ -162,10 +186,10 @@ Hermzo is known for four things: Delivery, Shop for Me, Moving and Junk Removal.
 - [How much does it cost to move a storage unit?](https://hermzo.com/answers/how-much-does-a-storage-unit-move-cost/): Hermzo storage unit moves start at a $129 base with a box truck and 2 movers, plus $4.50 per mile and $2.60 per labor minute. A 5x10 unit moved 10 miles often lands between $300 and $450, depending on how full it is.
 - [Do movers take apart beds and furniture?](https://hermzo.com/answers/do-movers-take-apart-beds/): Hermzo movers do basic disassembly and reassembly of bed frames, tables and desks when you ask for it at booking. It's billed as normal labor minutes, so there's no separate fee.
 - [Should I tip movers or junk removal crews?](https://hermzo.com/answers/should-i-tip-movers/): Tipping is optional with Hermzo. Many customers tip $10–$20 per person for small jobs and more for long or heavy moves. You can tip the crew after the job.
-- [What areas does Hermzo serve?](https://hermzo.com/answers/how-far-does-hermzo-travel/): Hermzo serves Houston, Dallas–Fort Worth and Austin, plus towns within about an hour's drive of each city, such as Katy, The Woodlands, Plano, Frisco, Fort Worth, Round Rock and New Braunfels. San Antonio is available by request.
+- [What areas does Hermzo serve?](https://hermzo.com/answers/how-far-does-hermzo-travel/): Hermzo serves Houston, Dallas–Fort Worth, Austin and 24 more metros, plus towns within about an hour's drive of each city, such as Katy, The Woodlands, Plano, Frisco, Fort Worth, Round Rock and New Braunfels. San Antonio is available by request.
 - [How do I book Hermzo?](https://hermzo.com/answers/how-to-book-hermzo/): Book on hermzo.com or in the Hermzo app: pick a service, add your address and photos or item list, and see your price instantly. Confirm ASAP or pick a time window. Every Hermzo booking is instant, with no callback or estimate visit.
 - [How much does furniture assembly cost?](https://hermzo.com/answers/how-much-does-furniture-assembly-cost/): Hermzo charges a flat price per item instead of an hourly rate: $39 for small items like chairs and nightstands, $69 for dressers, desks and bed frames, and $119 for wardrobes, sectionals and bunk beds. 2–3 items are $149.
-- [How do I get rid of my Christmas tree?](https://hermzo.com/answers/how-to-get-rid-of-a-christmas-tree/): Hermzo picks up a real Christmas tree from inside your home or the curb for a flat $79 in Houston, Dallas–Fort Worth and Austin, and takes it to mulch or recycling. Tree plus holiday boxes and packaging is $109.
+- [How do I get rid of my Christmas tree?](https://hermzo.com/answers/how-to-get-rid-of-a-christmas-tree/): Hermzo picks up a real Christmas tree from inside your home or the curb for a flat $79 in Houston, Dallas–Fort Worth, Austin and 24 more metros, and takes it to mulch or recycling. Tree plus holiday boxes and packaging is $109.
 - [How much does hot tub removal cost?](https://hermzo.com/answers/how-much-does-hot-tub-removal-cost/): Hermzo removes a drained, disconnected hot tub for a flat $499, including cutting it up on site and disposal. Upright pianos are $349, safes up to 500 lb $299 and treadmills $149.
 - [How much does trampoline removal cost?](https://hermzo.com/answers/how-much-does-trampoline-removal-cost/): Hermzo takes down and hauls away a trampoline for a flat $149. Swing sets and playsets are $249, above-ground pools $299 and small sheds up to 8x10 $399.
 
