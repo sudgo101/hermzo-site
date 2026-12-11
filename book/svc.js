@@ -123,6 +123,27 @@
     if (/houston|katy|sugar|woodlands|pearland|spring|cypress/.test(c)) shop.area = 'houston';
     else if (/dallas|dfw|fort|plano|frisco|arlington|irving|mckinney|denton/.test(c)) shop.area = 'dfw';
     else if (/austin|round|cedar|georgetown|pflugerville|leander|san-marcos/.test(c)) shop.area = 'austin'; })();
+  var PLACES = {}; // area -> local places with prices online (loaded when the area is picked)
+  function loadPlaces(a) {
+    if (!a || PLACES[a]) return;
+    PLACES[a] = 'loading';
+    fetch('/data/places-' + a + '.json').then(function (r) { return r.json(); }).then(function (list) { PLACES[a] = list; drawStores(); }).catch(function () { PLACES[a] = null; });
+  }
+  function localMatches(q) {
+    var list = PLACES[shop.area]; if (!list || list === 'loading') return [];
+    var chainNames = {}; STORES.forEach(function (x) { chainNames[x.name.toLowerCase()] = 1; });
+    var allowed = SVC_CATS[st.svc], groups = {}, order = [];
+    list.forEach(function (p) {
+      if (p.ch || (p.a && !SHOW_ALCOHOL)) return;
+      if (allowed && allowed.indexOf(p.c) < 0) return;
+      if (shop.cat !== 'All' && p.c !== shop.cat) return;
+      if (q && p.n.toLowerCase().indexOf(q) < 0) return;
+      var k = p.n.toLowerCase(); if (chainNames[k]) return;
+      if (!groups[k]) { groups[k] = { name: p.n, cat: p.c, url: p.u, towns: [], count: 0 }; order.push(k); }
+      groups[k].count++; if (p.t && groups[k].towns.indexOf(p.t) < 0) groups[k].towns.push(p.t);
+    });
+    return order.slice(0, 40).map(function (k) { return groups[k]; });
+  }
   function shopStores() {
     var allowed = SVC_CATS[st.svc];
     return STORES.filter(function (x) { return (!shop.area || x.metros.indexOf(shop.area) >= 0) && (SHOW_ALCOHOL || !x.alcohol) && (!allowed || allowed.indexOf(x.cat) >= 0); });
@@ -132,6 +153,7 @@
     [].forEach.call($('areaPick').children, function (b) { b.classList.toggle('on', b.dataset.a === shop.area); });
     var list = shopStores(), cats = ['All'];
     list.forEach(function (x) { if (cats.indexOf(x.cat) < 0) cats.push(x.cat); });
+    var pl = PLACES[shop.area]; if (pl && pl !== 'loading') { var allowed2 = SVC_CATS[st.svc]; pl.forEach(function (p) { if (!p.ch && (!p.a || SHOW_ALCOHOL) && (!allowed2 || allowed2.indexOf(p.c) >= 0) && cats.indexOf(p.c) < 0) cats.push(p.c); }); }
     if (cats.indexOf(shop.cat) < 0) shop.cat = 'All';
     $('storeCats').innerHTML = ''; $('storeCats').hidden = cats.length < 3;
     cats.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (c === shop.cat ? ' on' : ''); b.textContent = c;
@@ -139,6 +161,7 @@
     var q = ($('storeFind').value || '').trim().toLowerCase();
     box.innerHTML = '';
     if (!shop.area) { box.innerHTML = '<p class="hint">Pick your area to see the stores near you.</p>'; return; }
+    loadPlaces(shop.area);
     list.filter(function (x) { return (shop.cat === 'All' || x.cat === shop.cat) && (!q || x.name.toLowerCase().indexOf(q) >= 0); }).forEach(function (x) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'store' + (shop.pick === x.name ? ' on' : '');
       b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = x.name; b.lastChild.textContent = x.cat + ' · ' + ({ prices: 'Prices online', menu: 'Menu online' }[x.how] || 'Stock online');
@@ -152,6 +175,27 @@
       };
       box.appendChild(b);
     });
+    if (q.length >= 2 || shop.cat !== 'All') {
+      var loc = localMatches(q);
+      if (loc.length) {
+        var h = document.createElement('p'); h.className = 'hint stores-h'; h.textContent = 'Local stores & restaurants with prices online'; box.appendChild(h);
+        loc.forEach(function (x) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'store' + (shop.pick === x.name ? ' on' : '');
+          b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = x.name;
+          b.lastChild.textContent = x.cat + ' \u00b7 ' + (x.count > 1 ? x.count + ' locations' : (x.towns[0] || 'Prices online'));
+          b.onclick = function () {
+            shop.pick = x.name; $('store').value = x.name + (x.towns.length === 1 ? ', ' + x.towns[0] : '');
+            var l = $('storeLink'); l.hidden = false;
+            l.innerHTML = 'See prices on <a target="_blank" rel="noopener"></a>, then list your items in the notes. Your driver confirms what\u2019s there and texts you if something\u2019s out.';
+            l.querySelector('a').href = x.url; l.querySelector('a').textContent = x.name + '\u2019s website';
+            drawStores();
+          };
+          box.appendChild(b);
+        });
+      }
+    } else if (shop.area && PLACES[shop.area] && PLACES[shop.area] !== 'loading') {
+      var more = document.createElement('p'); more.className = 'hint stores-h'; more.textContent = 'Search or pick a category to see thousands of local stores and restaurants near you.'; box.appendChild(more);
+    }
     if (!box.firstChild) box.innerHTML = '<p class="hint">No match. Type any store below and we\u2019ll shop it.</p>';
   }
   function wireStores() {
