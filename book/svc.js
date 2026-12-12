@@ -274,7 +274,7 @@
     $('asapNote').textContent = f === 'junk' && s.asap_fee !== false && k !== 'christmas-tree-removal' && k !== 'box-haul-away' ? 'Closest crew today · +15%' : 'Closest crew, no surge pricing';
     $('itemsT').textContent = { task: 'What are we assembling? (brand, item, how many boxes)', delivery: 'What are we picking up?', move: 'What are we moving? (big items, boxes, stairs, elevator)', labor: 'What do the movers need to do?', junk: 'What has to go?', shop: 'Your shopping list' }[f];
     $('items').placeholder = { task: 'e.g. IKEA MALM dresser and a queen bed frame, still in the boxes', delivery: 'e.g. 1 gray sectional from the seller, 2nd floor', move: 'e.g. queen bed, couch, 20 boxes, 2nd floor with elevator', labor: 'e.g. load a 15 ft U-Haul at my apartment', junk: 'e.g. old couch, mattress, 10 bags of clothes in the garage', shop: 'e.g. 2 gallons milk, 1 dozen eggs, paper towels (Bounty)…' }[f];
-    $('fine').textContent = f === 'shop' ? 'Shop for Me is charged after shopping: shelf prices from the receipt plus the fees shown. We text you to confirm first.' : 'Secure card checkout. Crews keep 75% of every job, plus 100% of tips.';
+    fineText();
     $('sSvc').textContent = SHORT[k];
     refresh();
   }
@@ -333,6 +333,14 @@
   }
   ['pickup', 'dropoff', 'itemTotal'].forEach(function (id) { $(id).addEventListener('input', refreshSoon); $(id).addEventListener('change', refresh); });
 
+  // Request-only until drivers and the apps are live: the server says so in every quote.
+  var REQ_ONLY = true;
+  function fineText() {
+    var f = fam();
+    $('fine').textContent = f === 'shop' ? 'Shop for Me is charged after shopping: shelf prices from the receipt plus the fees shown. We text you to confirm first.'
+      : REQ_ONLY ? 'No charge now. Send your request and we’ll text you to confirm a time and the final price before anything is booked.'
+      : 'Secure card checkout. Crews keep 75% of every job, plus 100% of tips.';
+  }
   function paint(j, err) {
     $('err').textContent = err || '';
     $('bookBtn').disabled = !j;
@@ -341,7 +349,7 @@
       $('total').textContent = '—'; $('sVeh').textContent = '—';
       var f = fam();
       $('pnote').textContent = err ? '' : !st.svc ? 'Pick a service to see your price.' : (f === 'junk' || f === 'labor' || f === 'task') ? 'Enter the address to see your price.' : 'Enter both addresses to see your price.';
-      $('bookBtn').textContent = 'Book now';
+      $('bookBtn').textContent = REQ_ONLY ? 'Send request' : 'Book now';
       return;
     }
     var q = j.quote;
@@ -349,7 +357,9 @@
     $('pnote').textContent = '📍 ' + j.city_name + (q.miles ? ' · ' + q.miles + ' mi' : '') + (q.pay_later ? ' · fees only, items at shelf price' : '');
     $('sVeh').textContent = q.vehicle_label;
     q.lines.forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l.label)); li.appendChild(el('span', null, money(l.cents))); $('lines').appendChild(li); });
-    $('bookBtn').textContent = q.pay_later ? 'Send my order' : 'Book & pay ' + money(q.total_cents);
+    if (j.request_only !== undefined) REQ_ONLY = !!j.request_only;
+    $('bookBtn').textContent = q.pay_later ? 'Send my order' : REQ_ONLY ? 'Send request · est. ' + money(q.total_cents) : 'Book & pay ' + money(q.total_cents);
+    fineText();
   }
 
   // ---- book -------------------------------------------------------------
@@ -363,13 +373,13 @@
     });
     var err = !b.item_description ? 'Tell us what you need in step 5.' : !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !b.agree ? 'Please agree to the Terms.' : '';
     if (err) { $('err').textContent = err; return; }
-    $('err').textContent = ''; $('bookBtn').disabled = true; $('bookBtn').textContent = 'Booking…';
+    $('err').textContent = ''; $('bookBtn').disabled = true; $('bookBtn').textContent = REQ_ONLY ? 'Sending…' : 'Booking…';
     post('/book', b).then(function (j) {
       $('bookBtn').disabled = false; paint(st.quote, null);
       if (!j._ok) { $('err').textContent = j.error || 'Something went wrong.'; return; }
       if (j.checkout_url) { location.href = j.checkout_url; return; }
       $('done').hidden = false; $('bookBtn').hidden = true;
-      $('doneText').textContent = 'Request HZ-' + j.code + ' is in. We’ll text you shortly to confirm.';
+      $('doneText').textContent = 'Request HZ-' + j.code + ' is in. No charge yet — we’ll text you shortly to confirm a time.';
       $('trackLink').href = j.track_url;
       $('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
