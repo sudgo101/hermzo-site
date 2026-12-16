@@ -575,7 +575,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
         var mi = x.last_lat != null && d.pickup_lat != null ? distMi(x.last_lat, x.last_lng, d.pickup_lat, d.pickup_lng) : null;
         return { d: x, mi: mi };
       }).sort(function (a, b) { return (a.mi == null ? 1e9 : a.mi) - (b.mi == null ? 1e9 : b.mi); });
-      var photos = (d.pickup_urls || []).map(function (u) { return [u, 'Pickup']; }).concat((d.dropoff_urls || []).map(function (u) { return [u, 'Drop-off']; })).filter(function (p) { return p[0]; });
+      var photos = (d.request_urls || []).map(function (u) { return [u, 'From customer']; }).concat((d.pickup_urls || []).map(function (u) { return [u, 'Pickup']; })).concat((d.dropoff_urls || []).map(function (u) { return [u, 'Drop-off']; })).filter(function (p) { return p[0]; });
       var tl = (r.events || []).slice().reverse().map(function (e) {
         return '<li class="' + (e.kind === 'note' ? 'note' : '') + '">' + esc(e.kind === 'status' ? (STATUS[e.status] || e.status) : e.kind === 'arriving' ? 'Driver about a mile away (customer texted)' : e.note || e.kind) + (e.kind === 'status' && e.note ? ' <span class="dim">· ' + esc(e.note) + '</span>' : '') + '<time>' + fmt(e.created_at) + '</time></li>';
       }).join('');
