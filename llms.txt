@@ -1,6 +1,8 @@
 # Hermzo
 
-> Hermzo is an on-demand app for delivery, shopping (Shop for Me), moving and junk removal in 27 metros: Houston, Dallas–Fort Worth, Austin and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City and New Orleans. Customers see an upfront price and send a request online; background-checked crews arrive ASAP or on schedule. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
+> Hermzo is an on-demand app for delivery, shopping (Shop for Me), moving and junk removal in 27 metros: Houston, Dallas–Fort Worth, Austin and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City and New Orleans. Customers see an upfront price and send a request online; the team confirms each request by text or email. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
+
+Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers, movers and shoppers in all 27 metros: https://hermzo.com/careers/
 
 Hermzo is known for four things: Delivery, Shop for Me, Moving and Junk Removal.
 
@@ -220,3 +222,36 @@ Hermzo is known for four things: Delivery, Shop for Me, Moving and Junk Removal.
 - [Hermzo vs. LoadUp](https://hermzo.com/alternatives/loadup/)
 - [Hermzo vs. GoShare](https://hermzo.com/alternatives/goshare/)
 - [Hermzo vs. Taskrabbit](https://hermzo.com/alternatives/taskrabbit/)
+
+## Answers to common questions
+- [Can I hire movers just to load a U-Haul or PODS container?](https://hermzo.com/answers/can-movers-load-a-u-haul-or-pod/)
+- [Can someone pick up and deliver over-the-counter medicine?](https://hermzo.com/answers/can-someone-deliver-over-the-counter-medicine/)
+- [Can someone pick up a Facebook Marketplace item for me?](https://hermzo.com/answers/can-someone-pick-up-a-facebook-marketplace-item-for-me/)
+- [Do I need to be home for junk removal?](https://hermzo.com/answers/do-i-need-to-be-home-for-junk-removal/)
+- [Do movers take apart beds and furniture?](https://hermzo.com/answers/do-movers-take-apart-beds/)
+- [Do junk removal companies donate your stuff?](https://hermzo.com/answers/does-hermzo-donate-items/)
+- [How does luggage delivery work?](https://hermzo.com/answers/how-does-luggage-delivery-work/)
+- [How does Hermzo Shop for Me work?](https://hermzo.com/answers/how-does-shop-for-me-work/)
+- [What areas does Hermzo serve?](https://hermzo.com/answers/how-far-does-hermzo-travel/)
+- [How much do movers cost per hour?](https://hermzo.com/answers/how-much-do-movers-cost-per-hour/)
+- [How much does it cost to move a storage unit?](https://hermzo.com/answers/how-much-does-a-storage-unit-move-cost/)
+- [How much does couch removal cost?](https://hermzo.com/answers/how-much-does-couch-removal-cost/)
+- [How much does furniture assembly cost?](https://hermzo.com/answers/how-much-does-furniture-assembly-cost/)
+- [How much does hot tub removal cost?](https://hermzo.com/answers/how-much-does-hot-tub-removal-cost/)
+- [How much does it cost to move a couch across town?](https://hermzo.com/answers/how-much-does-it-cost-to-move-a-couch/)
+- [How much does junk removal cost?](https://hermzo.com/answers/how-much-does-junk-removal-cost/)
+- [How much does mattress disposal cost?](https://hermzo.com/answers/how-much-does-mattress-disposal-cost/)
+- [How much does trampoline removal cost?](https://hermzo.com/answers/how-much-does-trampoline-removal-cost/)
+- [How do I book Hermzo?](https://hermzo.com/answers/how-to-book-hermzo/)
+- [How do I get furniture home from a store without a truck?](https://hermzo.com/answers/how-to-get-furniture-home-without-a-truck/)
+- [How do I get rid of my Christmas tree?](https://hermzo.com/answers/how-to-get-rid-of-a-christmas-tree/)
+- [How do I get rid of old office furniture?](https://hermzo.com/answers/how-to-get-rid-of-office-furniture/)
+- [How do I get rid of wood pallets?](https://hermzo.com/answers/how-to-get-rid-of-wood-pallets/)
+- [Can I get junk removed today?](https://hermzo.com/answers/is-same-day-junk-removal-possible/)
+- [Can I get an appliance removed for $50?](https://hermzo.com/answers/is-there-50-dollar-appliance-removal/)
+- [Should I tip movers or junk removal crews?](https://hermzo.com/answers/should-i-tip-movers/)
+- [What is labor-only moving help?](https://hermzo.com/answers/what-is-labor-only-moving/)
+- [What is white glove delivery?](https://hermzo.com/answers/what-is-white-glove-delivery/)
+- [What won't junk removal take?](https://hermzo.com/answers/what-will-junk-removal-not-take/)
+- [Who will pick up my old TV for free?](https://hermzo.com/answers/who-will-pick-up-my-old-tv-for-free/)
+- [Will junk removal take a refrigerator?](https://hermzo.com/answers/will-junk-removal-take-a-refrigerator/)
