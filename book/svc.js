@@ -481,7 +481,7 @@
   function fineText() {
     var f = fam();
     $('fine').textContent = f === 'shop' ? 'Shop for Me is charged after shopping: shelf prices from the receipt plus the fees shown. We text you to confirm first.'
-      : REQ_ONLY ? 'No charge now. Send your request and we’ll text you to confirm a time and the final price before anything is booked.'
+      : REQ_ONLY ? 'No charge now. Send your request and we’ll text or email you to confirm the time and final price before anything is booked.'
       : 'Secure card checkout. Crews keep 75% of every job, plus 100% of tips.';
   }
   function paint(j, err) {
@@ -527,7 +527,7 @@
       if (!j._ok) { $('err').textContent = j.error || 'Something went wrong.'; return; }
       if (j.checkout_url) { location.href = j.checkout_url; return; }
       $('done').hidden = false; $('bookBtn').hidden = true; $('mbar').hidden = true;
-      $('doneText').textContent = 'Request HZ-' + j.code + ' is in. No charge yet — we’ll text you shortly to confirm a time.';
+      $('doneText').textContent = 'Request HZ-' + j.code + ' is in. No charge yet — we’ll text or email you to confirm a time.';
       $('trackLink').href = j.track_url;
       $('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
