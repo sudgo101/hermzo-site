@@ -30,3 +30,4 @@ body.nt{background:#070C20;color-scheme:dark}.nt a:hover{color:#fff}.nt :focus-v
 @media(max-width:640px){.btm{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(7,12,32,.94);border-top:1px solid rgba(255,255,255,.14);padding:10px 14px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}.btm .btn{flex:1;padding:10px 8px;min-height:46px}.btm .alt{background:transparent;border:1.5px solid rgba(255,255,255,.4)}body:has(>.btm){padding-bottom:68px}.hire i{display:none}.ip{padding:20px}.ip-h strong{font-size:2.8rem}.nt .nb .trust{display:none}}
 /* careers */
 .careers.nt .sh,.nt .jobhero:before{background:#0F1B3D}.careers.nt .sh:has(.job){background:#070C20!important}.careers.nt .sh .eyebrow,.nt .step-h span{color:#0A1230}.nt .apply-top{background:var(--navy2)}.careers.nt .sh .lead a{color:#FDBA74}
+.nt .season{margin:14px 0 0}.nt .season a{color:#FDBA74;font-weight:600;text-underline-offset:4px}
