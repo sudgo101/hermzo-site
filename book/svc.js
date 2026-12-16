@@ -168,12 +168,13 @@
     var q = ($('storeFind').value || '').trim().toLowerCase();
     box.innerHTML = '';
     if (!shop.area) { box.innerHTML = '<p class="hint">Pick your area to see the stores near you.</p>'; return; }
-    loadPlaces(shop.area);
+    loadPlaces(shop.area); loadShops(shop.area);
+    (SHOPS[shop.area] || []).filter(function (x) { return !q || x.name.toLowerCase().indexOf(q) >= 0; }).forEach(function (x) { var b = el('button', 'store' + (shop.pick === x.name ? ' on' : '')); b.type = 'button'; b.appendChild(el('b', null, x.name)); b.appendChild(el('small', null, 'Pick items and see prices')); b.onclick = function () { openShop(x); }; box.appendChild(b); });
     list.filter(function (x) { return (shop.cat === 'All' || x.cat === shop.cat) && (!q || x.name.toLowerCase().indexOf(q) >= 0); }).forEach(function (x) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'store' + (shop.pick === x.name ? ' on' : '');
       b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = x.name; b.lastChild.textContent = x.cat + ' · ' + ({ prices: 'Prices online', menu: 'Menu online' }[x.how] || 'Stock online');
       b.onclick = function () {
-        shop.pick = x.name; var cur = $('store').value.trim();
+        closeShop(); shop.pick = x.name; var cur = $('store').value.trim();
         if (!cur || STORES.some(function (y) { return cur.indexOf(y.name) === 0; })) $('store').value = x.name;
         var l = $('storeLink'); l.hidden = false;
         l.innerHTML = (x.how === 'menu' ? 'See the menu and prices on ' : x.how === 'prices' ? 'See prices on ' : 'See what\u2019s in stock at your nearest store on ') + '<a target="_blank" rel="noopener"></a>, then list your ' + (x.how === 'menu' ? 'order' : 'items') + ' in the notes.' + (x.how === 'prices' ? ' Your driver confirms what\u2019s on the shelf and texts you if something\u2019s out.' : '') + ' <span></span>';
@@ -191,7 +192,7 @@
           b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = x.name;
           b.lastChild.textContent = x.cat + ' \u00b7 ' + (x.count > 1 ? x.count + ' locations' : (x.towns[0] || 'Prices online'));
           b.onclick = function () {
-            shop.pick = x.name; $('store').value = x.name + (x.towns.length === 1 ? ', ' + x.towns[0] : '');
+            closeShop(); shop.pick = x.name; $('store').value = x.name + (x.towns.length === 1 ? ', ' + x.towns[0] : '');
             var l = $('storeLink'); l.hidden = false;
             l.innerHTML = 'See prices on <a target="_blank" rel="noopener"></a>, then list your items in the notes. Your driver confirms what\u2019s there and texts you if something\u2019s out.';
             l.querySelector('a').href = x.url; l.querySelector('a').textContent = x.name + '\u2019s website';
@@ -204,6 +205,38 @@
       var more = document.createElement('p'); more.className = 'hint stores-h'; more.textContent = 'Search or pick a category to see thousands of local stores and restaurants near you.'; box.appendChild(more);
     }
     if (!box.firstChild) box.innerHTML = '<p class="hint">No match. Type any store below and we\u2019ll shop it.</p>';
+  }
+  // Partner stores: their own items and prices. The list and total fill in as the customer taps.
+  var SHOPS = {}, cart = null;
+  function loadShops(a) {
+    if (!a || SHOPS[a]) return; SHOPS[a] = [];
+    fetch(API + '/shops?city=' + (a === 'dfw' ? 'dallas' : a)).then(function (r) { return r.json(); }).then(function (j) { SHOPS[a] = j.shops || []; if (SHOPS[a].length) drawStores(); }).catch(function () { SHOPS[a] = null; });
+  }
+  function closeShop() { if (!cart) return; cart = null; $('shopItems').hidden = true; $('items').value = ''; $('items').readOnly = $('itemTotal').readOnly = false; }
+  function openShop(s) {
+    closeShop(); var box = $('shopItems'); box.hidden = false; box.textContent = 'Loading items…'; shop.pick = s.name; drawStores();
+    $('store').value = s.name + ', ' + s.address; $('storeLink').hidden = true; if (!$('pickup').value.trim()) $('pickup').value = s.address;
+    fetch(API + '/shops/' + s.id).then(function (r) { return r.json(); }).then(function (j) {
+      if (shop.pick !== s.name) return; if (!j.items) throw 0;
+      cart = { items: j.items, n: {}, name: s.name }; box.textContent = '';
+      var f = el('input'); f.type = 'search'; f.placeholder = 'Search ' + s.name; f.setAttribute('aria-label', 'Search items at ' + s.name); f.oninput = function () { paintShop(f.value); };
+      box.appendChild(f); box.appendChild(el('div', 'shelf')); if (j.credit) { var c = el('p', 'hint', 'Some item names come from '); var a = el('a', null, 'Open Food Facts'); a.href = 'https://world.openfoodfacts.org'; a.rel = 'noopener'; c.appendChild(a); c.appendChild(document.createTextNode(' (ODbL).')); box.appendChild(c); }
+      $('items').readOnly = $('itemTotal').readOnly = true; paintShop('');
+    }).catch(function () { box.textContent = 'We couldn’t load that store. Write your list below instead.'; });
+  }
+  function paintShop(q) {
+    var g = $('shopItems').querySelector('.shelf'); q = q.trim().toLowerCase(); g.textContent = '';
+    cart.items.filter(function (i) { return !q || (i.name + ' ' + (i.category || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 120).forEach(function (i) {
+      var n = cart.n[i.id] || 0, d = el('div', 'good' + (n ? ' on' : '')), t = el('div');
+      if (i.photo_url) { var m = el('img'); m.src = i.photo_url; m.alt = ''; m.loading = 'lazy'; d.appendChild(m); }
+      t.appendChild(el('b', null, i.name)); t.appendChild(el('small', null, [money(i.price_cents), i.options].filter(Boolean).join(', '))); d.appendChild(t);
+      d.appendChild(row(i.name, n, function (x) { cart.n[i.id] = Math.max(0, Math.min(50, x)); paintShop(q); sumCart(); refreshSoon(); }).lastChild); g.appendChild(d);
+    });
+    if (!g.firstChild) g.appendChild(el('p', 'hint', 'Nothing here matches. Add it in the crew notes and your driver will look for it.'));
+  }
+  function sumCart() {
+    var c = 0, l = []; cart.items.forEach(function (i) { var n = cart.n[i.id]; if (n) { c += n * i.price_cents; l.push(n + ' × ' + i.name + (i.options ? ' (' + i.options + ')' : '') + ' ' + money(i.price_cents)); } });
+    $('items').value = l.join('\n').slice(0, 590); $('itemTotal').value = (c / 100).toFixed(2);
   }
   function wireStores() {
     if (!$('areaPick') || wireStores.done) return; wireStores.done = true;
@@ -263,6 +296,7 @@
       sz.appendChild(b);
     });
     var ui = usesItems();
+    if (f !== 'shop') closeShop();
     $('estBox').hidden = !ui; $('sizesT').hidden = !ui || f === 'move'; sz.hidden = f === 'shop' || (ui && f === 'move');
     if (ui) {
       $('sizeTitle').textContent = f === 'move' ? 'What are we moving?' : 'What has to go?';

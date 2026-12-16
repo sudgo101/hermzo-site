@@ -54,6 +54,7 @@
 .acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}.acc .chip{min-height:44px}.acc .stepper{margin-left:4px;color:#fff}.acc .stepper small{color:var(--mut)}
 #stops .stop{margin-top:12px}#stops .x{width:44px;height:44px;bottom:2px;right:2px}#stops input{padding-right:52px}
 .chip:disabled{opacity:.35;cursor:not-allowed}.chips .chip{min-height:44px}
+#shopItems{margin-top:14px}.shelf{max-height:420px;overflow:auto;margin-top:8px}.good{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--edge);color:#fff}.good>div:not(.stepper){flex:1;min-width:0}.good img{width:52px;height:52px;border-radius:10px;object-fit:cover}.good b,.good small{display:block;overflow-wrap:anywhere}.good small{color:var(--mut)}
 .mbar{display:none}@media(max-width:980px){.mbar:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;justify-content:space-between;gap:14px;background:rgba(7,12,32,.96);border-top:1px solid var(--edge);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.mbar small{display:block;color:var(--mut);font-size:.78rem}.mbar b{font:700 1.55rem/1.1 'Space Grotesk',sans-serif;color:#fff}.mbar .btn{min-height:50px;padding:0 26px}body.bk{padding-bottom:84px}}
 </style>
 </head>
@@ -110,6 +111,7 @@
           <div class="chips cats" id="storeCats"></div>
           <div class="stores" id="storeList"></div>
           <p class="hint" id="storeLink" hidden></p>
+          <div id="shopItems" hidden></div>
           <label>Store and location (optional)<input id="store" placeholder="e.g. H-E-B on Lamar, Costco Katy"></label>
           <label class="ql">About how much will the items cost?</label>
           <div class="money-in"><span>$</span><input id="itemTotal" type="number" min="25" step="5" value="100" inputmode="numeric"></div>
@@ -184,6 +186,6 @@
     <p><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/drive/">Drive with Hermzo</a></p>
   </div>
 </footer>
-<script src="/book/svc.js?v=4"></script>
+<script src="/book/svc.js?v=5"></script>
 </body>
 </html>
