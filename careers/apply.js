@@ -31,7 +31,7 @@
     if (asked('insurance') && !v('insurance')) return bad('Pick your insurance. “Not yet” is fine.', 'insurance');
     if (asked('trailer') && !v('trailer')) return bad('Tell us your trailer type and length.', 'trailer');
     if (asked('truck_length') && !v('truck_length')) return bad('Pick your box length.', 'truck_length');
-    if (v('role') !== 'moving-helper' && !on('has_license')) return bad('This job needs a valid driver’s license. Without one, apply as a moving helper.', 'has_license');
+    if (['moving-helper', 'packer'].indexOf(v('role')) < 0 && !on('has_license')) return bad('This job needs a valid driver’s license. Without one, apply as a moving helper.', 'has_license');
     if (!on('background_ok')) return bad('A background check is required before your first job.', 'background_ok');
     if (!on('adult')) return bad('You must be 18 or older to apply.', 'adult');
     btn.disabled = true; btn.textContent = 'Sending…';
@@ -40,7 +40,7 @@
       availability: v('availability'), experience: v('experience'), has_license: on('has_license'),
       adult: on('adult'), sms_ok: on('sms_ok'), website: v('website'), source: src };
     ['zip', 'vehicle_model', 'insurance', 'trailer', 'truck_length', 'hours', 'start', 'experience_years'].forEach(function (n) { if (asked(n) && v(n)) data[n] = v(n); });
-    ['blankets', 'tie_downs', 'liftgate', 'pallet_jack', 'under_26k', 'can_lift', 'ride', 'smartphone', 'background_ok'].forEach(function (n) { if (asked(n)) data[n] = on(n); });
+    ['blankets', 'tie_downs', 'liftgate', 'pallet_jack', 'under_26k', 'can_lift', 'ride', 'tools', 'smartphone', 'background_ok'].forEach(function (n) { if (asked(n)) data[n] = on(n); });
     data.has_insurance = !!data.insurance && data.insurance !== 'none';
     fetch(API + '/careers/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Couldn’t send your application. Try again, or email support@hermzo.com.'); return j; }); })
