@@ -338,6 +338,8 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   <section class="view hidden" id="v-customers"><div class="wrap">
     <div class="row" style="justify-content:space-between"><h2>Customers</h2><input class="input" id="cQ" type="search" placeholder="Name, company, phone…" style="max-width:280px"></div>
     <div class="tscroll" style="margin-top:12px"><table class="t"><thead><tr><th>Customer</th><th>Company</th><th>Phone</th><th>Deliveries</th><th>Delivered</th><th>Spent</th><th>Last booked</th></tr></thead><tbody id="cRows"></tbody></table></div>
+    <h2 style="margin-top:34px">Texas move list</h2><p class="sub" style="margin:4px 0 12px">People who want a text when you can take truck moves in Texas. Nothing here is booked or accepted.</p>
+    <div class="tscroll"><table class="t"><thead><tr><th>Name</th><th>Phone</th><th>City</th><th>What they're moving</th><th>Move date</th><th>Added</th><th>Contacted</th></tr></thead><tbody id="mRows"></tbody></table></div>
   </div></section>
 
   <!-- ACTIVITY -->
@@ -824,7 +826,9 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 
   // ── customers ──
   var customers = [];
-  function loadCustomers() { api('/admin/customers').then(function (j) { customers = j.customers || []; renderCustomers(); }).catch(fail); }
+  function loadMoveList() { api('/admin/move-list').then(function (j) { $('mRows').innerHTML = j.people.length ? j.people.map(function (m) { return '<tr><td><b>' + esc(m.name) + '</b></td><td><a href="tel:' + esc(m.phone) + '">' + esc(phone(m.phone)) + '</a></td><td>' + esc(m.city) + '</td><td>' + esc(m.what || '—') + '</td><td>' + esc(m.move_on || '—') + '</td><td>' + esc(ago(m.created_at)) + '</td><td><input type="checkbox" data-ml="' + esc(m.id) + '" aria-label="Contacted"' + (m.contacted ? ' checked' : '') + '></td></tr>'; }).join('') : '<tr><td colspan="7"><div class="empty">Nobody on the list yet.</div></td></tr>'; }).catch(fail); }
+  $('mRows').addEventListener('change', function (e) { var x = e.target.closest('[data-ml]'); if (x) api('/admin/move-list/' + x.dataset.ml, { contacted: x.checked }).then(function () { toast('Saved'); }).catch(function (er) { x.checked = !x.checked; fail(er); }); });
+  function loadCustomers() { loadMoveList(); api('/admin/customers').then(function (j) { customers = j.customers || []; renderCustomers(); }).catch(fail); }
   function renderCustomers() {
     var q = $('cQ').value.trim().toLowerCase();
     var rows = customers.filter(function (c) { return !q || [c.name, c.company, c.phone, c.email].join(' ').toLowerCase().indexOf(q) > -1; });
