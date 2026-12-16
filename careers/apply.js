@@ -52,8 +52,9 @@
           j.missing.forEach(function (m) { var li = document.createElement('li'); li.textContent = m.charAt(0).toUpperCase() + m.slice(1); ulist.appendChild(li); });
           done.querySelector('.needs').hidden = false;
         }
+        if (j.docs) { location.href = '/careers/documents/#' + j.docs; return; }
         f.hidden = true; done.hidden = false; done.focus();
       })
-      .catch(function (x) { bad(x instanceof TypeError ? 'Couldn’t connect. Check your internet and try again.' : x.message); btn.disabled = false; btn.textContent = 'Send application'; });
+      .catch(function (x) { bad(x instanceof TypeError ? 'Couldn’t connect. Check your internet and try again.' : x.message); btn.disabled = false; btn.textContent = 'Continue to photos'; });
   });
 })();

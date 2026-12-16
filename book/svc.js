@@ -71,6 +71,7 @@
 
   fetch(API + '/services').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j || !j.services) return;
+    CAT.shop = !!j.shop; document.querySelector('[data-fam="shop"]').hidden = !j.shop; // Shop for Me is paused until HERMZO_SHOP=1
     CAT.sizes = j.sizes; CAT.addons = j.addons; INV = j.inventory || null; AI = !!j.ai_photos; if (j.max_stops) MAX_STOPS = j.max_stops; if (j.stop_cents) STOP_CENTS = j.stop_cents;
     j.services.forEach(function (s) { CAT.services[s.slug] = { family: s.family, size: s.size, addons: s.addons, sizes: s.sizes, defaults: s.defaults || {}, asap_fee: s.asap_fee }; });
     if (st.svc) pickService(st.svc, true);
@@ -581,10 +582,12 @@
   if (qs.get('cat')) { location.replace('/book/business/' + location.search); return; }
   var want = qs.get('service');
   var store = qs.get('store');
-  if (store) { $('store').value = store; if (!want) want = 'shop-for-me'; $('notes').value = $('notes').value || ('Store: ' + store); }
+  if (store) { $('store').value = store; if (!want) want = 'store-pickup-delivery'; $('notes').value = $('notes').value || ('Store: ' + store); }
+  if (!CAT.shop) { if (GROUPS.shop.indexOf(want) >= 0) want = 'store-pickup-delivery'; }
   if (want === 'small-move') want = 'small-moves';
   if (want && CAT.services[want]) {
     var g = Object.keys(GROUPS).filter(function (x) { return GROUPS[x].indexOf(want) >= 0; })[0];
     pickGroup(g); pickService(want);
+    var wz = qs.get('size'); if (wz && (CAT.services[want].sizes || []).some(function (x) { return x.v === wz; })) { st.size = wz; pickService(want, true); }
   }
 })();

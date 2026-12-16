@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Book Delivery, Shop for Me, Movers or Junk Removal | Hermzo</title>
-<meta name="description" content="See your price and book in 60 seconds: delivery, Shop for Me, movers and junk removal in Houston, Dallas–Fort Worth and Austin.">
+<title>Book Movers, Junk Removal or Delivery | Hermzo</title>
+<meta name="description" content="See your price and book in 60 seconds: delivery, movers and junk removal in Houston, Dallas–Fort Worth and Austin.">
 <link rel="canonical" href="https://hermzo.com/book/">
 <meta name="theme-color" content="#0A1230">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="/hermzo.css">
 <link rel="stylesheet" href="/book/book.css">
 <style>
-.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:700px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tiles.four{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.tiles.four{grid-template-columns:minmax(0,1fr)}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .area-row{display:flex;gap:8px;align-items:center;margin-top:6px}
 .area-row select{flex:1;min-width:0;background:var(--panel2);border:1.5px solid var(--edge);border-radius:12px;color:#fff;font:inherit;padding:10px 12px}
@@ -71,7 +71,7 @@
 
 <main class="wrap bk-wrap">
   <div class="bk-head">
-    <h1>Delivered. Shopped. Moved. Hauled.<br><em>Your price in 60 seconds.</em></h1>
+    <h1>Delivered. Moved. Hauled.<br><em>Your price in 60 seconds.</em></h1>
     <p>Pick a service, show us what it is and see your price. Now taking requests in 27 cities.</p>
   </div>
 
@@ -81,7 +81,7 @@
         <h2><span class="n">1</span>What do you need?</h2>
         <div class="tiles four" id="fams">
           <button type="button" class="tile" data-fam="delivery"><span class="em">🚚</span><b>Delivery</b><small>Pickups, stores, Marketplace</small></button>
-          <button type="button" class="tile" data-fam="shop"><span class="em">🛒</span><b>Shop for Me</b><small>We buy it and bring it</small></button>
+          <button type="button" class="tile" data-fam="shop" hidden><span class="em">🛒</span><b>Shop for Me</b><small>We buy it and bring it</small></button>
           <button type="button" class="tile" data-fam="move"><span class="em">📦</span><b>Moving</b><small>Truck + movers or labor</small></button>
           <button type="button" class="tile" data-fam="junk"><span class="em">🗑️</span><b>Junk removal</b><small>Hauled away, dump fees in</small></button>
         </div>
@@ -186,6 +186,6 @@
     <p><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/drive/">Drive with Hermzo</a></p>
   </div>
 </footer>
-<script src="/book/svc.js?v=5"></script>
+<script src="/book/svc.js?v=7"></script>
 </body>
 </html>
