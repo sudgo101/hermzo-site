@@ -71,6 +71,7 @@
 
   fetch(API + '/services').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j || !j.services) return;
+    CAT.tx = j.tx_paused || [];
     CAT.shop = !!j.shop; document.querySelector('[data-fam="shop"]').hidden = !j.shop; // Shop for Me is paused until HERMZO_SHOP=1
     CAT.sizes = j.sizes; CAT.addons = j.addons; INV = j.inventory || null; AI = !!j.ai_photos; if (j.max_stops) MAX_STOPS = j.max_stops; if (j.stop_cents) STOP_CENTS = j.stop_cents;
     j.services.forEach(function (s) { CAT.services[s.slug] = { family: s.family, size: s.size, addons: s.addons, sizes: s.sizes, defaults: s.defaults || {}, asap_fee: s.asap_fee }; });
@@ -288,6 +289,7 @@
     if (st.fam !== f) { st.items = {}; st.other = []; st.fam = f; st.openList = false; msg(''); if (st.photos.length) { st.photos = []; st.paths = []; } }
     if (!keepSize) { st.addons = {}; Object.keys(s.defaults || {}).forEach(function (a) { st.addons[a] = s.defaults[a]; }); }
     ['stepSize', 'stepWhere', 'stepWhen', 'stepYou'].forEach(function (id) { $(id).hidden = false; });
+    $('txNote').hidden = (CAT.tx || []).indexOf(k) < 0;
     // size choices
     var sz = $('sizes'); sz.innerHTML = ''; sz.hidden = f === 'shop';
     $('sizeTitle').textContent = s.sizes ? (f === 'task' ? 'What are we assembling?' : f === 'move' ? 'What are we moving?' : 'What has to go?') : { delivery: 'How big is it?', move: 'How big is the move?', labor: 'How long do you need 2 movers?', junk: 'How much junk?', shop: 'Your order' }[f];
@@ -585,6 +587,9 @@
   if (store) { $('store').value = store; if (!want) want = 'store-pickup-delivery'; $('notes').value = $('notes').value || ('Store: ' + store); }
   if (!CAT.shop) { if (GROUPS.shop.indexOf(want) >= 0) want = 'store-pickup-delivery'; }
   if (want === 'small-move') want = 'small-moves';
+  // Texas links to a paused move open loading help instead.
+  var tx = AREAS.some(function (a) { return a.st === 'TX' && a.v === shop.area; });
+  fetch(API + '/services').then(function (r) { return r.json(); }).then(function (j) { if (tx && qs.get('city') && st.svc === want && (j.tx_paused || []).indexOf(want) >= 0) { pickGroup('move'); pickService('moving-labor'); } }).catch(function () {});
   if (want && CAT.services[want]) {
     var g = Object.keys(GROUPS).filter(function (x) { return GROUPS[x].indexOf(want) >= 0; })[0];
     pickGroup(g); pickService(want);
