@@ -211,7 +211,7 @@
       dropoff_contact: $('dcontact').value.trim(), dropoff_notes: $('dnotes').value.trim(),
       agree: $('agree').checked, website: $('website').value,
     });
-    var err = !b.item_description ? 'Tell us what we’re picking up (step 5).' : !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !b.agree ? 'Please agree to the Terms.' : '';
+    var err = !b.item_description ? 'Tell us what we’re picking up (step 5).' : !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !/^\S+@\S+\.\S+$/.test(b.customer_email) ? 'Enter your email. Your price, pay link and updates go there.' : !b.agree ? 'Please agree to the Terms.' : '';
     if (err) { $('err').textContent = err; return; }
     $('err').textContent = ''; $('bookBtn').disabled = true; $('bookBtn').textContent = 'Booking…';
     post('/book', b).then(function (j) {
