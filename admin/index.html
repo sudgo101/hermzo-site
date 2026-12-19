@@ -865,7 +865,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     }
     var s = e.target.closest('[data-apst]');
     if (s) { if (s.dataset.apst === 'rejected' && !confirm('Reject ' + a.full_name + '? Their ID and insurance photos get deleted.')) return; api('/admin/applicants/' + a.id, { status: s.dataset.apst, notes: $('apNotes').value }).then(function () { toast('Marked ' + s.dataset.apst); return reloadApp(a.id); }).catch(fail); return; }
-    if (e.target.id === 'apSend') { var m = $('apMsg').value.trim(); if (!m) return; e.target.disabled = true; api('/admin/applicants/' + a.id + '/text', { body: m }).then(function () { toast('Text sent'); return reloadApp(a.id); }).catch(fail).finally(function () { e.target.disabled = false; }); }
+    if (e.target.id === 'apSend') { var m = $('apMsg').value.trim(); if (!m) return; e.target.disabled = true; api('/admin/applicants/' + a.id + '/text', { body: m }).then(function (r) { toast(r && r.how === 'texted' ? 'Text sent' : 'Email sent'); return reloadApp(a.id); }).catch(fail).finally(function () { e.target.disabled = false; }); }
   });
   var appOpenId = null;
   function curApp() { if (!appOpenId || $('drawer').classList.contains('hidden')) return null; return apps.filter(function (x) { return x.id === appOpenId; })[0] || null; }
@@ -958,7 +958,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
         '</div>' +
         (photos.length ? '<div class="box"><h3>Photo proof' + (d.received_by ? ' · received by ' + esc(d.received_by) : '') + '</h3><div class="photos">' + photos.map(function (p) { return '<a href="' + esc(p[0]) + '" target="_blank" rel="noopener"><img src="' + esc(p[0]) + '" alt="' + p[1] + '" loading="lazy"></a>'; }).join('') + '</div></div>' : '') +
         (d.signature_url ? '<div class="box"><h3>✍️ Signed by ' + esc(d.received_by || 'receiver') + (d.signed_at ? ' · ' + esc(new Date(d.signed_at).toLocaleString()) : '') + '</h3><img src="' + esc(d.signature_url) + '" alt="Signature" style="background:#fff;border-radius:10px;max-width:100%;width:360px"></div>' : '') +
-        '<div class="box"><h3>Text from Hermzo</h3><div class="row"><select class="input" id="txTo" style="width:150px"><option value="customer">Customer</option>' + (d.driver_id ? '<option value="driver">Driver</option>' : '') + '</select><input class="input" id="txMsg" type="text" placeholder="Your driver is 10 minutes out…" style="flex:1;min-width:200px"><button class="btn" id="txBtn">Send text</button></div>' +
+        '<div class="box"><h3>Message from Hermzo <span class="small dim">(customers get it by email)</span></h3><div class="row"><select class="input" id="txTo" style="width:150px"><option value="customer">Customer</option>' + (d.driver_id ? '<option value="driver">Driver</option>' : '') + '</select><input class="input" id="txMsg" type="text" placeholder="Your driver is 10 minutes out…" style="flex:1;min-width:200px"><button class="btn" id="txBtn">Send text</button></div>' +
           '<div class="row" style="margin-top:8px"><input class="input" id="noteMsg" type="text" placeholder="Internal note (only admins see this)" style="flex:1"><button class="btn" id="noteBtn">Add note</button></div></div>' +
         '<div class="box"><h3>Actions</h3><div class="row">' +
           (canSend ? '<button class="btn good" id="relBtn">Mark paid · send to drivers</button>' : '') +
@@ -987,7 +987,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       var amt = refund ? prompt('Refund amount in $ (blank = full ' + money(curJob.total_cents) + '):', '') : '';
       api('/admin/deliveries/' + id + '/cancel', { reason: reason, refund: !!refund, refund_cents: amt ? Math.round(Number(amt) * 100) : undefined }).then(function (r) { toast(r.refunded ? 'Cancelled and refunded' : 'Cancelled'); loadLive(); openJob(id); }).catch(fail);
     }
-    if (b.id === 'txBtn') { var m = $('txMsg').value.trim(); if (!m) return; b.disabled = true; api('/admin/deliveries/' + id + '/text', { to: $('txTo').value, message: m }).then(function (r) { toast(r.ok ? 'Text sent' : 'Saved — texts are off until Twilio is set up'); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); }
+    if (b.id === 'txBtn') { var m = $('txMsg').value.trim(); if (!m) return; b.disabled = true; api('/admin/deliveries/' + id + '/text', { to: $('txTo').value, message: m }).then(function (r) { toast(r.ok ? (r.how === 'email' ? 'Emailed the customer' : 'Text sent') : 'Saved — texts are off until Twilio is set up'); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); }
     if (b.id === 'noteBtn') { var n = $('noteMsg').value.trim(); if (!n) return; api('/admin/deliveries/' + id + '/note', { note: (NAME ? NAME + ': ' : '') + n }).then(function () { toast('Note added'); openJob(id); }).catch(fail); }
   });
 
