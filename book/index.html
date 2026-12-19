@@ -57,7 +57,7 @@
 #shopItems{margin-top:14px}.shelf{max-height:420px;overflow:auto;margin-top:8px}.good{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--edge);color:#fff}.good>div:not(.stepper){flex:1;min-width:0}.good img{width:52px;height:52px;border-radius:10px;object-fit:cover}.good b,.good small{display:block;overflow-wrap:anywhere}.good small{color:var(--mut)}
 .mbar{display:none}@media(max-width:980px){.mbar:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;justify-content:space-between;gap:14px;background:rgba(7,12,32,.96);border-top:1px solid var(--edge);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.mbar small{display:block;color:var(--mut);font-size:.78rem}.mbar b{font:700 1.55rem/1.1 'Space Grotesk',sans-serif;color:#fff}.mbar .btn{min-height:50px;padding:0 26px}body.bk{padding-bottom:84px}}
 </style>
-</head>
+<style>.bk-step.dl{display:flex;flex-direction:column;gap:0}.bk-step.dl #estBox{order:5;margin-top:14px}.bk-step.dl #extra{order:6}#dlvTop label{display:grid;gap:6px;font-weight:600;margin-bottom:12px}</style></head>
 <body class="bk">
 <header class="top">
   <div class="wrap row">
@@ -91,6 +91,9 @@
 
       <section class="bk-step" id="stepSize" hidden>
         <h2><span class="n">2</span><span id="sizeTitle">How big is it?</span></h2>
+        <div id="dlvTop" hidden>
+          <label>What is it?<input id="dlvWhat" maxlength="200" placeholder="e.g. 60-inch glass cocktail table" autocomplete="off"></label>
+        </div>
         <div id="estBox" hidden>
           <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple><b id="dropT">Add photos</b><small id="dropS">Up to 4. The crew sees exactly what to expect.</small></label>
           <div class="thumbs" id="thumbs"></div>
@@ -158,7 +161,7 @@
         </div>
         <label>Email (your price, pay link and updates go here)<input id="email" type="email" autocomplete="email" required></label>
         <label>Notes for the crew (optional)<input id="notes" placeholder="Gate code, parking, which items stay…"></label>
-        <label class="agree"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>, and to get texts about this booking.</span></label>
+        <label class="agree"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>, and to get emails and texts about this booking.</span></label>
         <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       </section>
     </form>
@@ -175,7 +178,7 @@
       <ul class="plines" id="lines"></ul>
       <p class="perr" id="err" role="alert"></p>
       <button type="button" class="btn wide" id="bookBtn" disabled>Send request</button>
-      <ul class="trust"><li>✓ Background-checked crews</li><li>✓ Live tracking and a text at every step</li><li>✓ Free cancellation until a crew is on the way</li></ul>
+      <ul class="trust"><li>✓ Background-checked crews</li><li>✓ Live tracking and updates at every step</li><li>✓ Free cancellation until a crew is on the way</li></ul>
       <p class="fine" id="fine">Secure card checkout. Crews keep 75% of every job, plus 100% of tips.</p>
       <div id="done" hidden>
         <h3>You're booked ✅</h3>
@@ -192,7 +195,7 @@
     <p><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/drive/">Drive with Hermzo</a></p>
   </div>
 </footer>
-<script src="/book/svc.js?v=10"></script>
+<script src="/book/svc.js?v=11"></script>
 <script src="/chat.js?v=1218a" defer></script>
 </body>
 </html>

@@ -261,7 +261,7 @@
     items: {}, other: [], photos: [], paths: [], stops: [], win: null, access: { from: { how: 'ground', flights: 1 }, to: { how: 'ground', flights: 1 } } };
   var INV = null, AI = false, MAX_STOPS = 4, STOP_CENTS = 1500;
   function hasItems() { return usesItems() && (Object.keys(st.items).length > 0 || st.other.length > 0); }
-  function usesItems() { var s = st.svc && CAT.services[st.svc]; return !!(INV && s && !s.sizes && (s.family === 'junk' || s.family === 'move' || s.family === 'delivery')); }
+  function usesItems() { var s = st.svc && CAT.services[st.svc]; return !!(INV && s && !s.sizes && (s.family === 'junk' || s.family === 'move')); }
   var fam = function () { return st.svc ? CAT.services[st.svc].family : null; };
 
   // ---- step 1: group and service ---------------------------------------
@@ -302,10 +302,17 @@
     });
     var ui = usesItems();
     if (f !== 'shop') closeShop();
-    $('estBox').hidden = !ui; $('sizesT').hidden = !ui || f === 'move'; sz.hidden = f === 'shop' || (ui && f === 'move');
+    var dl = f === 'delivery';
+    $('estBox').hidden = !ui && !dl; $('sizesT').hidden = !(ui || dl) || f === 'move'; sz.hidden = f === 'shop' || (ui && f === 'move');
+    ['picked', 'addItems', 'catBox', 'presetBox', 'preSum'].forEach(function (id) { if (dl) $(id).hidden = true; });
+    $('dlvTop').hidden = !dl; $('stepSize').classList.toggle('dl', dl);
+    if (dl) {
+      $('sizeTitle').textContent = 'What are we delivering?'; $('sizesT').textContent = 'How much is there?';
+      $('dropT').textContent = 'Add a photo (optional)'; $('dropS').textContent = 'Shows your driver exactly what they’re picking up.';
+    }
     if (ui) {
       $('sizeTitle').textContent = f === 'move' ? 'What are we moving?' : f === 'delivery' ? 'What are we delivering?' : 'What has to go?';
-      $('sizesT').textContent = f === 'delivery' ? 'Or pick a size' : 'Or pick how much of the truck you need';
+      $('sizesT').textContent = 'Or pick how much of the truck you need';
       $('dropT').textContent = AI ? 'Add photos, get your price' : 'Add photos';
       $('dropS').textContent = AI ? 'Up to 4. We list what we see and you check it.' : 'Up to 4, so the crew knows what to expect.';
       $('presetBox').hidden = f !== 'move'; drawPresets(); drawItems();
@@ -336,8 +343,8 @@
     $('asapNote').textContent = f === 'junk' && s.asap_fee !== false && k !== 'christmas-tree-removal' && k !== 'box-haul-away' ? 'First open time · +15%' : 'First open time, same price';
     $('mbar').hidden = false;
     $('itemsT').textContent = { task: 'What are we assembling? (brand, item, how many boxes)', delivery: 'What are we picking up?', move: 'What are we moving? (big items, boxes, stairs, elevator)', labor: 'What do the movers need to do?', junk: 'What has to go?', shop: 'Your shopping list' }[f];
-    if (usesItems()) $('itemsT').textContent = 'Anything else we should know? (optional)';
-    $('items').placeholder = { task: 'e.g. IKEA MALM dresser and a queen bed frame, still in the boxes', delivery: 'e.g. 1 gray sectional from the seller, 2nd floor', move: 'e.g. queen bed, couch, 20 boxes, 2nd floor with elevator', labor: 'e.g. load a 15 ft U-Haul at my apartment', junk: 'e.g. old couch, mattress, 10 bags of clothes in the garage', shop: 'e.g. 2 gallons milk, 1 dozen eggs, paper towels (Bounty)…' }[f];
+    if (usesItems() || f === 'delivery') $('itemsT').textContent = 'Anything else we should know? (optional)';
+    $('items').placeholder = { task: 'e.g. IKEA MALM dresser and a queen bed frame, still in the boxes', delivery: 'e.g. it’s in the garage, the seller’s name is Mike, it comes apart', move: 'e.g. queen bed, couch, 20 boxes, 2nd floor with elevator', labor: 'e.g. load a 15 ft U-Haul at my apartment', junk: 'e.g. old couch, mattress, 10 bags of clothes in the garage', shop: 'e.g. 2 gallons milk, 1 dozen eggs, paper towels (Bounty)…' }[f];
     fineText();
     $('sSvc').textContent = SHORT[k];
     refresh();
@@ -443,12 +450,13 @@
   }
   var pseq = 0;
   function sendPhotos() {
-    var my = ++pseq, f = fam(); $('drop').classList.add('busy'); msg(AI ? 'Looking at your photos…' : 'Saving your photos…');
-    post('/estimate', { kind: f === 'move' ? 'move' : 'junk', photos: st.photos }).then(function (j) {
+    var my = ++pseq, f = fam(), dl = f === 'delivery'; $('drop').classList.add('busy'); msg(AI && !dl ? 'Looking at your photos…' : 'Saving your photos…');
+    post('/estimate', { kind: f === 'move' ? 'move' : 'junk', photos: st.photos, ai: !dl }).then(function (j) {
       if (my !== pseq || f !== fam()) return;
       $('drop').classList.remove('busy');
       if (!j._ok) { msg(j.error || 'We couldn’t read those photos. Pick your items below instead.', true); return; }
       st.paths = j.photo_paths || [];
+      if (dl) { msg(st.paths.length ? 'Photo saved. Your driver will see it.' : 'We couldn’t save that photo. You can still send your request.', !st.paths.length); return; }
       if (!j.ai) { msg('Photos saved for the crew. Now tap what’s in them to see your price.'); if ($('catBox').hidden) $('addItems').click(); return; }
       if (!j.usable) { msg('We couldn’t tell what to take from that. Try a wider photo, or add items below.', true); return; }
       st.items = j.items; st.other = j.other || []; st.preset = null; drawPresets(); drawItems(); refresh();
@@ -494,7 +502,7 @@
     return {
       service: st.svc, size: st.size, speed: st.speed,
       scheduled_for: st.speed === 'scheduled' && winStart(st.win) ? winStart(st.win).toISOString() : null, window_label: st.speed === 'scheduled' ? winLabel() : '',
-      items: usesItems() ? st.items : undefined, other: usesItems() ? st.other : undefined, photo_paths: usesItems() ? st.paths : undefined,
+      items: usesItems() ? st.items : undefined, other: usesItems() ? st.other : undefined, photo_paths: usesItems() || f === 'delivery' ? st.paths : undefined,
       stop_addresses: st.stops.map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 5; }), access: f === 'move' || f === 'delivery' ? st.access : undefined, weight_lbs: f === 'delivery' ? st.lb || 0 : undefined, longest_in: f === 'delivery' ? st.len || 0 : undefined,
       pickup_address: $('pickup').value.trim(), dropoff_address: (f === 'junk' || f === 'labor' || f === 'task') ? '' : $('dropoff').value.trim(),
       stairs: st.stairs, heavy: st.heavy, addons: st.addons,
@@ -565,11 +573,11 @@
     var b = body();
     var notes = $('notes').value.trim(), store = $('store').value.trim();
     Object.assign(b, {
-      item_description: $('items').value.trim(), customer_name: $('name').value.trim(), customer_phone: $('phone').value.trim(),
+      item_description: [fam() === 'delivery' ? $('dlvWhat').value.trim() : '', $('items').value.trim()].filter(Boolean).join('\n'), customer_name: $('name').value.trim(), customer_phone: $('phone').value.trim(),
       customer_email: $('email').value.trim(), pickup_notes: [store && fam() === 'shop' ? 'Store: ' + store : '', notes].filter(Boolean).join(' · '),
       agree: $('agree').checked, website: $('website').value,
     });
-    var err = !b.item_description && !hasItems() ? 'Tell us what you need in step 5.' : fam() === 'delivery' && (!st.lb || !st.len) ? 'Tell us how heavy and how long the biggest item is (step 2), so we send the right vehicle.' : !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !/^\S+@\S+\.\S+$/.test(b.customer_email) ? 'Enter your email. Your price, pay link and updates go there.' : !b.agree ? 'Please agree to the Terms.' : '';
+    var err = fam() === 'delivery' && !$('dlvWhat').value.trim() ? 'Tell us what we’re delivering (step 2).' : fam() === 'delivery' && (!st.lb || !st.len) ? 'Pick how heavy and how long the biggest item is (step 2), so we send the right vehicle.' : !b.item_description && !hasItems() ? 'Tell us what you need in step 5.' : !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !/^\S+@\S+\.\S+$/.test(b.customer_email) ? 'Enter your email. Your price, pay link and updates go there.' : !b.agree ? 'Please agree to the Terms.' : '';
     if (err) { $('err').textContent = err; $('card').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     $('err').textContent = ''; $('bookBtn').disabled = true; $('bookBtn').textContent = REQ_ONLY ? 'Sending…' : 'Booking…';
     post('/book', b).then(function (j) {
@@ -587,6 +595,7 @@
   $('mBtn').addEventListener('click', function () {
     var one = ['junk', 'labor', 'task'].indexOf(fam()) >= 0;
     var miss = $('pickup').value.trim().length < 6 ? 'stepWhere' : !one && $('dropoff').value.trim().length < 6 ? 'stepWhere' : st.speed === 'scheduled' && !winStart(st.win) ? 'stepWhen' : !$('name').value.trim() || $('phone').value.replace(/\D/g, '').length < 10 || !$('agree').checked ? 'stepYou' : null;
+    if (fam() === 'delivery' && (!$('dlvWhat').value.trim() || !st.lb || !st.len)) miss = 'stepSize';
     if (!st.looked && $('stepSize').getBoundingClientRect().top > innerHeight * .5) { st.looked = 1; miss = 'stepSize'; }
     if (miss) { var s = $(miss), top = s.getBoundingClientRect().top; if (Math.abs(top - 80) < 12) { var e = [].filter.call(s.querySelectorAll('input:not(.hp)'), function (x) { return x.type === 'checkbox' ? !x.checked : !x.value && x.offsetParent; })[0]; if (e) e.focus(); } else window.scrollTo({ top: top + scrollY - 80, behavior: 'smooth' }); return; }
     $('bookBtn').click();
