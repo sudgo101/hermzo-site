@@ -9,10 +9,10 @@
 
   // The booking page groups services into the four things Hermzo does.
   var GROUPS = {
-    delivery: ['furniture-delivery', 'delivery-haul-away', 'furniture-assembly', 'store-pickup-delivery', 'marketplace-pickup', 'furniture-movers', 'gym-equipment-movers', 'building-materials-delivery', 'returns-pickup', 'gift-delivery', 'luggage-delivery', 'bike-delivery', 'seller-delivery', 'event-rental-delivery', 'retail-store-delivery', 'business-delivery'],
+    delivery: ['furniture-delivery', 'single-item-movers', 'delivery-haul-away', 'furniture-assembly', 'tv-mounting', 'store-pickup-delivery', 'marketplace-pickup', 'furniture-movers', 'gym-equipment-movers', 'building-materials-delivery', 'returns-pickup', 'gift-delivery', 'luggage-delivery', 'bike-delivery', 'seller-delivery', 'event-rental-delivery', 'retail-store-delivery', 'business-delivery'],
     shop: ['shop-for-me', 'grocery-delivery', 'costco-delivery', 'pharmacy-delivery', 'pet-supply-delivery', 'water-delivery', 'moving-supplies-delivery', 'storm-prep-delivery', 'senior-errands', 'airbnb-restocking'],
-    move: ['small-moves', 'move-out-package', 'storage-unit-movers', 'senior-movers', 'college-movers', 'piano-movers', 'office-movers', 'home-staging-movers', 'moving-labor', 'heavy-lifting', 'packing-help'],
-    junk: ['junk-removal', 'couch-removal', 'mattress-disposal', 'appliance-removal', 'furniture-removal', 'electronics-disposal', 'trash-pickup', 'christmas-tree-removal', 'heavy-item-removal', 'fixture-removal', 'outdoor-removal', 'scrap-metal-pickup', 'pallet-pickup', 'garage-cleanout', 'estate-cleanout', 'yard-waste-removal', 'storm-debris-removal', 'carpet-removal', 'box-haul-away', 'construction-debris-removal', 'property-cleanouts', 'donation-pickup'],
+    move: ['small-moves', 'move-out-package', 'storage-unit-movers', 'senior-movers', 'college-movers', 'piano-movers', 'office-movers', 'home-staging-movers', 'moving-labor', 'same-day-movers', 'heavy-lifting', 'packing-help'],
+    junk: ['junk-removal', 'bulk-trash-pickup', 'couch-removal', 'mattress-disposal', 'appliance-removal', 'furniture-removal', 'electronics-disposal', 'trash-pickup', 'christmas-tree-removal', 'heavy-item-removal', 'fixture-removal', 'outdoor-removal', 'scrap-metal-pickup', 'pallet-pickup', 'garage-cleanout', 'estate-cleanout', 'yard-waste-removal', 'storm-debris-removal', 'carpet-removal', 'box-haul-away', 'construction-debris-removal', 'property-cleanouts', 'donation-pickup'],
   };
   var SHORT = {
     'furniture-delivery': 'Furniture & appliances', 'store-pickup-delivery': 'Store pickup', 'marketplace-pickup': 'Marketplace pickup', 'furniture-movers': 'Move one item',
@@ -29,6 +29,7 @@
     'move-out-package': 'Move-out package', 'luggage-delivery': 'Luggage', 'bike-delivery': 'Bikes & e-bikes', 'pet-supply-delivery': 'Pet supplies',
     'water-delivery': 'Bottled water', 'storm-prep-delivery': 'Storm prep', 'moving-supplies-delivery': 'Moving boxes & supplies',
     'pharmacy-delivery': 'Pharmacy (OTC)', 'fixture-removal': 'Water heater, toilet, tub', 'piano-movers': 'Piano move', 'scrap-metal-pickup': 'Scrap metal', 'pallet-pickup': 'Pallets',
+    'tv-mounting': 'TV mounting', 'same-day-movers': 'Same-day movers', 'single-item-movers': 'Move one item', 'bulk-trash-pickup': 'Bulky items & bulk trash',
   };
   // Same lists as the server's hermzo/services.js; replaced by GET /services when it answers.
   var CAT = {
@@ -54,7 +55,7 @@
    ['retail-store-delivery', 'delivery', 'one_large', ['haul_away', 'assembly']], ['event-rental-delivery', 'delivery', 'room'], ['airbnb-restocking', 'shop'],
    ['gift-delivery', 'delivery', 'small_item'], ['luggage-delivery', 'delivery', 'small_item'], ['bike-delivery', 'delivery', 'one_large'], ['move-out-package', 'move', 'one_bed'],
    ['pet-supply-delivery', 'shop'], ['water-delivery', 'shop'], ['storm-prep-delivery', 'shop'], ['moving-supplies-delivery', 'shop'], ['senior-movers', 'move', 'one_bed'], ['senior-errands', 'shop'], ['pharmacy-delivery', 'shop'],
-   ['college-movers', 'move', 'studio'], ['home-staging-movers', 'move', 'one_bed'], ['heavy-lifting', 'labor', '1h'], ['carpet-removal', 'junk', 'quarter'], ['storm-debris-removal', 'junk', 'half'],
+   ['college-movers', 'move', 'studio'], ['home-staging-movers', 'move', 'one_bed'], ['same-day-movers', 'labor', '2h'], ['single-item-movers', 'delivery', 'one_large', ['assembly']], ['bulk-trash-pickup', 'junk', 'min'], ['heavy-lifting', 'labor', '1h'], ['carpet-removal', 'junk', 'quarter'], ['storm-debris-removal', 'junk', 'half'],
   ].forEach(function (r) { CAT.services[r[0]] = { family: r[1], size: r[2] || null, addons: (r[3] || []).concat(r[1] === 'shop' ? [] : (r[1] === 'move' ? ['boxes'] : []).concat(['protection', 'priority'])) }; });
   // flat-priced services (their size lists arrive from the server)
   [['furniture-assembly', 'task', 'a_med', [{ v: 'a_small', t: '1 small item' }, { v: 'a_med', t: '1 medium item' }, { v: 'a_large', t: '1 large item' }, { v: 'a_few', t: '2–3 items' }, { v: 'a_many', t: '4–6 items' }]],
@@ -66,6 +67,7 @@
    ['fixture-removal', 'junk', 'f_heater', [{ v: 'f_toilet', t: 'Toilet or sink' }, { v: 'f_heater', t: 'Water heater' }, { v: 'f_tub', t: 'Bathtub (already removed)' }, { v: 'f_bath', t: 'Bathroom remodel debris' }]],
    ['scrap-metal-pickup', 'junk', 's_small', [{ v: 's_small', t: 'Small pile' }, { v: 's_half', t: 'Half a truck' }, { v: 's_full', t: 'Full truck' }]],
    ['pallet-pickup', 'junk', 'p_10', [{ v: 'p_10', t: 'Up to 10 pallets' }, { v: 'p_25', t: 'Up to 25 pallets' }]],
+   ['tv-mounting', 'task', 'tv_one', [{ v: 'tv_one', t: '1 TV up to 65"' }, { v: 'tv_big', t: '1 TV over 65"' }, { v: 'tv_two', t: '2 TVs' }, { v: 'tv_three', t: '3 TVs' }]],
    ['piano-movers', 'move', 'pm_ground', [{ v: 'pm_ground', t: 'Upright piano, ground floor' }, { v: 'pm_stairs', t: 'Upright piano with stairs' }]],
   ].forEach(function (r) { CAT.services[r[0]] = { family: r[1], size: r[2], sizes: r[3], addons: ['protection', 'priority'] }; });
 
@@ -292,7 +294,7 @@
     $('txNote').hidden = (CAT.tx || []).indexOf(k) < 0;
     // size choices
     var sz = $('sizes'); sz.innerHTML = ''; sz.hidden = f === 'shop';
-    $('sizeTitle').textContent = s.sizes ? (f === 'task' ? 'What are we assembling?' : f === 'move' ? 'What are we moving?' : 'What has to go?') : { delivery: 'How big is it?', move: 'How big is the move?', labor: 'How long do you need 2 movers?', junk: 'How much junk?', shop: 'Your order' }[f];
+    $('sizeTitle').textContent = s.sizes ? (f === 'task' ? (st.svc === 'tv-mounting' ? 'How many TVs?' : 'What are we assembling?') : f === 'move' ? 'What are we moving?' : 'What has to go?') : { delivery: 'How big is it?', move: 'How big is the move?', labor: 'How long do you need 2 movers?', junk: 'How much junk?', shop: 'Your order' }[f];
     list.forEach(function (o) {
       var b = el('button', 'chip' + (o.v === st.size ? ' on' : ''), o.t + (o.cents ? ' · ' + money(o.cents) : '')); b.type = 'button';
       b.addEventListener('click', function () { st.size = o.v; if (usesItems()) { st.items = {}; st.other = []; drawItems(); } [].forEach.call(sz.children, function (x) { x.classList.toggle('on', x === b); }); drawTruck(); refresh(); });
