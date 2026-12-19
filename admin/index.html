@@ -179,6 +179,10 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 .rq-route i{font-style:normal;font:700 .72rem var(--mono);width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:rgba(249,115,22,.18);color:var(--or2)}
 .rq-route i.b{background:rgba(96,165,250,.18);color:var(--blue)}
 .rq-meta{display:flex;flex-wrap:wrap;gap:6px}
+.need{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:7px;font-size:.88rem}.need.bad{border-color:#ef4444;background:rgba(239,68,68,.07)}
+.need-t{margin:0;font-weight:700;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--sub)}.need-flag{margin:0;color:#ef4444;font-weight:700}
+.need>div>span.dim{display:block;font-size:.75rem}.need-chips{display:flex;flex-wrap:wrap;gap:5px}.need-chips span{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.8rem}
+.need-fix{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rq-load{font-size:.86rem;color:var(--sub);white-space:pre-line;max-height:5.4em;overflow:hidden}
 .rq-pay{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px}
 .rq-pay .input{max-width:120px;min-height:34px;padding:5px 9px}
@@ -697,6 +701,31 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   function loadRequests() { return api('/admin/deliveries?status=requested,pending_payment').then(function (j) { rqAll = (j.deliveries || []).filter(function (d) { return !d.paid_at; }); paintRequests(); }).catch(fail); }
   function rqAgeMin(d) { return Math.round((Date.now() - new Date(d.created_at)) / 60000); }
   function rqAge(m) { return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
+  // What the customer needs, pulled out of what they wrote, plus a flag when it won't fit the vehicle booked.
+  var BIG = /\b(couch|sofa|sectional|loveseat|dresser|fridge|refrigerator|freezer|washer|dryer|mattress|box spring|bed|table|desk|cabinet|armoire|wardrobe|piano|treadmill|recliner|armchair|bookcase|bookshelf|tv stand|grill|safe|stove|oven|hutch|vanity|headboard)s?\b/i;
+  var SIZE_NAME = { small_item: 'Car', one_large: 'Pickup + 2', few_large: 'Van + 2', room: 'Box truck + 2' };
+  function needs(d) {
+    var t = String(d.item_description || ''), lb = d.weight_lbs || 0, len = 0, m;
+    var re1 = /(\d{1,3}(?:,\d{3})?|\d{1,4})\s*(?:lbs?|pounds)\b/gi; while ((m = re1.exec(t))) lb = Math.max(lb, +m[1].replace(',', ''));
+    var re2 = /(\d{2,3})\s*(?:"|”|″|in\b|inch)/gi; while ((m = re2.exec(t))) len = Math.max(len, +m[1]);
+    var re3 = /(\d{1,2}(?:\.\d)?)\s*(?:ft\b|feet|foot|')/gi; while ((m = re3.exec(t))) if (!/box truck/i.test(t.slice(m.index, m.index + 16))) len = Math.max(len, Math.round(+m[1] * 12));
+    var big = (t.match(BIG) || [])[0], why = [];
+    if (lb > 50) why.push(lb + ' lb'); if (len > 48) why.push(len + '" long'); if (big && !lb && !len) why.push('a ' + big.toLowerCase());
+    var size = lb > 250 ? 'few_large' : 'one_large';
+    var flag = d.vehicle_type === 'car' && d.service_family !== 'labor' && why.length ? 'Booked for a car, but it’s ' + why.join(', ') + '. Send ' + SIZE_NAME[size] + ' helpers.' : '';
+    var parts = t.split(/\n(?=🧾)/), said = parts[0] !== t || !/^🧾/.test(t) ? parts[0] : '', info = (parts[1] || (/^🧾/.test(t) ? t : '')).split(/ · |\n/).filter(Boolean);
+    return { lb: lb, len: len, flag: flag, size: size, said: said, info: info };
+  }
+  function needBox(d) {
+    var n = needs(d), fam = d.service_family || '';
+    var rows = (n.said ? '<div><span class="dim">Customer wrote</span><b>' + esc(n.said) + '</b></div>' : '') +
+      (n.info.length ? '<div class="need-chips">' + n.info.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+      (n.lb || n.len ? '<div><span class="dim">Size</span><b>' + [n.lb && n.lb + ' lb', n.len && n.len + '" longest'].filter(Boolean).join(' · ') + '</b></div>' : '') +
+      (d.pickup_notes ? '<div><span class="dim">Pickup notes</span>' + esc(d.pickup_notes) + '</div>' : '') +
+      (d.dropoff_notes ? '<div><span class="dim">Drop-off notes</span>' + esc(d.dropoff_notes) + '</div>' : '');
+    var fix = fam === 'delivery' ? '<div class="need-fix"><span class="dim small">Re-price as</span>' + Object.keys(SIZE_NAME).map(function (k) { return '<button class="btn sm' + (n.flag && k === n.size ? ' pri' : '') + '" data-rqsize="' + k + '" data-id="' + esc(d.id) + '" data-lb="' + n.lb + '" data-len="' + n.len + '">' + SIZE_NAME[k] + '</button>'; }).join('') + '</div>' : '';
+    return '<div class="need' + (n.flag ? ' bad' : '') + '"><p class="need-t">What they need</p>' + (n.flag ? '<p class="need-flag">⚠️ ' + esc(n.flag) + '</p>' : '') + rows + fix + '</div>';
+  }
   function paintRequests() {
     $('bReq').textContent = rqAll.length; $('bReq').classList.toggle('hidden', !rqAll.length);
     var sel = $('rqCity'), keep = sel.value, cs = {}; rqAll.forEach(function (d) { cs[d.city] = (cs[d.city] || 0) + 1; });
@@ -717,7 +746,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
           '<div style="text-align:right"><b style="font:700 1.2rem var(--disp)">' + money(d.total_cents) + '</b><div class="small dim">driver ' + money(d.driver_pay_cents) + '</div></div></div>' +
         '<div class="rq-meta">' + (d.service ? '<span class="chip">' + esc(String(d.service).replace(/-/g, ' ')) + '</span>' : '') + '<span class="chip">' + esc(VEH[d.vehicle_type] || d.vehicle_type || '') + '</span><span class="chip">' + esc(when) + '</span>' + (d.miles ? '<span class="chip">' + Number(d.miles).toFixed(1) + ' mi</span>' : '') + (d.crew_size > 1 ? '<span class="chip">' + d.crew_size + ' people</span>' : '') + (d.long_haul ? '<span class="chip long">long distance</span>' : '') + (d.interstate ? '<span class="chip asap">interstate</span>' : '') + (linked ? '<span class="chip" style="color:var(--blue)">pay link sent</span>' : '') + '</div>' +
         '<div class="rq-route"><i>A</i><span>' + esc(d.pickup_address) + '</span>' + (d.dropoff_address && d.dropoff_address !== d.pickup_address ? '<i class="b">B</i><span>' + esc(d.dropoff_address) + '</span>' : '') + '</div>' +
-        (d.item_description ? '<div class="rq-load">' + esc(d.item_description) + '</div>' : '') +
+        needBox(d) +
         '<div class="small"><b>' + esc(d.customer_name) + '</b>' + (d.company ? ' · ' + esc(d.company) : '') + ' · <a href="tel:' + esc(d.customer_phone) + '">' + esc(phone(d.customer_phone)) + '</a> · <a href="sms:' + esc(d.customer_phone) + '">text</a>' + (d.customer_email ? ' · <a href="mailto:' + esc(d.customer_email) + '">email</a>' : '') + '</div>' +
         '<div class="rq-pay"><span class="small dim">Final price $</span><input class="input mono" type="number" min="5" step="0.01" value="' + (d.total_cents / 100).toFixed(2) + '" data-rqprice="' + esc(d.id) + '"><button class="btn pri sm" data-rqlink="' + esc(d.id) + '">' + (linked ? 'Send new pay link' : 'Send Stripe pay link') + '</button></div>' +
         (link ? '<div class="rq-link">' + esc(link) + ' <button class="btn sm" data-rqcopy="' + esc(link) + '">Copy</button></div>' : '') +
@@ -740,6 +769,13 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
         rqLinks[id] = r.url; toast('Pay link sent' + (r.texted ? ' by text' : '') + (r.emailed ? (r.texted ? ' and email' : ' by email') : '') + (!r.texted && !r.emailed ? '. Texting is off, so copy the link and send it yourself' : ''));
         return loadRequests();
       }).catch(fail).finally(function () { l.disabled = false; });
+      return;
+    }
+    var z = e.target.closest('[data-rqsize]');
+    if (z) {
+      if (!confirm('Re-price HZ request as ' + SIZE_NAME[z.dataset.rqsize] + '? Any pay link already sent stops being used.')) return;
+      z.disabled = true;
+      api('/admin/deliveries/' + z.dataset.id + '/requote', { size: z.dataset.rqsize, weight_lbs: +z.dataset.lb || 0, longest_in: +z.dataset.len || 0 }).then(function (r) { delete rqLinks[z.dataset.id]; toast('Now ' + r.vehicle_label + ' · ' + money(r.total_cents)); return loadRequests(); }).catch(fail).finally(function () { z.disabled = false; });
       return;
     }
     var r = e.target.closest('[data-rqrel]');

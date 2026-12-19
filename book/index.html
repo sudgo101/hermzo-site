@@ -122,6 +122,11 @@
           <div class="cnt"><div><b>Stairs</b><small>$15 per flight</small></div><div class="stepper" data-k="stairs"><button type="button">−</button><output>0</output><button type="button">+</button></div></div>
           <div class="cnt"><div><b>Items over 250 lb</b><small>Piano, safe, hot tub panel · $50 each</small></div><div class="stepper" data-k="heavy"><button type="button">−</button><output>0</output><button type="button">+</button></div></div>
         </div>
+        <div id="dlvBox" hidden>
+          <p class="ql">How heavy is the heaviest piece?</p><div class="chips" id="dlvLb"></div>
+          <p class="ql">How long is its longest side?</p><div class="chips" id="dlvLen"></div>
+          <p class="hint">We use this to send a car, a pickup with 2 helpers or a bigger truck. Your price updates.</p>
+        </div>
         <details class="extra" id="extra" hidden><summary>Extras <span id="exN"></span></summary><div id="addBox"></div></details>
       </section>
 
@@ -187,7 +192,7 @@
     <p><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/drive/">Drive with Hermzo</a></p>
   </div>
 </footer>
-<script src="/book/svc.js?v=9"></script>
+<script src="/book/svc.js?v=10"></script>
 <script src="/chat.js?v=1218a" defer></script>
 </body>
 </html>
