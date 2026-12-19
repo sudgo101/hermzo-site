@@ -305,11 +305,9 @@
     var dl = f === 'delivery';
     $('estBox').hidden = !ui && !dl; $('sizesT').hidden = !(ui || dl) || f === 'move'; sz.hidden = f === 'shop' || (ui && f === 'move');
     ['picked', 'addItems', 'catBox', 'presetBox', 'preSum'].forEach(function (id) { if (dl) $(id).hidden = true; });
-    $('dlvTop').hidden = !dl; $('stepSize').classList.toggle('dl', dl);
-    if (dl) {
-      $('sizeTitle').textContent = 'What are we delivering?'; $('sizesT').textContent = 'How much is there?';
-      photoText();
-    }
+    $('stepSize').classList.toggle('dl', dl);
+    if (dl) { $('sizeTitle').textContent = 'What are we delivering?'; $('sizesT').textContent = 'How much is there?'; }
+    if (!dl) { $('dlvTop').hidden = $('dlvAi').hidden = $('dlvManual').hidden = true; }
     if (ui) {
       $('sizeTitle').textContent = f === 'move' ? 'What are we moving?' : f === 'delivery' ? 'What are we delivering?' : 'What has to go?';
       $('sizesT').textContent = 'Or pick how much of the truck you need';
@@ -319,7 +317,7 @@
       if (f === 'move' && !hasItems()) usePreset({ studio: 'studio', one_bed: 'one_bed' }[s.size] || 'studio', true);
     }
     ['accFrom', 'accTo'].forEach(function (id) { $(id).hidden = f !== 'move' && f !== 'delivery'; drawAccess($(id)); });
-    $('dlvBox').hidden = f !== 'delivery'; drawDlv();
+    if (dl) { dlvView(); drawDlv(); } else $('dlvBox').hidden = true;
     $('addStop').hidden = ['junk', 'move', 'delivery'].indexOf(f) < 0; if ($('addStop').hidden) st.stops = []; drawStops();
     drawTruck();
     $('shopBox').hidden = f !== 'shop';
@@ -438,7 +436,7 @@
   }
   function drawThumbs() {
     var t = $('thumbs'); t.innerHTML = '';
-    st.photos.forEach(function (p, i) { var d = el('div'), im = el('img'), x = el('button', null, '×'); im.src = p; im.alt = 'Your photo ' + (i + 1); x.type = 'button'; x.setAttribute('aria-label', 'Remove photo ' + (i + 1)); x.onclick = function () { st.photos.splice(i, 1); drawThumbs(); if (st.photos.length) sendPhotos(); else { st.paths = []; msg(''); } }; d.appendChild(im); d.appendChild(x); t.appendChild(d); });
+    st.photos.forEach(function (p, i) { var d = el('div'), im = el('img'), x = el('button', null, '×'); im.src = p; im.alt = 'Your photo ' + (i + 1); x.type = 'button'; x.setAttribute('aria-label', 'Remove photo ' + (i + 1)); x.onclick = function () { st.photos.splice(i, 1); drawThumbs(); if (st.photos.length) sendPhotos(); else { st.paths = []; msg(''); if (fam() === 'delivery') { st.ai = null; st.aiOk = false; dlvView(); } } }; d.appendChild(im); d.appendChild(x); t.appendChild(d); });
   }
   function addFiles(list) {
     var room = 4 - st.photos.length, f = [].slice.call(list, 0, room);
@@ -450,13 +448,13 @@
   }
   var pseq = 0;
   function sendPhotos() {
-    var my = ++pseq, f = fam(), dl = f === 'delivery'; $('drop').classList.add('busy'); msg(AI && !dl ? 'Looking at your photos…' : 'Saving your photos…');
-    post('/estimate', { kind: f === 'move' ? 'move' : 'junk', photos: st.photos, ai: !dl }).then(function (j) {
+    var my = ++pseq, f = fam(), dl = f === 'delivery'; $('drop').classList.add('busy'); msg(AI ? (dl ? 'Looking at your photo…' : 'Looking at your photos…') : 'Saving your photos…');
+    post('/estimate', { kind: f === 'move' || f === 'delivery' ? f : 'junk', photos: st.photos }).then(function (j) {
       if (my !== pseq || f !== fam()) return;
       $('drop').classList.remove('busy');
       if (!j._ok) { msg(j.error || 'We couldn’t read those photos. Pick your items below instead.', true); return; }
       st.paths = j.photo_paths || [];
-      if (dl) { msg(st.paths.length ? 'Photo saved. Your driver will see it.' : 'We couldn’t save that photo. You can still send your request.', !st.paths.length); return; }
+      if (dl) { useAi(j); return; }
       if (!j.ai) { msg('Photos saved for the crew. Now tap what’s in them to see your price.'); if ($('catBox').hidden) $('addItems').click(); return; }
       if (!j.usable) { msg('We couldn’t tell what to take from that. Try a wider photo, or add items below.', true); return; }
       st.items = j.items; st.other = j.other || []; st.preset = null; drawPresets(); drawItems(); refresh();
@@ -483,17 +481,53 @@
   // Deliveries: heaviest piece and longest side decide the vehicle (car only fits under 50 lb and under 4 ft).
   var LB = [[40, 'Under 50 lb'], [120, '50–150 lb'], [200, '150–250 lb'], [300, 'Over 250 lb']];
   var LEN = [[36, 'Under 4 ft'], [66, '4–6 ft'], [90, '6–8 ft'], [110, 'Over 8 ft']];
+  // Deliveries are photo first: the AI fills in what it is, the weight and the length, and the customer confirms.
+  // No photo, no AI, or a fix: the 4 questions show (st.dlvMode = 'manual').
+  var LBMAX = [50, 150, 250, 1e9], LENMAX = [48, 72, 96, 1e9];
+  var bucket = function (v, max) { for (var i = 0; i < max.length; i++) if (v <= max[i]) return i; return max.length - 1; };
+  function dlvView() {
+    var man = st.dlvMode === 'manual', ai = !!(st.ai && !man);
+    $('dlvTop').hidden = !man; $('sizesT').hidden = !man; $('sizes').hidden = !man; $('dlvBox').hidden = !man;
+    $('dlvAi').hidden = !ai; $('dlvManual').hidden = man || ai;
+    photoText();
+  }
+  function useAi(j) {
+    if (!j.ai || !j.usable) {
+      st.ai = null; st.dlvMode = 'manual'; dlvView(); drawDlv();
+      msg(!j.ai ? 'Photo saved for your driver. Answer these 4 quick questions so we send the right vehicle.' : 'We couldn’t tell what that is. Answer these 4 quick questions, or try a clearer photo.', !!j.ai);
+      return;
+    }
+    st.ai = j; st.aiOk = false;
+    $('dlvWhat').value = (j.count > 1 && !/^\d/.test(j.what) ? j.count + ' × ' : '') + j.what + (j.fragile ? ' (fragile)' : '');
+    st.size = j.size; st.lb = j.heaviest_lb; st.len = j.longest_in;
+    [].forEach.call($('sizes').children, function (x, i) { var l = CAT.services[st.svc].sizes || CAT.sizes.delivery; x.classList.toggle('on', l[i] && l[i].v === st.size); });
+    drawDlv(); drawAi();
+    msg((j.not_allowed && j.not_allowed.length ? 'We can’t carry: ' + j.not_allowed.join(', ') + '. ' : '') + (j.confidence === 'low' ? 'Photos can’t show weight, so check it. Tap “Fix something” if it’s off.' : ''), j.confidence === 'low' || (j.not_allowed || []).length > 0);
+    dlvView(); refresh();
+  }
+  function drawAi() {
+    var j = st.ai; if (!j) return;
+    var ft = st.len >= 24 ? Math.round(st.len / 12 * 10) / 10 + ' ft' : st.len + '"';
+    $('aiWhat').textContent = $('dlvWhat').value;
+    $('aiFacts').textContent = 'About ' + st.lb + ' lb · about ' + ft + ' long' + (st.quote ? ' · ' + st.quote.quote.vehicle_label : '');
+    $('aiOk').textContent = st.aiOk ? '✓ Confirmed' : 'Looks right'; $('aiOk').classList.toggle('on', !!st.aiOk);
+  }
+  $('aiOk').onclick = function () { st.aiOk = true; drawAi(); };
+  $('aiFix').onclick = function () { st.dlvMode = 'manual'; dlvView(); drawDlv(); $('dlvWhat').focus(); };
+  $('dlvManual').onclick = function () { st.dlvMode = 'manual'; dlvView(); drawDlv(); };
   function needPhoto() { return fam() === 'delivery' && (st.size !== 'small_item' || st.lb > 50 || st.len > 48); }
   function photoText() {
     if (fam() !== 'delivery') return;
+    if (st.dlvMode !== 'manual' && !st.ai) { $('dropT').textContent = AI ? 'Snap a photo of it' : 'Add a photo of it'; $('dropS').textContent = AI ? 'We fill in what it is, the size and your price. Up to 4 photos.' : 'Your driver sees the size and condition before they come.'; return; }
     var need = needPhoto();
-    $('dropT').textContent = need ? 'Add a photo of it' : 'Add a photo (optional)';
-    $('dropS').textContent = need ? 'Needed for big items. Your driver sees the size and condition before they come.' : 'Shows your driver exactly what they’re picking up.';
+    $('dropT').textContent = st.ai ? 'Photos' : need ? 'Add a photo of it' : 'Add a photo (optional)';
+    $('dropS').textContent = st.ai ? 'Add another angle if you like.' : need ? 'Needed for big items. Your driver sees the size and condition before they come.' : 'Shows your driver exactly what they’re picking up.';
   }
   function drawDlv() {
     [['dlvLb', LB, 'lb'], ['dlvLen', LEN, 'len']].forEach(function (x) {
       var box = $(x[0]); box.innerHTML = '';
-      x[1].forEach(function (o) { var b = el('button', 'chip' + (st[x[2]] === o[0] ? ' on' : ''), o[1]); b.type = 'button'; b.setAttribute('aria-pressed', st[x[2]] === o[0]); b.onclick = function () { st[x[2]] = o[0]; drawDlv(); refresh(); }; box.appendChild(b); });
+      var max = x[2] === 'lb' ? LBMAX : LENMAX;
+      x[1].forEach(function (o, i) { var on = !!st[x[2]] && bucket(st[x[2]], max) === i, b = el('button', 'chip' + (on ? ' on' : ''), o[1]); b.type = 'button'; b.setAttribute('aria-pressed', on); b.onclick = function () { st[x[2]] = o[0]; drawDlv(); drawAi(); refresh(); }; box.appendChild(b); });
     });
     photoText();
   }
@@ -574,6 +608,7 @@
     if (j.request_only !== undefined) REQ_ONLY = !!j.request_only;
     $('bookBtn').textContent = q.pay_later ? 'Send my order' : REQ_ONLY ? 'Send request · est. ' + money(q.total_cents) : 'Book & pay ' + money(q.total_cents);
     fineText();
+    if (fam() === 'delivery') drawAi();
   }
 
   // ---- book -------------------------------------------------------------
@@ -584,8 +619,9 @@
       item_description: [fam() === 'delivery' ? $('dlvWhat').value.trim() : '', $('items').value.trim()].filter(Boolean).join('\n'), customer_name: $('name').value.trim(), customer_phone: $('phone').value.trim(),
       customer_email: $('email').value.trim(), pickup_notes: [store && fam() === 'shop' ? 'Store: ' + store : '', notes].filter(Boolean).join(' · '),
       agree: $('agree').checked, website: $('website').value,
+      ai_guess: fam() === 'delivery' && st.ai ? { what: st.ai.what, heaviest_lb: st.ai.heaviest_lb, longest_in: st.ai.longest_in, size: st.ai.size, confidence: st.ai.confidence, changed: st.dlvMode === 'manual' } : undefined,
     });
-    var err = fam() === 'delivery' && !$('dlvWhat').value.trim() ? 'Tell us what we’re delivering (step 2).' : fam() === 'delivery' && (!st.lb || !st.len) ? 'Pick how heavy and how long the biggest item is (step 2), so we send the right vehicle.' : needPhoto() && !st.paths.length ? (st.photos.length ? 'Your photo is still uploading. Try again in a second.' : 'Add a photo of the item (step 2). We need one for big items.') : !b.item_description && !hasItems() ? 'Tell us what you need in step 5.' : !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !/^\S+@\S+\.\S+$/.test(b.customer_email) ? 'Enter your email. Your price, pay link and updates go there.' : !b.agree ? 'Please agree to the Terms.' : '';
+    var err = fam() === 'delivery' && !$('dlvWhat').value.trim() && !st.photos.length ? 'Snap a photo of what we’re delivering, or answer the 4 questions (step 2).' : fam() === 'delivery' && st.ai && st.dlvMode !== 'manual' && !st.aiOk ? 'Check what we read from your photo and tap “Looks right” (step 2).' : fam() === 'delivery' && !$('dlvWhat').value.trim() ? 'Tell us what we’re delivering (step 2).' : fam() === 'delivery' && (!st.lb || !st.len) ? 'Pick how heavy and how long the biggest item is (step 2), so we send the right vehicle.' : needPhoto() && !st.paths.length ? (st.photos.length ? 'Your photo is still uploading. Try again in a second.' : 'Add a photo of the item (step 2). We need one for big items.') : !b.item_description && !hasItems() ? 'Tell us what you need in step 5.' : !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !/^\S+@\S+\.\S+$/.test(b.customer_email) ? 'Enter your email. Your price, pay link and updates go there.' : !b.agree ? 'Please agree to the Terms.' : '';
     if (err) { $('err').textContent = err; $('card').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     $('err').textContent = ''; $('bookBtn').disabled = true; $('bookBtn').textContent = REQ_ONLY ? 'Sending…' : 'Booking…';
     post('/book', b).then(function (j) {
@@ -603,7 +639,7 @@
   $('mBtn').addEventListener('click', function () {
     var one = ['junk', 'labor', 'task'].indexOf(fam()) >= 0;
     var miss = $('pickup').value.trim().length < 6 ? 'stepWhere' : !one && $('dropoff').value.trim().length < 6 ? 'stepWhere' : st.speed === 'scheduled' && !winStart(st.win) ? 'stepWhen' : !$('name').value.trim() || $('phone').value.replace(/\D/g, '').length < 10 || !$('agree').checked ? 'stepYou' : null;
-    if (fam() === 'delivery' && (!$('dlvWhat').value.trim() || !st.lb || !st.len || (needPhoto() && !st.paths.length))) miss = 'stepSize';
+    if (fam() === 'delivery' && (!$('dlvWhat').value.trim() || !st.lb || !st.len || (needPhoto() && !st.paths.length) || (st.ai && st.dlvMode !== 'manual' && !st.aiOk))) miss = 'stepSize';
     if (!st.looked && $('stepSize').getBoundingClientRect().top > innerHeight * .5) { st.looked = 1; miss = 'stepSize'; }
     if (miss) { var s = $(miss), top = s.getBoundingClientRect().top; if (Math.abs(top - 80) < 12) { var e = [].filter.call(s.querySelectorAll('input:not(.hp)'), function (x) { return x.type === 'checkbox' ? !x.checked : !x.value && x.offsetParent; })[0]; if (e) e.focus(); } else window.scrollTo({ top: top + scrollY - 80, behavior: 'smooth' }); return; }
     $('bookBtn').click();
