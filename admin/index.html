@@ -56,7 +56,7 @@ h2{font-size:1.25rem}h3{font-size:1.02rem}
 .dot.g{background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
 .dot.a{background:var(--amber)}.dot.r{background:var(--red)}.dot.o{background:var(--or)}.dot.b{background:var(--blue)}
 
-.view{min-height:calc(100vh - 56px)}
+.view{min-height:calc(100vh - 58px)}
 .wrap{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -167,6 +167,103 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 .switch input:checked:after{left:19px}
 @media (max-width:1000px){.live{grid-template-columns:1fr;height:auto}.map-wrap{height:46vh}.side{border-left:0}.stats{grid-template-columns:1fr 1fr}.grid2,.fgrid{grid-template-columns:1fr}.choices{grid-template-columns:1fr 1fr}.hdr-r .input{width:150px}}
 .leaflet-bar a{background:#111!important;color:#fff!important;border-color:#2a2a2a!important}.leaflet-bar a:hover{background:#1f1f1f!important}.leaflet-bar{border:1px solid #2a2a2a!important}
+
+/* requests board + payments + applicant file (Dec 18) */
+.rq-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:12px 0}
+.rq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.rq{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.rq.old{border-left-color:var(--red)}.rq.linked{border-left-color:var(--blue)}
+.rq-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.rq-h b{font:700 1.02rem var(--disp)}
+.rq-route{display:grid;grid-template-columns:22px 1fr;gap:4px 8px;font-size:.92rem}
+.rq-route i{font-style:normal;font:700 .72rem var(--mono);width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:rgba(249,115,22,.18);color:var(--or2)}
+.rq-route i.b{background:rgba(96,165,250,.18);color:var(--blue)}
+.rq-meta{display:flex;flex-wrap:wrap;gap:6px}
+.rq-load{font-size:.86rem;color:var(--sub);white-space:pre-line;max-height:5.4em;overflow:hidden}
+.rq-pay{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px}
+.rq-pay .input{max-width:120px;min-height:34px;padding:5px 9px}
+.rq-link{font:500 .78rem var(--mono);word-break:break-all;color:var(--sub)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat small{display:block;color:var(--dim);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.stat b{font:700 1.35rem var(--disp)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:12px 0}
+.okline{margin:5px 0}.okline .d{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:1px}.okline .d.on{background:var(--green)}.okline .d.w{background:var(--amber)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:.92rem}.chk span:first-child{width:18px;text-align:center;flex:none}
+.chk.ok span:first-child{color:var(--green)}.chk.no span:first-child{color:var(--red)}.chk.wait span:first-child{color:var(--amber)}
+.docs-grid{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.docs-grid figure{margin:0;width:150px}.docs-grid img{width:150px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line2);background:#000}.docs-grid figcaption{font-size:.76rem;color:var(--sub)}
+#aRows tr{cursor:pointer}
+
+/* ===== Dec 18 redesign: sidebar, pastel cards, light/dark ===== */
+#app:not(.hidden){display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.snav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg2);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;z-index:1100}
+.snav .logo{font-size:1.3rem;padding:0 8px}.tagline{color:var(--dim);font-size:.8rem;padding:0 10px 14px;font-style:italic}
+.snav .tabs{display:flex;flex-direction:column;gap:3px;flex:none}
+.snav .tab{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;font-weight:500;color:var(--sub);text-decoration:none;border:0}
+.snav .tab svg{width:19px;height:19px;flex:none}
+.snav .tab:hover{background:var(--hov);color:var(--txt)}
+.snav .tab.on{background:var(--acc-bg);color:var(--acc-tx);font-weight:600;border:0}
+.snav .badge{position:static;margin-left:auto}
+.ngrp{font:600 .8rem var(--disp);color:var(--txt);padding:18px 12px 6px}
+.main{min-width:0}
+.hdr{position:sticky;top:0;z-index:1000;background:var(--topbar);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 22px;flex-wrap:nowrap}
+.hdr-r{flex:1;justify-content:flex-end}
+.hdr-r .input{width:auto;flex:1;max-width:380px;margin-right:auto;border-radius:999px;background:var(--search);border-color:transparent;padding-left:16px}
+.iconbtn{background:none;border:1px solid var(--line2);border-radius:999px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;font-size:1rem;color:var(--txt)}
+.navtog{display:none}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:700}
+.wrap.wide{max-width:1500px;padding:22px 24px 40px}
+.pg-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.pcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.pcard{position:relative;text-align:left;border:0;border-radius:18px;padding:22px 20px 18px;cursor:pointer;color:var(--pc-tx);display:flex;flex-direction:column;gap:14px;min-height:132px}
+.pcard b{font:600 2.4rem/1 var(--disp);letter-spacing:-.02em}.pcard span{font-weight:500}
+.pcard .pv{position:absolute;right:18px;top:20px;font-size:.88rem;opacity:.85}
+.pcard.y{background:var(--pc-y)}.pcard.p{background:var(--pc-p)}.pcard.g{background:var(--pc-g)}.pcard.l{background:var(--pc-l)}
+.pcard:hover{filter:brightness(.98);transform:translateY(-1px)}
+.live{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;height:auto}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;height:640px;display:flex;flex-direction:column}
+.mcard #map{flex:1;border-radius:14px;overflow:hidden;height:auto}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 4px 12px}.mhead b{font:600 1.02rem var(--disp)}
+.tagn{display:inline-block;background:var(--search);border-radius:8px;padding:1px 8px;margin-left:6px;font-weight:600;color:var(--txt)}
+.mapbtns{right:26px;top:62px}.legend{left:26px;bottom:26px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:18px;height:640px;overflow-y:auto;padding:14px}
+.fleet{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.donut{display:flex;gap:16px;align-items:center}.donut svg{width:150px;height:150px;flex:none}
+.donut ul{list-style:none;margin:0;padding:0;font-size:.86rem;display:grid;gap:6px}.donut li{display:flex;gap:8px;align-items:center}.donut li i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.donut li b{margin-left:auto;font-family:var(--mono)}
+.maptheme{position:absolute;right:26px;bottom:26px;z-index:500}
+/* light theme */
+:root{--hov:rgba(255,255,255,.05);--acc-bg:rgba(249,115,22,.16);--acc-tx:#fff;--topbar:rgba(7,12,31,.92);--search:rgba(255,255,255,.06);--pc-tx:#EEF2FF;--pc-y:rgba(245,158,11,.16);--pc-p:rgba(244,63,94,.15);--pc-g:rgba(34,197,94,.14);--pc-l:rgba(139,124,246,.18)}
+[data-theme=light]{--bg:#F5F6FB;--bg2:#FFFFFF;--card:#FFFFFF;--card2:#F7F8FC;--line:#E8EAF3;--line2:#D9DCEA;--txt:#1E2235;--sub:#5B6180;--dim:#8C91A9;--or2:#EA580C;--hov:#F3F2FD;--acc-bg:#EDE9FE;--acc-tx:#4C1D95;--topbar:rgba(255,255,255,.92);--search:#F1F2F8;--pc-tx:#1E2235;--pc-y:#FFF5D9;--pc-p:#FDE7EC;--pc-g:#E2F5EE;--pc-l:#EAE8FB}
+[data-theme=light] select option{background:#fff}
+[data-theme=light] .btn{background:#fff}[data-theme=light] .btn:hover{background:#F3F4F8}
+[data-theme=light] .btn.pri{background:var(--or);color:#fff}
+[data-theme=light] .btn.good{background:#E7F8EE;color:#15803D}[data-theme=light] .btn.bad{background:#FDECEF;color:#BE123C}[data-theme=light] .btn.warn{background:#FFF4DB;color:#B45309}
+[data-theme=light] .st{color:#334155;background:#EEF0F6}
+[data-theme=light] .st.searching,[data-theme=light] .st.unassigned{background:#FFF1D6;color:#B45309}
+[data-theme=light] .st.requested,[data-theme=light] .st.pending_payment{background:#E3EEFF;color:#1D4ED8}
+[data-theme=light] .st.assigned,[data-theme=light] .st.to_pickup,[data-theme=light] .st.at_pickup{background:#FFEBDD;color:#C2410C}
+[data-theme=light] .st.picked_up,[data-theme=light] .st.to_dropoff{background:#EEE9FE;color:#6D28D9}
+[data-theme=light] .st.delivered{background:#E3F6EA;color:#15803D}[data-theme=light] .st.cancelled{background:#FDE7EC;color:#BE123C}
+[data-theme=light] .chip.long{color:#6D28D9}[data-theme=light] .chip.asap{color:#C2410C}
+[data-theme=light] .seg button.on{background:#EDE9FE;color:#4C1D95}
+[data-theme=light] .tab.on{color:var(--acc-tx)}
+[data-theme=light] .legend{background:rgba(255,255,255,.92)}
+[data-theme=light] .av{background:#E6E8F4;color:#1E2235}
+[data-theme=light] .drawer{background:rgba(30,34,53,.35)}[data-theme=light] .drawer .panel{box-shadow:-20px 0 60px rgba(30,34,53,.15)}
+[data-theme=light] .toast{background:#1E2235;color:#fff}
+[data-theme=light] .leaflet-popup-content-wrapper,[data-theme=light] .leaflet-popup-tip,[data-theme=light] .leaflet-tooltip{background:#fff;color:#1E2235;border-color:#D9DCEA}
+[data-theme=light] .leaflet-bar a{background:#fff!important;color:#1E2235!important;border-color:#E8EAF3!important}[data-theme=light] .leaflet-bar{border-color:#E8EAF3!important}
+[data-theme=light] .leaflet-control-attribution{background:rgba(255,255,255,.75)!important;color:#5B6180!important}
+[data-theme=light] #map{background:#E9EBF2}
+[data-theme=light] #map .leaflet-tile-pane{filter:none}[data-theme=light] #map .leaflet-overlay-pane img.leaflet-tile{filter:none}
+[data-theme=light] .t tr.click:hover td{background:#F7F7FC}
+[data-theme=light] .barlist .trk{background:#EEF0F6}
+[data-theme=light] .login{background:radial-gradient(800px 400px at 50% 0,#EDE9FE 0,transparent 70%)}
+[data-theme=light] .kpi.hot{background:#FFF5D9}
+[data-theme=light] .switch input{background:#CBD5E1}
+[data-theme=light] .mk-truck{filter:drop-shadow(0 2px 5px rgba(30,34,53,.35))}
+@media (max-width:1200px){.live{grid-template-columns:1fr}.mcard{height:480px}.side{height:auto;max-height:none}}
+@media (max-width:900px){#app:not(.hidden){grid-template-columns:1fr}.snav{position:fixed;left:0;top:0;width:260px;transform:translateX(-100%);transition:transform .2s;box-shadow:20px 0 60px rgba(0,0,0,.3)}.snav.open{transform:none}.navtog{display:grid}.pcards{grid-template-columns:1fr 1fr}.hdr{padding:10px 12px}.hdr-r .pill{display:none}}
 </style>
 </head>
 <body>
@@ -186,32 +283,20 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 
 <!-- APP -->
 <div id="app" class="hidden">
-  <header class="hdr">
-    <div class="logo" style="font-size:1.15rem"><svg width="26" height="26" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg>hermzo <span class="ops">OPS</span></div>
-    <nav class="tabs" id="tabs">
-      <button class="tab on" data-v="live">Live<span class="badge hidden" id="bLive"></span></button>
-      <button class="tab" data-v="overview">Overview</button>
-      <button class="tab" data-v="book">+ Delivery</button>
-      <button class="tab" data-v="jobs">Deliveries<span class="badge hidden" id="bReq"></span></button>
-      <button class="tab" data-v="drivers">Drivers<span class="badge hidden" id="bDrv"></span></button>
-      <button class="tab" data-v="applicants">Applicants<span class="badge hidden" id="bApp"></span></button>
-      <a class="tab" href="/admin/stores/" style="text-decoration:none">Stores</a>
-      <button class="tab" data-v="customers">Customers</button>
-      <button class="tab" data-v="activity">Activity</button>
-      <button class="tab" data-v="settings">Settings</button>
-    </nav>
-    <div class="hdr-r">
-      <input class="input" id="gSearch" type="search" placeholder="HZ code, phone or name…">
-      <button class="pill" id="alertPill" title="Sound + desktop alert when a job needs a driver"><span class="dot" id="alertDot"></span><span id="alertTxt">Alerts off</span></button>
-      <span class="pill"><span class="dot" id="liveDot"></span><span id="updated">—</span></span>
-      <button class="btn sm" id="logout">Sign out</button>
-    </div>
-  </header>
+  <aside class="snav" id="snav"><div class="logo" ><svg width="26" height="26" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg>hermzo <span class="ops">OPS</span></div><div class="tagline">deliver · move · haul</div><nav class="tabs" id="tabs"><button class="tab on" data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Overview</span><span class="badge hidden" id="bLive"></span></button><button class="tab" data-v="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg><span>Requests</span><span class="badge hidden" id="bReq"></span></button><button class="tab" data-v="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Delivery list</span></button><button class="tab" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span></button><button class="tab" data-v="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New delivery</span></button><div class="ngrp">Manage</div><button class="tab" data-v="drivers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7a1 1 0 0 1 1-1h10v10"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Fleet &amp; drivers</span><span class="badge hidden" id="bDrv"></span></button><button class="tab" data-v="applicants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8v6M14 11h6"/></svg><span>Applicants</span><span class="badge hidden" id="bApp"></span></button><button class="tab" data-v="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Customers</span></button><a class="tab" href="/admin/stores/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v11H4z"/><path d="M9 20v-6h6v6"/></svg><span>Stores</span></a><div class="ngrp">Payment</div><button class="tab" data-v="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Payments</span></button><div class="ngrp">System</div><button class="tab" data-v="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity</span></button><button class="tab" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.2 2.9z"/></svg><span>Settings</span></button></nav></aside>
+<div class="main"><header class="hdr"><button class="iconbtn navtog" id="navTog" title="Menu">☰</button><div class="hdr-r">       <input class="input" id="gSearch" type="search" placeholder="Search HZ code, phone or name…">       <button class="pill" id="alertPill" title="Sound + desktop alert when a job needs a driver"><span class="dot" id="alertDot"></span><span id="alertTxt">Alerts off</span></button>       <span class="pill"><span class="dot" id="liveDot"></span><span id="updated">—</span></span>       <button class="iconbtn" id="themeBtn" title="Light / dark">🌙</button><span class="avatar" id="avatar" title="Signed in">H</span><button class="btn sm" id="logout">Sign out</button>     </div></header>
 
   <!-- LIVE -->
-  <section class="view" id="v-live">
+  <section class="view" id="v-live"><div class="wrap wide">
+    <div class="pg-h"><h2>Overview</h2><span class="dim small" id="ovDate"></span></div>
+    <div class="pcards">
+      <button class="pcard y" data-go="requests"><span class="pv">View →</span><b id="pcReq">0</b><span>Requests waiting</span></button>
+      <button class="pcard p" data-go="need"><span class="pv">View →</span><b id="pcNeed">0</b><span>Need a driver</span></button>
+      <button class="pcard g" data-go="prog"><span class="pv">View →</span><b id="pcProg">0</b><span>In progress</span></button>
+      <button class="pcard l" data-go="jobs"><span class="pv">View →</span><b id="pcToday">$0</b><span id="pcTodayL">Sales today</span></button>
+    </div>
     <div class="live">
-      <div class="map-wrap">
+      <div class="map-wrap mcard"><div class="mhead"><b>Quick track</b><span class="dim small">Drivers on the road <span class="tagn" id="mDrv">0</span></span></div>
         <div id="map"></div>
         <div class="mapbtns"><button class="btn sm" id="fitBtn">Fit all</button><button class="btn sm" id="trkBtn">Drivers: on</button></div>
         <div class="legend">
@@ -220,6 +305,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
         </div>
       </div>
       <aside class="side">
+        <div class="fleet"><div class="mhead"><b>Fleet overview</b><span class="dim small">Approved <span class="tagn" id="fTotal">0</span></span></div><div class="donut" id="fleet"></div></div>
         <div class="kpis" id="kpis">
           <div class="kpi" data-f="need"><div class="n" id="kNeed">0</div><div class="l">Need driver</div></div>
           <div class="kpi" data-f="req"><div class="n" id="kReq">0</div><div class="l">Requests</div></div>
@@ -237,11 +323,11 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
         <div id="roster"></div>
       </aside>
     </div>
-  </section>
+  </div></section>
 
   <!-- OVERVIEW -->
   <section class="view hidden" id="v-overview"><div class="wrap">
-    <div class="row" style="justify-content:space-between"><h2>Overview</h2><div class="seg" id="ovSeg"><button data-r="1" class="on">Today</button><button data-r="7">7 days</button><button data-r="30">30 days</button></div></div>
+    <div class="row" style="justify-content:space-between"><h2>Analytics</h2><div class="seg" id="ovSeg"><button data-r="1" class="on">Today</button><button data-r="7">7 days</button><button data-r="30">30 days</button></div></div>
     <div id="ovNeed"></div>
     <div class="stats" id="ovStats"></div>
     <div class="grid2">
@@ -334,6 +420,26 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     <div class="tscroll"><table class="t"><thead><tr><th>Applicant</th><th>Job</th><th>City</th><th>Vehicle</th><th>License</th><th>Still needs</th><th>Availability</th><th>Applied</th><th>Status</th></tr></thead><tbody id="aRows"></tbody></table></div>
   </div></section>
 
+  <!-- REQUESTS -->
+  <section class="view hidden" id="v-requests"><div class="wrap">
+    <div class="row" style="justify-content:space-between"><h2>Requests</h2><span class="dim small" id="rqCount"></span></div>
+    <p class="sub">Every booking that hasn't been paid yet. Check the job, set the final price, send a Stripe pay link. When they pay, it goes to drivers by itself.</p>
+    <div class="rq-top"><div class="seg" id="rqSeg"><button data-s="" class="on">All</button><button data-s="new">Not priced yet</button><button data-s="linked">Pay link sent</button><button data-s="old">Waiting over 2 hours</button></div>
+      <div class="row" style="gap:8px"><select class="input" id="rqCity" style="max-width:220px"><option value="">All cities</option></select><input class="input" id="rqQ" type="search" placeholder="HZ code, name, address…" style="max-width:240px"></div></div>
+    <div class="rq-grid" id="rqList"></div>
+  </div></section>
+
+  <!-- PAYMENTS -->
+  <section class="view hidden" id="v-payments"><div class="wrap">
+    <div class="row" style="justify-content:space-between"><h2>Payments</h2><a class="btn sm" href="https://dashboard.stripe.com/" target="_blank" rel="noopener">Open Stripe ↗</a></div>
+    <div class="card" id="pyStatus" style="margin-top:12px"></div>
+    <div class="stats" id="pyStats"></div>
+    <div class="card" style="margin-bottom:12px"><b>Refund a job</b> <span class="small dim">Leave the amount blank to refund everything that's left.</span>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input class="input" id="pyCode" placeholder="HZ code, e.g. HZ-1042" style="max-width:200px"><input class="input" id="pyAmt" type="number" min="0" step="0.01" placeholder="Amount $" style="max-width:140px"><input class="input" id="pyWhy" placeholder="Reason (optional)" style="max-width:260px"><button class="btn bad" id="pyRefund">Refund</button></div></div>
+    <div class="seg" id="pySeg"><button data-k="jobs" class="on">Paid jobs</button><button data-k="charges">Stripe charges</button><button data-k="refunds">Refunds</button><button data-k="transfers">Driver payouts</button></div>
+    <div class="tscroll" style="margin-top:10px"><table class="t" id="pyTable"></table></div>
+  </div></section>
+
   <!-- CUSTOMERS -->
   <section class="view hidden" id="v-customers"><div class="wrap">
     <div class="row" style="justify-content:space-between"><h2>Customers</h2><input class="input" id="cQ" type="search" placeholder="Name, company, phone…" style="max-width:280px"></div>
@@ -366,7 +472,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       </div>
     </div>
   </div></section>
-</div>
+</div></div>
 
 <!-- DRAWER -->
 <div class="drawer hidden" id="drawer"><div class="panel" id="panel"></div></div>
@@ -427,6 +533,8 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     if (v === 'live') { setTimeout(function () { map && map.invalidateSize(); }, 50); }
     if (v === 'overview') loadOverview();
     if (v === 'jobs') loadJobs();
+    if (v === 'requests') loadRequests();
+    if (v === 'payments') loadPayments();
     if (v === 'drivers') loadDrivers();
     if (v === 'applicants') loadApplicants();
     if (v === 'customers') loadCustomers();
@@ -461,8 +569,9 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   function initMap() {
     if (map) return;
     map = L.map('map', { zoomControl: true, preferCanvas: false }).setView([33.5, -95.5], 5);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Tiles © Esri' }).addTo(map);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, pane: 'overlayPane', opacity: .9 }).addTo(map);
+    setTiles();
+    var TBtn = L.Control.extend({ options: { position: 'bottomright' }, onAdd: function () { var b = L.DomUtil.create('button', 'iconbtn'); b.type = 'button'; b.title = 'Light / dark map'; b.id = 'mapThemeBtn'; b.style.background = 'var(--card)'; b.textContent = theme === 'light' ? '🌙' : '☀️'; L.DomEvent.disableClickPropagation(b); b.onclick = toggleTheme; return b; } });
+    new TBtn().addTo(map);
     jobLayer = L.layerGroup().addTo(map); drvLayer = L.layerGroup().addTo(map);
   }
   function jobColor(s) { return NEED.indexOf(s) > -1 ? '#F59E0B' : REQ.indexOf(s) > -1 ? '#60A5FA' : '#F97316'; }
@@ -540,7 +649,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       var s = drvState(d);
       return '<div class="drv-row" data-drv="' + esc(d.user_id) + '"><span class="av">' + esc((d.full_name || '?').charAt(0)) + '</span><div style="flex:1;min-width:0"><b>' + esc(d.full_name) + '</b><div class="small dim">' + esc(d.vehicle ? VEH[d.vehicle.type] : 'no vehicle') + ' · ' + esc(cityName[d.city] || d.city || '') + ' · seen ' + ago(d.last_seen_at) + '</div></div><span class="dot ' + (s === 'busy' ? 'o' : s === 'free' ? 'g' : '') + '"></span></div>';
     }).join('') : '<div class="empty">No drivers online.</div>';
-    drawMap();
+    drawMap(); paintOverviewCards();
   }
   function loadLive() {
     return api('/admin/live?tz=' + new Date().getTimezoneOffset()).then(function (j) {
@@ -549,6 +658,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       var sel = $('cityF'), cur = sel.value; sel.innerHTML = '<option value="">All cities</option>' + Object.keys(cityName).concat(Object.keys(cities).filter(function (c) { return !cityName[c]; })).map(function (c) { return '<option value="' + esc(c) + '">' + esc(cityName[c] || c) + '</option>'; }).join(''); sel.value = cur;
       maybeAlert((live.counts.need_driver || 0) + (live.counts.requests || 0), live.jobs);
       if (view === 'live') renderLive();
+      if (view === 'requests' && !rqBusy()) loadRequests();
     }).catch(function (e) { $('liveDot').className = 'dot r'; fail(e); });
   }
   $('kpis').addEventListener('click', function (e) { var k = e.target.closest('.kpi'); if (!k || !k.dataset.f) return; liveFilter = liveFilter === k.dataset.f ? '' : k.dataset.f; renderLive(); });
@@ -557,6 +667,184 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   $('jobs').addEventListener('click', function (e) { var c = e.target.closest('[data-job]'); if (c) openJob(c.dataset.job); });
   $('jobs').addEventListener('mouseover', function (e) { var c = e.target.closest('[data-job]'); if (c && jobMarkers[c.dataset.job]) jobMarkers[c.dataset.job].openTooltip(); });
   $('roster').addEventListener('click', function (e) { var r = e.target.closest('[data-drv]'); if (r) openDriver(r.dataset.drv); });
+
+
+  // ── REQUESTS board ──
+  var rqAll = [], rqFilter = '', rqLinks = {};
+  function rqBusy() { var a = document.activeElement; return !!(a && $('v-requests').contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)); }
+  function loadRequests() { return api('/admin/deliveries?status=requested,pending_payment').then(function (j) { rqAll = (j.deliveries || []).filter(function (d) { return !d.paid_at; }); paintRequests(); }).catch(fail); }
+  function rqAgeMin(d) { return Math.round((Date.now() - new Date(d.created_at)) / 60000); }
+  function rqAge(m) { return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
+  function paintRequests() {
+    $('bReq').textContent = rqAll.length; $('bReq').classList.toggle('hidden', !rqAll.length);
+    var sel = $('rqCity'), keep = sel.value, cs = {}; rqAll.forEach(function (d) { cs[d.city] = (cs[d.city] || 0) + 1; });
+    sel.innerHTML = '<option value="">All cities (' + rqAll.length + ')</option>' + Object.keys(cs).map(function (c) { return '<option value="' + esc(c) + '">' + esc(cityName[c] || c) + ' (' + cs[c] + ')</option>'; }).join(''); sel.value = keep;
+    var q = $('rqQ').value.trim().toLowerCase();
+    var rows = rqAll.filter(function (d) {
+      var linked = !!(d.stripe_session_id || rqLinks[d.id]);
+      if (rqFilter === 'new' && linked) return false; if (rqFilter === 'linked' && !linked) return false; if (rqFilter === 'old' && rqAgeMin(d) < 120) return false;
+      if (keep && d.city !== keep) return false;
+      return !q || ['HZ-' + d.code, d.customer_name, d.customer_phone, d.company, d.pickup_address, d.dropoff_address].join(' ').toLowerCase().indexOf(q) > -1;
+    }).sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
+    $('rqCount').textContent = rows.length + ' of ' + rqAll.length + ' waiting';
+    $('rqList').innerHTML = rows.length ? rows.map(function (d) {
+      var m = rqAgeMin(d), linked = !!(d.stripe_session_id || rqLinks[d.id]), link = rqLinks[d.id];
+      var when = d.speed === 'scheduled' && d.scheduled_for ? fmt(d.scheduled_for) : (SPEED[d.speed] || d.speed);
+      return '<div class="rq' + (linked ? ' linked' : m >= 120 ? ' old' : '') + '">' +
+        '<div class="rq-h"><div><b>HZ-' + esc(d.code) + '</b> <span class="chip">' + esc(cityName[d.city] || d.city || '') + '</span><div class="small dim">Waiting ' + rqAge(m) + ' · booked ' + fmt(d.created_at) + '</div></div>' +
+          '<div style="text-align:right"><b style="font:700 1.2rem var(--disp)">' + money(d.total_cents) + '</b><div class="small dim">driver ' + money(d.driver_pay_cents) + '</div></div></div>' +
+        '<div class="rq-meta">' + (d.service ? '<span class="chip">' + esc(String(d.service).replace(/-/g, ' ')) + '</span>' : '') + '<span class="chip">' + esc(VEH[d.vehicle_type] || d.vehicle_type || '') + '</span><span class="chip">' + esc(when) + '</span>' + (d.miles ? '<span class="chip">' + Number(d.miles).toFixed(1) + ' mi</span>' : '') + (d.crew_size > 1 ? '<span class="chip">' + d.crew_size + ' people</span>' : '') + (d.long_haul ? '<span class="chip long">long distance</span>' : '') + (d.interstate ? '<span class="chip asap">interstate</span>' : '') + (linked ? '<span class="chip" style="color:var(--blue)">pay link sent</span>' : '') + '</div>' +
+        '<div class="rq-route"><i>A</i><span>' + esc(d.pickup_address) + '</span>' + (d.dropoff_address && d.dropoff_address !== d.pickup_address ? '<i class="b">B</i><span>' + esc(d.dropoff_address) + '</span>' : '') + '</div>' +
+        (d.item_description ? '<div class="rq-load">' + esc(d.item_description) + '</div>' : '') +
+        '<div class="small"><b>' + esc(d.customer_name) + '</b>' + (d.company ? ' · ' + esc(d.company) : '') + ' · <a href="tel:' + esc(d.customer_phone) + '">' + esc(phone(d.customer_phone)) + '</a> · <a href="sms:' + esc(d.customer_phone) + '">text</a>' + (d.customer_email ? ' · <a href="mailto:' + esc(d.customer_email) + '">email</a>' : '') + '</div>' +
+        '<div class="rq-pay"><span class="small dim">Final price $</span><input class="input mono" type="number" min="5" step="0.01" value="' + (d.total_cents / 100).toFixed(2) + '" data-rqprice="' + esc(d.id) + '"><button class="btn pri sm" data-rqlink="' + esc(d.id) + '">' + (linked ? 'Send new pay link' : 'Send Stripe pay link') + '</button></div>' +
+        (link ? '<div class="rq-link">' + esc(link) + ' <button class="btn sm" data-rqcopy="' + esc(link) + '">Copy</button></div>' : '') +
+        '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-job="' + esc(d.id) + '">Open job</button><button class="btn good sm" data-rqrel="' + esc(d.id) + '">Paid another way · send to drivers</button><button class="btn bad sm" data-rqcancel="' + esc(d.id) + '">Cancel</button></div>' +
+      '</div>';
+    }).join('') : '<div class="empty">No requests waiting. New bookings show up here first.</div>';
+  }
+  $('rqSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; rqFilter = b.dataset.s; qa('button', $('rqSeg')).forEach(function (x) { x.classList.toggle('on', x === b); }); paintRequests(); });
+  $('rqQ').addEventListener('input', paintRequests); $('rqCity').addEventListener('change', paintRequests);
+  $('rqList').addEventListener('click', function (e) {
+    var o = e.target.closest('[data-job]'); if (o) { openJob(o.dataset.job); return; }
+    var c = e.target.closest('[data-rqcopy]'); if (c) { navigator.clipboard.writeText(c.dataset.rqcopy).then(function () { toast('Pay link copied'); }); return; }
+    var l = e.target.closest('[data-rqlink]');
+    if (l) {
+      var id = l.dataset.rqlink, inp = document.querySelector('[data-rqprice="' + id + '"]'), cents = Math.round(Number(inp.value) * 100);
+      if (!(cents >= 500)) { toast('Enter a price of at least $5', true); return; }
+      if (!confirm('Text and email a Stripe pay link for $' + (cents / 100).toFixed(2) + '?')) return;
+      l.disabled = true;
+      api('/admin/deliveries/' + id + '/pay-link', { total_cents: cents }).then(function (r) {
+        rqLinks[id] = r.url; toast('Pay link sent' + (r.texted ? ' by text' : '') + (r.emailed ? (r.texted ? ' and email' : ' by email') : '') + (!r.texted && !r.emailed ? '. Texting is off, so copy the link and send it yourself' : ''));
+        return loadRequests();
+      }).catch(fail).finally(function () { l.disabled = false; });
+      return;
+    }
+    var r = e.target.closest('[data-rqrel]');
+    if (r) { if (!confirm('Mark this job paid and send it to drivers now?')) return; api('/admin/deliveries/' + r.dataset.rqrel + '/release', {}).then(function () { toast('Sent to drivers'); loadRequests(); loadLive(); }).catch(fail); return; }
+    var x = e.target.closest('[data-rqcancel]');
+    if (x) { var why = prompt('Cancel this request? Reason (optional):', ''); if (why === null) return; api('/admin/deliveries/' + x.dataset.rqcancel + '/cancel', { reason: why || 'admin' }).then(function () { toast('Request cancelled'); loadRequests(); loadLive(); }).catch(fail); }
+  });
+
+  // ── PAYMENTS ──
+  var pay = null, pyKind = 'jobs';
+  function loadPayments() { $('pyStatus').innerHTML = '<span class="dim">Loading…</span>'; return api('/admin/payments').then(function (j) { pay = j; paintPayments(); }).catch(fail); }
+  function paintPayments() {
+    var j = pay, t = j.totals || {};
+    $('pyStatus').innerHTML = '<b>Stripe</b>' +
+      '<div class="okline"><span class="d' + (j.stripe_on ? ' on' : '') + '"></span>' + (j.stripe_on ? 'Connected. Card checkout, pay links, refunds and driver payouts work.' : 'Not connected. Add <span class="mono">HERMZO_STRIPE_SECRET_KEY</span> in Railway (hermzo-server → Variables).') + '</div>' +
+      '<div class="okline"><span class="d' + (j.webhook_on ? ' on' : '') + '"></span>' + (j.webhook_on ? 'Webhook on. Paid jobs go to drivers by themselves.' : 'Webhook off. Add the endpoint <span class="mono">https://api.hermzo.com/hermzo/webhooks/stripe</span> in Stripe (events checkout.session.completed and checkout.session.expired), then put its signing secret in <span class="mono">HERMZO_STRIPE_WEBHOOK_SECRET</span>.') + '</div>' +
+      '<div class="okline"><span class="d' + (j.request_only ? ' w' : ' on') + '"></span>' + (j.request_only ? 'Request-only mode: customers aren’t charged at booking. You price each request and send a pay link from Requests.' : 'Instant booking: customers pay at checkout.') + '</div>' +
+      (j.error ? '<div class="small" style="color:var(--red);margin-top:6px">Stripe said: ' + esc(j.error) + '</div>' : '');
+    var share = (t.collected_cents || 0) - (t.driver_pay_cents || 0) - (t.tips_cents || 0);
+    $('pyStats').innerHTML = [['Collected · 30 days', money(t.collected_cents), (t.jobs || 0) + ' paid jobs'], ['Driver pay', money(t.driver_pay_cents), ''], ['Tips', money(t.tips_cents), 'all go to drivers'], ['Hermzo keeps', money(share), 'before Stripe fees'], ['Paid out to drivers', money(t.paid_out_cents), (t.waiting_payout || 0) + ' delivered, not paid out']].concat(j.balance ? [['Stripe balance', money(j.balance.available_cents), money(j.balance.pending_cents) + ' on the way']] : [])
+      .map(function (s) { return '<div class="stat"><small>' + s[0] + '</small><b>' + s[1] + '</b>' + (s[2] ? '<div class="small dim">' + esc(s[2]) + '</div>' : '') + '</div>'; }).join('');
+    var T = $('pyTable'), d8 = function (ms) { return fmt(new Date(ms).toISOString()); };
+    if (pyKind === 'jobs') T.innerHTML = '<thead><tr><th>Job</th><th>Paid</th><th>Customer</th><th>Total</th><th>Driver pay</th><th>Tip</th><th>Status</th><th>Driver paid out</th></tr></thead><tbody>' + ((j.jobs || []).map(function (x) { return '<tr class="click" data-job="' + esc(x.id) + '"><td class="mono">HZ-' + esc(x.code) + '</td><td>' + fmt(x.paid_at) + '</td><td>' + esc(x.customer_name || '') + '</td><td class="mono">' + money(x.total_cents) + '</td><td class="mono">' + money(x.driver_pay_cents) + '</td><td class="mono">' + money(x.tip_cents) + '</td><td><span class="st ' + esc(x.status) + '">' + esc(STATUS[x.status] || x.status) + '</span></td><td>' + (x.driver_paid_at ? fmt(x.driver_paid_at) : '<span class="dim">not yet</span>') + '</td></tr>'; }).join('') || '<tr><td colspan="8"><div class="empty">No paid jobs in the last 30 days.</div></td></tr>') + '</tbody>';
+    if (pyKind === 'charges') T.innerHTML = '<thead><tr><th>When</th><th>Job</th><th>Who</th><th>Amount</th><th>Refunded</th><th>Status</th><th></th></tr></thead><tbody>' + ((j.charges || []).map(function (c) { return '<tr><td>' + d8(c.at) + '</td><td class="mono">' + (c.code ? 'HZ-' + esc(c.code) : '—') + '</td><td>' + esc(c.who) + '</td><td class="mono">' + money(c.cents) + '</td><td class="mono">' + (c.refunded_cents ? money(c.refunded_cents) : '—') + '</td><td>' + esc(c.paid ? 'paid' : c.status) + '</td><td>' + (c.receipt ? '<a href="' + esc(c.receipt) + '" target="_blank" rel="noopener">Receipt ↗</a>' : '') + '</td></tr>'; }).join('') || '<tr><td colspan="7"><div class="empty">' + (j.stripe_on ? 'No charges yet.' : 'Connect Stripe to see charges.') + '</div></td></tr>') + '</tbody>';
+    if (pyKind === 'refunds') T.innerHTML = '<thead><tr><th>When</th><th>Job</th><th>Amount</th><th>Status</th></tr></thead><tbody>' + ((j.refunds || []).map(function (r) { return '<tr><td>' + d8(r.at) + '</td><td class="mono">' + (r.code ? 'HZ-' + esc(r.code) : '—') + '</td><td class="mono">' + money(r.cents) + '</td><td>' + esc(r.status) + '</td></tr>'; }).join('') || '<tr><td colspan="4"><div class="empty">No refunds.</div></td></tr>') + '</tbody>';
+    if (pyKind === 'transfers') T.innerHTML = '<thead><tr><th>When</th><th>Job</th><th>Amount</th><th>Stripe account</th><th></th></tr></thead><tbody>' + ((j.transfers || []).map(function (r) { return '<tr><td>' + d8(r.at) + '</td><td class="mono">' + (r.code ? 'HZ-' + esc(r.code) : '—') + '</td><td class="mono">' + money(r.cents) + '</td><td class="mono small">' + esc(r.to) + '</td><td>' + (r.reversed ? 'reversed' : '') + '</td></tr>'; }).join('') || '<tr><td colspan="5"><div class="empty">No driver payouts yet. Drivers get paid when a job is delivered and their bank is set up.</div></td></tr>') + '</tbody>';
+  }
+  $('pySeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; pyKind = b.dataset.k; qa('button', $('pySeg')).forEach(function (x) { x.classList.toggle('on', x === b); }); if (pay) paintPayments(); });
+  $('pyTable').addEventListener('click', function (e) { var r = e.target.closest('[data-job]'); if (r) openJob(r.dataset.job); });
+  $('pyRefund').addEventListener('click', function () {
+    var code = $('pyCode').value.trim().toUpperCase().replace(/^HZ-?/, ''), job = pay && (pay.jobs || []).filter(function (x) { return String(x.code).toUpperCase() === code; })[0];
+    if (!job) { toast('No paid job with that code in the last 30 days', true); return; }
+    var amt = $('pyAmt').value ? Math.round(Number($('pyAmt').value) * 100) : null;
+    if (!confirm('Refund ' + (amt ? '$' + (amt / 100).toFixed(2) : 'everything that’s left') + ' on HZ-' + job.code + '? This can’t be undone.')) return;
+    api('/admin/deliveries/' + job.id + '/refund', { cents: amt, reason: $('pyWhy').value }).then(function (r) { toast('Refunded ' + money(r.amount_cents)); $('pyAmt').value = ''; $('pyWhy').value = ''; loadPayments(); }).catch(fail);
+  });
+
+  // ── APPLICANT FILE (click a row) ──
+  var BGL = { not_started: 'Not started', invited: 'Checkr invite sent', in_progress: 'In progress', clear: 'Clear', consider: 'Needs a look (consider)', failed: 'Didn’t pass' };
+  function openApplicant(id) {
+    var a = apps.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    var d = a.details || {}, rv = d._review || {}, bg = rv.background || 'not_started';
+    var ck = function (state, label) { return '<div class="chk ' + state + '"><span>' + (state === 'ok' ? '✓' : state === 'wait' ? '•' : '✕') + '</span><span>' + label + '</span></div>'; };
+    var drive = ['moving-helper', 'packer'].indexOf(a.role) < 0;
+    openDrawer('<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">' + esc(a.full_name) + '</h2><div class="sub">' + esc(appRoles[a.role] || a.role) + ' · ' + esc(cityName[a.city] || a.city) + ' · applied ' + esc(ago(a.created_at)) + '</div></div><button class="btn sm" data-close>Close</button></div>' +
+      '<div class="row" style="gap:6px;margin-top:12px;flex-wrap:wrap"><a class="btn sm" href="tel:' + esc(a.phone) + '">Call ' + esc(phone(a.phone)) + '</a><a class="btn sm" href="mailto:' + esc(a.email) + '">Email</a>' + (a.sms_ok ? '' : '<span class="small dim" style="align-self:center">No texts: they didn’t opt in</span>') + '</div>' +
+      '<div class="box"><h3>Their answers</h3><dl class="kv"><dt>Phone</dt><dd>' + esc(phone(a.phone)) + '</dd><dt>Email</dt><dd>' + esc(a.email) + '</dd><dt>City</dt><dd>' + esc(cityName[a.city] || a.city) + (d.zip ? ' · ZIP ' + esc(d.zip) : '') + '</dd><dt>Vehicle</dt><dd>' + esc(AVEH[a.vehicle] || a.vehicle) + (d.vehicle_model ? ' · ' + esc(d.vehicle_model) : '') + (d.trailer ? ' · trailer: ' + esc(d.trailer) : '') + '</dd><dt>Availability</dt><dd>' + esc(a.availability || '—') + '</dd>' + (a.details_text ? '<dt>More</dt><dd>' + esc(a.details_text) + '</dd>' : '') + (a.experience ? '<dt>Experience</dt><dd>' + esc(a.experience) + '</dd>' : '') + (a.source ? '<dt>Found us</dt><dd>' + esc(a.source) + '</dd>' : '') + '</dl></div>' +
+      '<div class="box"><h3>Checklist</h3>' + ck('ok', 'Application sent') +
+        ck(a.has_license || !drive ? 'ok' : 'no', drive ? 'Says they have a valid driver’s license' : 'No license needed for this job') +
+        ck(d.background_ok === false ? 'no' : 'ok', 'OK with a background check') +
+        '<div data-apdocs="' + esc(a.id) + '">' + ck('wait', 'Checking photos…') + '</div>' +
+        ck(bg === 'clear' ? 'ok' : (bg === 'consider' || bg === 'failed') ? 'no' : 'wait', 'Background check: ' + esc(BGL[bg] || bg)) +
+        (drive ? ck(rv.license_checked ? 'ok' : 'wait', 'License checked against their ID') + ck(rv.insurance_checked ? 'ok' : 'wait', 'Insurance checked (right kind, in their name, current)') : '') +
+        (a.missing && a.missing.length ? '<p class="small" style="margin:8px 0 0;color:var(--amber)">Still missing from the job page list: ' + esc(a.missing.join('; ')) + '</p>' : '') + '</div>' +
+      '<div class="box"><h3>Review</h3><div class="grid2"><label class="small">Background check<select class="input" id="apBg">' + Object.keys(BGL).map(function (k) { return '<option value="' + k + '"' + (k === bg ? ' selected' : '') + '>' + BGL[k] + '</option>'; }).join('') + '</select></label><div>' +
+        (drive ? '<label class="chk"><input type="checkbox" id="apLic"' + (rv.license_checked ? ' checked' : '') + '> License checked</label><label class="chk"><input type="checkbox" id="apIns"' + (rv.insurance_checked ? ' checked' : '') + '> Insurance checked</label><label class="chk"><input type="checkbox" id="apVeh"' + (rv.vehicle_checked ? ' checked' : '') + '> Vehicle checked (photos or in person)</label>' : '') + '</div></div>' +
+        '<label class="small">Notes<textarea class="input" id="apNotes" rows="3">' + esc(a.notes || '') + '</textarea></label>' +
+        '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" id="apSave">Save review</button><span style="flex:1"></span>' +
+        ['contacted', 'ready', 'rejected'].map(function (s) { return '<button class="btn sm ' + (s === 'ready' ? 'good' : s === 'rejected' ? 'bad' : '') + '" data-apst="' + s + '"' + (a.status === s ? ' disabled' : '') + '>' + (s === 'ready' ? 'Ready to work' : s === 'rejected' ? 'Reject' : 'Mark contacted') + '</button>'; }).join('') + '</div>' +
+        '<p class="small dim" style="margin:8px 0 0">Status now: <b>' + esc(a.status) + '</b>' + (d._contacted_at ? ' · contacted ' + esc(ago(d._contacted_at)) : '') + '. Rejecting deletes their photos.</p></div>' +
+      (a.sms_ok ? '<div class="box"><h3>Text them</h3><textarea class="input" id="apMsg" rows="3">Hi ' + esc(String(a.full_name).split(' ')[0]) + ', this is Hermzo about your ' + esc((appRoles[a.role] || 'job').toLowerCase()) + ' application. </textarea><div class="row" style="margin-top:8px"><button class="btn pri sm" id="apSend">Send from Hermzo’s number</button></div></div>' : ''));
+    api('/admin/applicants/' + id + '/docs').then(function (j) {
+      var box = document.querySelector('[data-apdocs="' + id + '"]'); if (!box) return;
+      box.innerHTML = j.docs.map(function (x) { return ck(x.url ? 'ok' : 'no', esc(x.label) + (x.at ? ' <span class="dim small">' + esc(ago(x.at)) + '</span>' : '')); }).join('') +
+        (j.insurance_rule ? '<p class="small sub" style="margin:4px 0 0 26px">' + esc(j.insurance_rule) + '</p>' : '') +
+        '<div class="docs-grid">' + j.docs.filter(function (x) { return x.url; }).map(function (x) { return '<figure><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + (x.pdf ? '<div class="empty" style="height:110px;padding:40px 0">PDF ↗</div>' : '<img src="' + esc(x.url) + '" alt="' + esc(x.label) + '">') + '</a><figcaption>' + esc(x.label) + '</figcaption></figure>'; }).join('') + '</div>' +
+        '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-apcopy="' + esc(j.link) + '">Copy their upload link</button>' + (j.docs.some(function (x) { return x.url; }) ? '<button class="btn sm bad" data-apwipe="' + esc(id) + '">Delete photos</button>' : '') + '<span class="small dim" style="align-self:center">Photo links stop working after 5 minutes.</span></div>';
+    }).catch(function (e) { var box = document.querySelector('[data-apdocs="' + id + '"]'); if (box) box.innerHTML = ck('no', 'Couldn’t load photos: ' + esc(e.message)); });
+  }
+  $('panel').addEventListener('click', function (e) {
+    var a = curApp(); if (!a) return;
+    var c = e.target.closest('[data-apcopy]'); if (c) { navigator.clipboard.writeText(c.dataset.apcopy).then(function () { toast('Upload link copied. Send it only to this person.'); }); return; }
+    var w = e.target.closest('[data-apwipe]'); if (w) { if (confirm('Delete this person’s face, ID and insurance photos? This can’t be undone.')) api('/admin/applicants/' + a.id + '/docs/delete', {}).then(function () { toast('Photos deleted'); openApplicant(a.id); }).catch(fail); return; }
+    if (e.target.id === 'apSave') {
+      var rev = { background: $('apBg').value }; if ($('apLic')) { rev.license_checked = $('apLic').checked; rev.insurance_checked = $('apIns').checked; rev.vehicle_checked = $('apVeh').checked; }
+      api('/admin/applicants/' + a.id, { review: rev, notes: $('apNotes').value }).then(function () { toast('Saved'); return reloadApp(a.id); }).catch(fail); return;
+    }
+    var s = e.target.closest('[data-apst]');
+    if (s) { if (s.dataset.apst === 'rejected' && !confirm('Reject ' + a.full_name + '? Their ID and insurance photos get deleted.')) return; api('/admin/applicants/' + a.id, { status: s.dataset.apst, notes: $('apNotes').value }).then(function () { toast('Marked ' + s.dataset.apst); return reloadApp(a.id); }).catch(fail); return; }
+    if (e.target.id === 'apSend') { var m = $('apMsg').value.trim(); if (!m) return; e.target.disabled = true; api('/admin/applicants/' + a.id + '/text', { body: m }).then(function () { toast('Text sent'); return reloadApp(a.id); }).catch(fail).finally(function () { e.target.disabled = false; }); }
+  });
+  var appOpenId = null;
+  function curApp() { if (!appOpenId || $('drawer').classList.contains('hidden')) return null; return apps.filter(function (x) { return x.id === appOpenId; })[0] || null; }
+  function reloadApp(id) { return api('/admin/applicants').then(function (j) { apps = j.applicants || []; paintApplicants(); openApplicant(id); }); }
+  $('aRows').addEventListener('click', function (e) { if (e.target.closest('a,button,select,input,[data-docbox]')) return; var tr = e.target.closest('tr'); var s = tr && tr.querySelector('[data-app]'); if (!s) return; appOpenId = s.dataset.app; openApplicant(appOpenId); });
+
+
+  // ── light / dark (Sudgo's Esri map follows it) ──
+  var theme = store.get('hzTheme') || 'light';
+  function setTiles() {
+    if (!map || typeof L === 'undefined') return;
+    var T = function (n) { return 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_' + n + '/MapServer/tile/{z}/{y}/{x}'; };
+    (map._hzLayers || []).forEach(function (l) { map.removeLayer(l); });
+    var dark = theme !== 'light';
+    map._hzLayers = [L.tileLayer(T(dark ? 'Dark_Gray_Base' : 'Light_Gray_Base'), { maxZoom: 20, maxNativeZoom: 16, attribution: 'Tiles © Esri' }).addTo(map), L.tileLayer(T(dark ? 'Dark_Gray_Reference' : 'Light_Gray_Reference'), { maxZoom: 20, maxNativeZoom: 16, pane: 'overlayPane', opacity: .9 }).addTo(map)];
+  }
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', theme);
+    var b = $('themeBtn'); if (b) b.textContent = theme === 'light' ? '🌙' : '☀️';
+    var mb = document.getElementById('mapThemeBtn'); if (mb) mb.textContent = theme === 'light' ? '🌙' : '☀️';
+    setTiles();
+  }
+  function toggleTheme() { theme = theme === 'light' ? 'dark' : 'light'; store.set('hzTheme', theme, true); applyTheme(); }
+  $('themeBtn').addEventListener('click', toggleTheme);
+  $('navTog').addEventListener('click', function () { $('snav').classList.toggle('open'); });
+  $('tabs').addEventListener('click', function () { $('snav').classList.remove('open'); });
+  applyTheme();
+
+  // ── overview cards + fleet donut ──
+  function paintOverviewCards() {
+    var c = live.counts || {};
+    $('pcReq').textContent = c.requests || 0; $('pcNeed').textContent = c.need_driver || 0; $('pcProg').textContent = c.in_progress || 0;
+    $('pcToday').textContent = money((live.today || {}).gross_cents || 0);
+    $('ovDate').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    var ds = live.drivers || [], n = { busy: 0, free: 0, quiet: 0, off: 0 };
+    ds.forEach(function (d) { if (!(d.online || d.busy)) { n.off++; return; } n[drvState(d)]++; });
+    $('fTotal').textContent = ds.length; $('mDrv').textContent = n.busy + n.free + n.quiet;
+    var parts = [['On a job', n.busy, '#F97316'], ['Free now', n.free, '#22C55E'], ['Quiet 10+ min', n.quiet, '#F59E0B'], ['Offline', n.off, theme === 'light' ? '#C9CDE0' : '#334155']];
+    var tot = ds.length, R = 52, C = 2 * Math.PI * R, off = 0;
+    var rings = tot ? parts.map(function (p) { var len = p[1] / tot * C, s = '<circle r="' + R + '" cx="70" cy="70" fill="none" stroke="' + p[2] + '" stroke-width="20" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 70 70)"/>'; off += len; return s; }).join('') : '<circle r="' + R + '" cx="70" cy="70" fill="none" stroke="var(--line2)" stroke-width="20"/>';
+    $('fleet').innerHTML = '<svg viewBox="0 0 140 140">' + rings + '<text x="70" y="66" text-anchor="middle" font-size="11" fill="var(--dim)">Free now</text><text x="70" y="86" text-anchor="middle" font-size="20" font-weight="700" fill="var(--txt)">' + n.free + '</text></svg><ul>' + parts.map(function (p) { return '<li><i style="background:' + p[2] + '"></i>' + p[0] + '<b>' + p[1] + '</b></li>'; }).join('') + '</ul>';
+  }
+  document.querySelector('.pcards').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b) return; var g = b.dataset.go;
+    if (g === 'requests' || g === 'jobs') { show(g); return; }
+    liveFilter = liveFilter === g ? '' : g; renderLive(); $('jobs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   // ── drawer ──
   function openDrawer(html) { $('panel').innerHTML = html; $('drawer').classList.remove('hidden'); $('panel').scrollTop = 0; }
@@ -567,6 +855,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   var curJob = null;
   function distMi(a, b, c, d) { var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2); return 7917.5 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y)); }
   function openJob(id) {
+    appOpenId = null;
     openDrawer('<p class="dim">Loading…</p>');
     api('/admin/deliveries/' + encodeURIComponent(id)).then(function (r) {
       var d = r.delivery; curJob = d;
@@ -871,10 +1160,11 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   function loadCities() { return api('/admin/cities').then(function (j) { (j.cities || []).forEach(function (c) { cityName[c.code] = c.name; }); }).catch(function () {}); }
 
   function start() {
+    $('avatar').textContent = (NAME || 'H').trim().charAt(0).toUpperCase();
     $('login').classList.add('hidden'); $('app').classList.remove('hidden'); paintAlert();
     loadCities().then(function () {
       var first = (location.hash || '#live').slice(1);
-      show(['live', 'overview', 'book', 'jobs', 'drivers', 'applicants', 'customers', 'activity', 'settings'].indexOf(first) > -1 ? first : 'live');
+      show(['live', 'requests', 'overview', 'book', 'jobs', 'drivers', 'applicants', 'payments', 'customers', 'activity', 'settings'].indexOf(first) > -1 ? first : 'live');
       loadLive(); loadDrivers();
       clearInterval(liveTimer); liveTimer = setInterval(function () { if (!document.hidden) loadLive(); }, 8000);
       setInterval(function () { if (!document.hidden) loadDrivers(); }, 60000);
