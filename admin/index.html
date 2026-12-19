@@ -264,6 +264,17 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 [data-theme=light] .mk-truck{filter:drop-shadow(0 2px 5px rgba(30,34,53,.35))}
 @media (max-width:1200px){.live{grid-template-columns:1fr}.mcard{height:480px}.side{height:auto;max-height:none}}
 @media (max-width:900px){#app:not(.hidden){grid-template-columns:1fr}.snav{position:fixed;left:0;top:0;width:260px;transform:translateX(-100%);transition:transform .2s;box-shadow:20px 0 60px rgba(0,0,0,.3)}.snav.open{transform:none}.navtog{display:grid}.pcards{grid-template-columns:1fr 1fr}.hdr{padding:10px 12px}.hdr-r .pill{display:none}}
+
+.chatwrap{display:grid;grid-template-columns:320px 1fr;gap:14px;margin-top:12px;min-height:520px}
+.chlist{padding:6px;overflow:auto;max-height:70vh}.chi{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:10px;color:var(--txt);cursor:pointer;margin-bottom:4px}
+.chi:hover{background:var(--hov)}.chi.on{background:var(--acc-bg);border-color:var(--or)}.chi b{font-size:.95rem}.chi .p{color:var(--sub);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chi .tg{display:inline-block;font-size:.7rem;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}.tg.need{background:rgba(244,63,94,.16);color:#F43F5E}.tg.new{background:var(--or);color:#fff}.tg.done{background:var(--hov);color:var(--dim)}
+.chbox{display:flex;flex-direction:column;padding:0;overflow:hidden}.chhead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chmsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;max-height:56vh;background:var(--card2)}
+.cm{max-width:78%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;font-size:.93rem}.cm small{display:block;font-size:.72rem;opacity:.7;margin-top:3px}
+.cm.user{align-self:flex-start;background:var(--card);border:1px solid var(--line2)}.cm.ai{align-self:flex-end;background:var(--acc-bg);border:1px solid var(--line2)}.cm.team{align-self:flex-end;background:var(--or);color:#fff}
+.chform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.chform textarea{flex:1;min-height:44px;resize:vertical}
+@media (max-width:900px){.chatwrap{grid-template-columns:1fr}.chlist{max-height:260px}}
 </style>
 </head>
 <body>
@@ -283,7 +294,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 
 <!-- APP -->
 <div id="app" class="hidden">
-  <aside class="snav" id="snav"><div class="logo" ><svg width="26" height="26" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg>hermzo <span class="ops">OPS</span></div><div class="tagline">deliver · move · haul</div><nav class="tabs" id="tabs"><button class="tab on" data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Overview</span><span class="badge hidden" id="bLive"></span></button><button class="tab" data-v="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg><span>Requests</span><span class="badge hidden" id="bReq"></span></button><button class="tab" data-v="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Delivery list</span></button><button class="tab" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span></button><button class="tab" data-v="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New delivery</span></button><div class="ngrp">Manage</div><button class="tab" data-v="drivers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7a1 1 0 0 1 1-1h10v10"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Fleet &amp; drivers</span><span class="badge hidden" id="bDrv"></span></button><button class="tab" data-v="applicants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8v6M14 11h6"/></svg><span>Applicants</span><span class="badge hidden" id="bApp"></span></button><button class="tab" data-v="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Customers</span></button><a class="tab" href="/admin/stores/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v11H4z"/><path d="M9 20v-6h6v6"/></svg><span>Stores</span></a><div class="ngrp">Payment</div><button class="tab" data-v="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Payments</span></button><div class="ngrp">System</div><button class="tab" data-v="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity</span></button><button class="tab" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.2 2.9z"/></svg><span>Settings</span></button></nav></aside>
+  <aside class="snav" id="snav"><div class="logo" ><svg width="26" height="26" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg>hermzo <span class="ops">OPS</span></div><div class="tagline">deliver · move · haul</div><nav class="tabs" id="tabs"><button class="tab on" data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Overview</span><span class="badge hidden" id="bLive"></span></button><button class="tab" data-v="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H7l-3 3z"/><path d="M8 9h8M8 12h5"/></svg><span>Requests</span><span class="badge hidden" id="bReq"></span></button><button class="tab" data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span>AI chat</span><span class="badge hidden" id="bChat"></span></button><button class="tab" data-v="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Delivery list</span></button><button class="tab" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span></button><button class="tab" data-v="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>New delivery</span></button><div class="ngrp">Manage</div><button class="tab" data-v="drivers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7a1 1 0 0 1 1-1h10v10"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Fleet &amp; drivers</span><span class="badge hidden" id="bDrv"></span></button><button class="tab" data-v="applicants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8v6M14 11h6"/></svg><span>Applicants</span><span class="badge hidden" id="bApp"></span></button><button class="tab" data-v="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Customers</span></button><a class="tab" href="/admin/stores/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v11H4z"/><path d="M9 20v-6h6v6"/></svg><span>Stores</span></a><div class="ngrp">Payment</div><button class="tab" data-v="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Payments</span></button><div class="ngrp">System</div><button class="tab" data-v="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity</span></button><button class="tab" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.2 2.9z"/></svg><span>Settings</span></button></nav></aside>
 <div class="main"><header class="hdr"><button class="iconbtn navtog" id="navTog" title="Menu">☰</button><div class="hdr-r">       <input class="input" id="gSearch" type="search" placeholder="Search HZ code, phone or name…">       <button class="pill" id="alertPill" title="Sound + desktop alert when a job needs a driver"><span class="dot" id="alertDot"></span><span id="alertTxt">Alerts off</span></button>       <span class="pill"><span class="dot" id="liveDot"></span><span id="updated">—</span></span>       <button class="iconbtn" id="themeBtn" title="Light / dark">🌙</button><span class="avatar" id="avatar" title="Signed in">H</span><button class="btn sm" id="logout">Sign out</button>     </div></header>
 
   <!-- LIVE -->
@@ -448,6 +459,16 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     <div class="tscroll"><table class="t"><thead><tr><th>Name</th><th>Phone</th><th>City</th><th>What they're moving</th><th>Move date</th><th>Added</th><th>Contacted</th></tr></thead><tbody id="mRows"></tbody></table></div>
   </div></section>
 
+  <!-- AI CHAT -->
+  <section class="view hidden" id="v-chat"><div class="wrap">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2>AI chat</h2><div class="row" style="gap:8px;flex-wrap:wrap"><span class="small dim" id="chStat"></span><button class="btn sm" id="chToggle">…</button><button class="btn sm" id="chRefresh">Refresh</button></div></div>
+    <p class="sub" style="margin:4px 0 0">Live chats from the bubble on hermzo.com. Hermzo AI answers 24/7 with real prices; anything about money, complaints or damage is flagged <b>Needs you</b>. When you reply, the AI steps back in that chat for 2 hours.</p>
+    <div class="chatwrap">
+      <div class="card chlist" id="chList"><div class="dim small" style="padding:10px">Loading…</div></div>
+      <div class="card chbox" id="chBox"><div class="dim" style="padding:30px;text-align:center">Pick a chat on the left.</div></div>
+    </div>
+  </div></section>
+
   <!-- ACTIVITY -->
   <section class="view hidden" id="v-activity"><div class="wrap" style="max-width:900px">
     <div class="row" style="justify-content:space-between"><h2>Activity</h2><button class="btn sm" id="actRefresh">Refresh</button></div>
@@ -535,6 +556,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     if (v === 'jobs') loadJobs();
     if (v === 'requests') loadRequests();
     if (v === 'payments') loadPayments();
+    if (v === 'chat') loadChats();
     if (v === 'drivers') loadDrivers();
     if (v === 'applicants') loadApplicants();
     if (v === 'customers') loadCustomers();
@@ -728,6 +750,52 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 
   // ── PAYMENTS ──
   var pay = null, pyKind = 'jobs';
+
+  // ── AI chat (hermzo/ai-chat.js) ──
+  var chats = [], chOpen = null, chMeta = null;
+  function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; }
+  function chatBadge(n) { $('bChat').textContent = n || 0; $('bChat').classList.toggle('hidden', !n); }
+  function loadChats() {
+    return api('/admin/chats').then(function (j) {
+      chats = j.chats || []; chMeta = j; chatBadge(j.unread);
+      $('chStat').textContent = !j.ai_ready ? 'AI off: add ANTHROPIC_API_KEY in Railway' : (j.ai_on ? 'AI on' : 'AI paused') + ' · ' + j.used_today + '/' + j.daily_cap + ' replies today';
+      $('chToggle').textContent = j.ai_on ? 'Pause AI' : 'Turn AI on'; $('chToggle').className = 'btn sm ' + (j.ai_on ? 'warn' : 'good');
+      if (view !== 'chat') return;
+      $('chList').innerHTML = chats.length ? chats.map(function (c) {
+        var tag = c.needs_owner ? '<span class="tg need">Needs you</span>' : c.done ? '<span class="tg done">Done</span>' : c.unread ? '<span class="tg new">' + c.unread + '</span>' : '';
+        return '<button class="chi' + (c.g === chOpen ? ' on' : '') + '" data-g="' + c.g + '"><div class="row" style="justify-content:space-between"><b>' + esc(c.name || 'Visitor') + tag + '</b><span class="small dim">' + ago(c.at) + '</span></div><div class="p">' + (c.last.from === 'user' ? '' : c.last.from === 'team' ? 'You: ' : 'AI: ') + esc(c.last.text || '') + '</div></button>';
+      }).join('') : '<div class="dim small" style="padding:14px">No chats yet. They show up here as soon as someone uses the chat bubble on hermzo.com.</div>';
+      if (chOpen) openChat(chOpen, true);
+    }).catch(fail);
+  }
+  function openChat(g, quiet) {
+    chOpen = g;
+    qa('#chList .chi').forEach(function (b) { b.classList.toggle('on', b.dataset.g === g); });
+    return api('/admin/chats/' + g).then(function (j) {
+      var c = j.chat, box = $('chBox'), keep = box.querySelector('textarea'), draft = keep ? keep.value : '';
+      var paused = c.paused_until && c.paused_until > Date.now();
+      box.innerHTML = '<div class="chhead"><div><b>' + esc(c.name || 'Visitor') + '</b> <span class="small dim">' + esc(c.contact || 'no contact yet') + (c.page ? ' · ' + esc(c.page) : '') + (c.code ? ' · HZ-' + esc(c.code) : '') + '</span>' +
+        (c.needs_owner ? '<div class="small" style="color:#F43F5E;margin-top:3px">Needs you: ' + esc(c.owner_note || '') + '</div>' : '') + '</div>' +
+        '<div class="row" style="gap:6px;margin-left:auto">' + (paused ? '<button class="btn sm" id="chResume">Let AI answer again</button>' : '') + '<button class="btn sm ' + (c.done ? '' : 'good') + '" id="chDone">' + (c.done ? 'Reopen' : 'Mark done') + '</button></div></div>' +
+        '<div class="chmsgs" id="chMsgs">' + j.messages.map(function (m) { return '<div class="cm ' + m.from + '">' + esc(m.text) + '<small>' + (m.from === 'user' ? (c.name || 'Visitor') : m.from === 'ai' ? 'Hermzo AI' : 'You') + ' · ' + new Date(m.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '</small></div>'; }).join('') + '</div>' +
+        '<div class="chform"><textarea class="input" id="chReply" placeholder="Reply as the Hermzo team' + (c.contact ? ' (also sent by email/text)' : '') + '…"></textarea><button class="btn pri" id="chSend">Send</button></div>';
+      $('chReply').value = draft;
+      var m = $('chMsgs'); m.scrollTop = m.scrollHeight;
+      $('chSend').onclick = function () {
+        var body = $('chReply').value.trim(); if (!body) return;
+        $('chSend').disabled = true;
+        api('/admin/chats/' + g + '/reply', { body: body }).then(function (r) { $('chReply').value = ''; toast('Sent' + (r.emailed ? ' + emailed' : r.texted ? ' + texted' : '') + '. AI paused in this chat for 2 hours.'); loadChats(); }).catch(fail).finally(function () { $('chSend').disabled = false; });
+      };
+      $('chDone').onclick = function () { api('/admin/chats/' + g + '/done', { done: !c.done }).then(loadChats).catch(fail); };
+      if ($('chResume')) $('chResume').onclick = function () { api('/admin/chats/' + g + '/done', { done: false, resume_ai: true }).then(loadChats).catch(fail); };
+      if (!quiet) loadChats();
+    }).catch(fail);
+  }
+  $('chList').addEventListener('click', function (e) { var b = e.target.closest('.chi'); if (b) openChat(b.dataset.g); });
+  $('chRefresh').addEventListener('click', loadChats);
+  $('chToggle').addEventListener('click', function () { api('/admin/ai/toggle', { on: !(chMeta && chMeta.ai_on) }).then(function (r) { toast(r.on ? 'Hermzo AI is answering chats' : 'AI paused: chats wait for you'); loadChats(); }).catch(fail); });
+  setInterval(function () { if (!document.hidden && KEY) loadChats(); }, 12000);
+
   function loadPayments() { $('pyStatus').innerHTML = '<span class="dim">Loading…</span>'; return api('/admin/payments').then(function (j) { pay = j; paintPayments(); }).catch(fail); }
   function paintPayments() {
     var j = pay, t = j.totals || {};

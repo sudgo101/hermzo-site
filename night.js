@@ -1,3 +1,4 @@
 document.addEventListener('click',e=>{const b=e.target.closest('.ip-o button');if(b){const w=b.closest('.ip');w.querySelectorAll('.ip-o button').forEach(x=>x.setAttribute('aria-pressed',x===b));w.querySelector('.ip-n').textContent=b.textContent;for(const k of'abc')w.querySelector('.ip-'+k).textContent=b.dataset[k]}const m=document.querySelector('.mnu[open]');if(m&&!m.contains(e.target))m.open=false});
 document.addEventListener('keydown',e=>{const m=document.querySelector('.mnu[open]');if(m&&e.key==='Escape'){m.open=false;m.firstElementChild.focus()}});
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('[data-g]').forEach(g=>g.hidden=g.dataset.g!==t.dataset.t)}));
+(function(){if(/^\/admin/.test(location.pathname))return;var s=document.createElement('script');s.src='/chat.js?v=1218a';s.defer=true;document.head.appendChild(s)})();
