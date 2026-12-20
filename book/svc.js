@@ -12,7 +12,7 @@
     delivery: ['furniture-delivery', 'single-item-movers', 'delivery-haul-away', 'store-pickup-delivery', 'marketplace-pickup', 'furniture-movers', 'gym-equipment-movers', 'building-materials-delivery', 'returns-pickup', 'gift-delivery', 'luggage-delivery', 'bike-delivery', 'seller-delivery', 'event-rental-delivery', 'retail-store-delivery', 'business-delivery'],
     shop: ['shop-for-me', 'grocery-delivery', 'costco-delivery', 'pharmacy-delivery', 'pet-supply-delivery', 'water-delivery', 'moving-supplies-delivery', 'storm-prep-delivery', 'senior-errands', 'airbnb-restocking'],
     move: ['small-moves', 'move-out-package', 'storage-unit-movers', 'senior-movers', 'college-movers', 'piano-movers', 'office-movers', 'home-staging-movers', 'moving-labor', 'same-day-movers', 'heavy-lifting', 'packing-help'],
-    home: ['tv-mounting', 'furniture-assembly', 'christmas-light-installation', 'picture-hanging', 'curtain-blind-installation', 'smart-home-installation', 'washer-dryer-hookup', 'gym-equipment-assembly', 'outdoor-assembly', 'home-organizing'],
+    home: ['tv-mounting', 'furniture-assembly', 'picture-hanging', 'curtain-blind-installation', 'smart-home-installation', 'washer-dryer-hookup', 'gym-equipment-assembly', 'outdoor-assembly', 'home-organizing'],
     junk: ['junk-removal', 'bulk-trash-pickup', 'couch-removal', 'mattress-disposal', 'appliance-removal', 'furniture-removal', 'electronics-disposal', 'trash-pickup', 'christmas-tree-removal', 'heavy-item-removal', 'fixture-removal', 'outdoor-removal', 'scrap-metal-pickup', 'pallet-pickup', 'garage-cleanout', 'estate-cleanout', 'yard-waste-removal', 'storm-debris-removal', 'carpet-removal', 'box-haul-away', 'construction-debris-removal', 'property-cleanouts', 'donation-pickup'],
   };
   var SHORT = {
@@ -30,7 +30,7 @@
     'move-out-package': 'Move-out package', 'luggage-delivery': 'Luggage', 'bike-delivery': 'Bikes & e-bikes', 'pet-supply-delivery': 'Pet supplies',
     'water-delivery': 'Bottled water', 'storm-prep-delivery': 'Storm prep', 'moving-supplies-delivery': 'Moving boxes & supplies',
     'pharmacy-delivery': 'Pharmacy (OTC)', 'fixture-removal': 'Water heater, toilet, tub', 'piano-movers': 'Piano move', 'scrap-metal-pickup': 'Scrap metal', 'pallet-pickup': 'Pallets',
-    'tv-mounting': 'TV mounting', 'christmas-light-installation': 'Christmas lights', 'picture-hanging': 'Pictures & mirrors', 'curtain-blind-installation': 'Curtains & blinds',
+    'tv-mounting': 'TV mounting', 'picture-hanging': 'Pictures & mirrors', 'curtain-blind-installation': 'Curtains & blinds',
     'smart-home-installation': 'Doorbell & smart lock', 'washer-dryer-hookup': 'Washer & dryer hookup', 'gym-equipment-assembly': 'Gym equipment setup', 'outdoor-assembly': 'Grill, patio & playset', 'home-organizing': 'Garage & closet organizing', 'same-day-movers': 'Same-day movers', 'single-item-movers': 'Move one item', 'bulk-trash-pickup': 'Bulky items & bulk trash',
   };
   // Same lists as the server's hermzo/services.js; replaced by GET /services when it answers.
@@ -70,7 +70,6 @@
    ['scrap-metal-pickup', 'junk', 's_small', [{ v: 's_small', t: 'Small pile' }, { v: 's_half', t: 'Half a truck' }, { v: 's_full', t: 'Full truck' }]],
    ['pallet-pickup', 'junk', 'p_10', [{ v: 'p_10', t: 'Up to 10 pallets' }, { v: 'p_25', t: 'Up to 25 pallets' }]],
    ['tv-mounting', 'task', 'tv_one', [{ v: 'tv_one', t: '1 TV up to 65"' }, { v: 'tv_big', t: '1 TV over 65"' }, { v: 'tv_two', t: '2 TVs' }, { v: 'tv_three', t: '3 TVs' }]],
-   ['christmas-light-installation', 'task', 'l_small', [{ v: 'l_small', t: 'Small home (≤100 ft)' }, { v: 'l_med', t: 'Medium home (≤200 ft)' }, { v: 'l_large', t: 'Large home (≤300 ft)' }, { v: 'l_down', t: 'Take down & box up' }]],
    ['picture-hanging', 'task', 'h_5', [{ v: 'h_5', t: 'Up to 5 pieces' }, { v: 'h_10', t: 'Up to 10 pieces' }, { v: 'h_heavy', t: '1 heavy mirror (50+ lb)' }]],
    ['curtain-blind-installation', 'task', 'w_3', [{ v: 'w_3', t: '1–3 windows' }, { v: 'w_8', t: '4–8 windows' }, { v: 'w_15', t: '9–15 windows' }]],
    ['smart-home-installation', 'task', 'sm_1', [{ v: 'sm_1', t: '1 device' }, { v: 'sm_3', t: '2–3 devices' }, { v: 'sm_6', t: '4–6 devices' }]],
@@ -304,7 +303,7 @@
     $('txNote').hidden = (CAT.tx || []).indexOf(k) < 0;
     // size choices
     var sz = $('sizes'); sz.innerHTML = ''; sz.hidden = f === 'shop';
-    $('sizeTitle').textContent = s.sizes ? (f === 'task' ? ({ 'tv-mounting': 'How many TVs?', 'christmas-light-installation': 'How big is your home?', 'picture-hanging': 'How many pieces?', 'curtain-blind-installation': 'How many windows?', 'smart-home-installation': 'How many devices?', 'washer-dryer-hookup': 'What are we hooking up?', 'home-organizing': 'What are we organizing?' }[st.svc] || 'What are we assembling?') : f === 'move' ? 'What are we moving?' : 'What has to go?') : { delivery: 'How big is it?', move: 'How big is the move?', labor: 'How big is the job?', junk: 'How much junk?', shop: 'Your order' }[f];
+    $('sizeTitle').textContent = s.sizes ? (f === 'task' ? ({ 'tv-mounting': 'How many TVs?', 'picture-hanging': 'How many pieces?', 'curtain-blind-installation': 'How many windows?', 'smart-home-installation': 'How many devices?', 'washer-dryer-hookup': 'What are we hooking up?', 'home-organizing': 'What are we organizing?' }[st.svc] || 'What are we assembling?') : f === 'move' ? 'What are we moving?' : 'What has to go?') : { delivery: 'How big is it?', move: 'How big is the move?', labor: 'How big is the job?', junk: 'How much junk?', shop: 'Your order' }[f];
     list.forEach(function (o) {
       var b = el('button', 'chip' + (o.v === st.size ? ' on' : ''), o.t + (o.cents ? ' · ' + money(o.cents) : '')); b.type = 'button';
       b.addEventListener('click', function () { st.size = o.v; photoText(); if (usesItems()) { st.items = {}; st.other = []; drawItems(); } [].forEach.call(sz.children, function (x) { x.classList.toggle('on', x === b); }); drawTruck(); refresh(); });
