@@ -13,7 +13,7 @@
     shop: ['shop-for-me', 'grocery-delivery', 'costco-delivery', 'pharmacy-delivery', 'pet-supply-delivery', 'water-delivery', 'moving-supplies-delivery', 'storm-prep-delivery', 'senior-errands', 'airbnb-restocking'],
     move: ['small-moves', 'move-out-package', 'storage-unit-movers', 'senior-movers', 'college-movers', 'piano-movers', 'office-movers', 'home-staging-movers', 'moving-labor', 'same-day-movers', 'heavy-lifting', 'packing-help'],
     home: ['tv-mounting', 'furniture-assembly', 'picture-hanging', 'curtain-blind-installation', 'smart-home-installation', 'washer-dryer-hookup', 'gym-equipment-assembly', 'outdoor-assembly', 'home-organizing'],
-    junk: ['junk-removal', 'bulk-trash-pickup', 'couch-removal', 'mattress-disposal', 'appliance-removal', 'furniture-removal', 'electronics-disposal', 'trash-pickup', 'christmas-tree-removal', 'heavy-item-removal', 'fixture-removal', 'outdoor-removal', 'scrap-metal-pickup', 'pallet-pickup', 'garage-cleanout', 'estate-cleanout', 'yard-waste-removal', 'storm-debris-removal', 'carpet-removal', 'box-haul-away', 'construction-debris-removal', 'property-cleanouts', 'donation-pickup'],
+    junk: ['junk-removal', 'bulk-trash-pickup', 'couch-removal', 'mattress-disposal', 'appliance-removal', 'furniture-removal', 'electronics-disposal', 'trash-pickup', 'recurring-pickup', 'christmas-tree-removal', 'heavy-item-removal', 'fixture-removal', 'outdoor-removal', 'scrap-metal-pickup', 'pallet-pickup', 'garage-cleanout', 'estate-cleanout', 'yard-waste-removal', 'storm-debris-removal', 'carpet-removal', 'box-haul-away', 'construction-debris-removal', 'property-cleanouts', 'donation-pickup'],
   };
   var SHORT = {
     'furniture-delivery': 'Furniture & appliances', 'store-pickup-delivery': 'Store pickup', 'marketplace-pickup': 'Marketplace pickup', 'furniture-movers': 'Move one item',
@@ -26,7 +26,7 @@
     'retail-store-delivery': 'For my store', 'event-rental-delivery': 'Event rentals', 'airbnb-restocking': 'Airbnb restock', 'college-movers': 'College / dorm',
     'home-staging-movers': 'Home staging', 'heavy-lifting': 'Move it inside my home', 'christmas-tree-removal': 'Christmas tree', 'heavy-item-removal': 'Hot tub, piano, safe',
     'outdoor-removal': 'Trampoline, playset, shed', 'box-haul-away': 'Cardboard boxes', 'carpet-removal': 'Carpet', 'storm-debris-removal': 'Storm debris',
-    'gift-delivery': 'Gifts & flowers', 'trash-pickup': 'Trash bags', 'senior-movers': 'Senior / downsizing', 'senior-errands': 'Errands for seniors',
+    'gift-delivery': 'Gifts & flowers', 'trash-pickup': 'Trash bags', 'recurring-pickup': 'Recurring pickup', 'senior-movers': 'Senior / downsizing', 'senior-errands': 'Errands for seniors',
     'move-out-package': 'Move-out package', 'luggage-delivery': 'Luggage', 'bike-delivery': 'Bikes & e-bikes', 'pet-supply-delivery': 'Pet supplies',
     'water-delivery': 'Bottled water', 'storm-prep-delivery': 'Storm prep', 'moving-supplies-delivery': 'Moving boxes & supplies',
     'pharmacy-delivery': 'Pharmacy (OTC)', 'fixture-removal': 'Water heater, toilet, tub', 'piano-movers': 'Piano move', 'scrap-metal-pickup': 'Scrap metal', 'pallet-pickup': 'Pallets',
@@ -65,6 +65,7 @@
    ['heavy-item-removal', 'junk', 'h_gym', [{ v: 'h_gym', t: 'Treadmill or gym machine' }, { v: 'h_safe', t: 'Safe (up to 500 lb)' }, { v: 'h_piano', t: 'Upright piano' }, { v: 'h_tub', t: 'Hot tub (we cut it up)' }]],
    ['outdoor-removal', 'junk', 'o_tramp', [{ v: 'o_tramp', t: 'Trampoline' }, { v: 'o_play', t: 'Swing set or playset' }, { v: 'o_pool', t: 'Above-ground pool' }, { v: 'o_shed', t: 'Small shed (up to 8x10)' }]],
    ['box-haul-away', 'junk', 'b_20', [{ v: 'b_20', t: 'Up to 20 boxes' }, { v: 'b_50', t: 'Up to 50 boxes' }, { v: 'b_load', t: 'A truckload' }]],
+   ['recurring-pickup', 'junk', 'r_5', [{ v: 'r_5', t: 'Up to 5 bags or boxes' }, { v: 'r_15', t: 'Up to 15 bags or boxes' }, { v: 'r_bulk', t: 'Bags + 1–2 bulky items' }]],
    ['trash-pickup', 'junk', 'g_5', [{ v: 'g_5', t: 'Up to 5 trash bags' }, { v: 'g_15', t: 'Up to 15 trash bags' }, { v: 'g_30', t: 'Up to 30 bags' }]],
    ['fixture-removal', 'junk', 'f_heater', [{ v: 'f_toilet', t: 'Toilet or sink' }, { v: 'f_heater', t: 'Water heater' }, { v: 'f_tub', t: 'Bathtub (already removed)' }, { v: 'f_bath', t: 'Bathroom remodel debris' }]],
    ['scrap-metal-pickup', 'junk', 's_small', [{ v: 's_small', t: 'Small pile' }, { v: 's_half', t: 'Half a truck' }, { v: 's_full', t: 'Full truck' }]],
@@ -309,6 +310,18 @@
       b.addEventListener('click', function () { st.size = o.v; photoText(); if (usesItems()) { st.items = {}; st.other = []; drawItems(); } [].forEach.call(sz.children, function (x) { x.classList.toggle('on', x === b); }); drawTruck(); refresh(); });
       sz.appendChild(b);
     });
+    // recurring pickup: how often
+    var rb = $('repeatBox'); if (!rb) { rb = el('div', 'chips'); rb.id = 'repeatBox'; sz.parentNode.insertBefore(rb, sz.nextSibling); }
+    rb.innerHTML = ''; rb.hidden = st.svc !== 'recurring-pickup';
+    if (!rb.hidden) {
+      if (!st.repeat) st.repeat = 'weekly';
+      rb.appendChild(el('p', 'muted small', 'How often? Price is per pickup.'));
+      [['weekly', 'Every week'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Every month']].forEach(function (o) {
+        var c = el('button', 'chip' + (st.repeat === o[0] ? ' on' : ''), o[1]); c.type = 'button'; c.setAttribute('aria-pressed', st.repeat === o[0]);
+        c.onclick = function () { st.repeat = o[0]; [].forEach.call(rb.querySelectorAll('.chip'), function (x) { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); }); refresh(); };
+        rb.appendChild(c);
+      });
+    }
     var ui = usesItems();
     if (f !== 'shop') closeShop();
     var dl = f === 'delivery';
@@ -556,7 +569,7 @@
       items: usesItems() ? st.items : undefined, other: usesItems() ? st.other : undefined, photo_paths: usesItems() || f === 'delivery' ? st.paths : undefined,
       stop_addresses: st.stops.map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 5; }), access: f === 'move' || f === 'delivery' || f === 'labor' ? st.access : undefined, weight_lbs: f === 'delivery' ? st.lb || 0 : undefined, longest_in: f === 'delivery' ? st.len || 0 : undefined,
       pickup_address: $('pickup').value.trim(), dropoff_address: (f === 'junk' || f === 'labor' || f === 'task') ? '' : $('dropoff').value.trim(),
-      stairs: st.stairs, heavy: st.heavy, addons: st.addons,
+      stairs: st.stairs, heavy: st.heavy, addons: st.addons, repeat: st.svc === 'recurring-pickup' ? st.repeat || 'weekly' : undefined,
       item_total_cents: Math.round((+$('itemTotal').value || 0) * 100),
     };
   }
