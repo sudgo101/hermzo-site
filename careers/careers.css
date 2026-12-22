@@ -18,3 +18,6 @@
 @media (max-width:900px){.careers .sh .job{grid-template-columns:minmax(0,1fr)}.formcol{grid-column:1;grid-row:auto;padding-top:20px}.jump{display:block}.jobgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.jobfacts{grid-template-columns:1fr 1fr}.jobfacts>div:first-child{grid-column:1/-1}.jobgrid{grid-template-columns:1fr}}
 @media (max-width:420px){.apply .two{grid-template-columns:1fr}}
+/* Dec 22: Hermzo-branded vehicle art on driver job pages */
+.heroart.brand{background:#0F1B3D;border:1px solid rgba(249,115,22,.35);border-radius:18px;padding:26px 22px 18px}
+.heroart.brand img{aspect-ratio:480/250;object-fit:contain;border-radius:0}
