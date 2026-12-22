@@ -1,8 +1,8 @@
 # Hermzo
 
-> Hermzo is an on-demand app for delivery, moving and junk removal in 28 metros: Houston, Dallas–Fort Worth, Austin, San Antonio and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City and New Orleans. Customers see an upfront price and send a request online; the team confirms each request by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
+> Hermzo is an on-demand app for delivery, moving and junk removal in 31 metros: Houston, Dallas–Fort Worth, Austin, San Antonio and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City, New Orleans, Las Vegas, Miami and Louisville. Customers see an upfront price and send a request online; the team confirms each request by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
 
-Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers and movers in all 28 metros: https://hermzo.com/careers/
+Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers and movers in all 31 metros: https://hermzo.com/careers/
 
 Hermzo does four things: Junk Removal, Moving, Delivery and Home Help (TV mounting and assembly), plus delivery for businesses.
 
@@ -123,6 +123,9 @@ Phone: (737) 330-4786 · Email: support@hermzo.com
 - [Minneapolis–St. Paul](https://hermzo.com/minneapolis/): St. Paul, Bloomington, Edina, Eden Prairie, Plymouth, Maple Grove, Eagan, Woodbury
 - [Oklahoma City](https://hermzo.com/oklahoma-city/): Edmond, Norman, Moore, Yukon, Midwest City, Mustang, Del City, Shawnee
 - [New Orleans](https://hermzo.com/new-orleans/): Metairie, Kenner, Slidell, Gretna, Harvey, Covington, Mandeville, Chalmette
+- [Las Vegas](https://hermzo.com/las-vegas/): Henderson, North Las Vegas, Summerlin, Paradise, Spring Valley, Enterprise, Whitney, Boulder City
+- [Miami](https://hermzo.com/miami/): Miami Beach, Coral Gables, Hialeah, Doral, Kendall, Aventura, North Miami, Homestead, Miami Gardens, Pinecrest
+- [Louisville](https://hermzo.com/louisville/): St. Matthews, Jeffersontown, Shively, Middletown, Shepherdsville, La Grange, Jeffersonville IN, New Albany IN, Clarksville IN
 
 ## Key pages
 - [Home](https://hermzo.com/)
