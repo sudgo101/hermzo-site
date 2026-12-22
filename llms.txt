@@ -1,8 +1,8 @@
 # Hermzo
 
-> Hermzo is an on-demand app for delivery, moving and junk removal in 37 metros: Houston, Dallas–Fort Worth, Austin, San Antonio and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City, New Orleans, Las Vegas, Miami, Louisville, Tulsa, Cincinnati, Tucson, Boise, Colorado Springs and Wichita. Customers see an upfront price and send a request online; the team confirms each request by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
+> Hermzo is an on-demand app for delivery, moving and junk removal in 42 metros: Houston, Dallas–Fort Worth, Austin, San Antonio and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City, New Orleans, Las Vegas, Miami, Louisville, Tulsa, Cincinnati, Tucson, Boise, Colorado Springs, Wichita, Omaha, Memphis, Birmingham, Knoxville and Reno. Customers see an upfront price and send a request online; the team confirms each request by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
 
-Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers and movers in all 37 metros: https://hermzo.com/careers/
+Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers and movers in all 42 metros: https://hermzo.com/careers/
 
 Hermzo does four things: Junk Removal, Moving, Delivery and Home Help (TV mounting and assembly), plus delivery for businesses.
 
@@ -132,6 +132,11 @@ Phone: (737) 330-4786 · Email: support@hermzo.com
 - [Boise](https://hermzo.com/boise/): Meridian, Nampa, Caldwell, Eagle, Kuna, Star, Garden City, Mountain Home, Emmett
 - [Colorado Springs](https://hermzo.com/colorado-springs/): Fountain, Monument, Manitou Springs, Security-Widefield, Falcon, Woodland Park, Pueblo
 - [Wichita](https://hermzo.com/wichita/): Derby, Andover, Haysville, Park City, Maize, Valley Center, Bel Aire, Goddard, Mulvane, Newton, El Dorado, Augusta
+- [Omaha](https://hermzo.com/omaha/): Bellevue, Papillion, La Vista, Ralston, Gretna, Elkhorn, Bennington, Council Bluffs, Blair, Fremont, Plattsmouth
+- [Memphis](https://hermzo.com/memphis/): Germantown, Collierville, Bartlett, Cordova, Arlington, Millington, Lakeland, Southaven, Olive Branch, Horn Lake, West Memphis
+- [Birmingham](https://hermzo.com/birmingham/): Hoover, Vestavia Hills, Mountain Brook, Homewood, Trussville, Pelham, Alabaster, Bessemer, Gardendale, Helena, Leeds, Chelsea
+- [Knoxville](https://hermzo.com/knoxville/): Farragut, Maryville, Alcoa, Oak Ridge, Powell, Clinton, Lenoir City, Sevierville, Seymour, Halls Crossroads
+- [Reno](https://hermzo.com/reno/): Sparks, Sun Valley, Spanish Springs, Carson City, Fernley, Verdi, Washoe Valley, Dayton
 
 ## Key pages
 - [Home](https://hermzo.com/)
