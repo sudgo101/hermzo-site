@@ -717,7 +717,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     jobLayer = L.layerGroup().addTo(map); drvLayer = L.layerGroup().addTo(map);
   }
   function jobColor(s) { return NEED.indexOf(s) > -1 ? '#F59E0B' : REQ.indexOf(s) > -1 ? '#60A5FA' : '#F97316'; }
-  function drvState(d) { var quiet = !d.last_seen_at || Date.now() - new Date(d.last_seen_at).getTime() > 10 * 60e3; return d.busy ? 'busy' : quiet ? 'quiet' : 'free'; }
+  function drvState(d) { var quiet = !d.last_seen_at || Date.now() - new Date(d.last_seen_at).getTime() > 3 * 60e3; /* app pings ~every 20 s while online (Dec 22) */ return d.busy ? 'busy' : quiet ? 'quiet' : 'free'; }
   function drawMap() {
     initMap(); jobLayer.clearLayers(); drvLayer.clearLayers(); jobMarkers = {};
     var pts = [];
@@ -737,7 +737,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       var s = drvState(d), col = s === 'busy' ? '#F97316' : s === 'free' ? '#22C55E' : '#64748B';
       L.marker([d.last_lat, d.last_lng], { icon: L.divIcon({ className: '', iconSize: [34, 40], iconAnchor: [17, 20], html: '<div class="mk-truck"><span class="mk-dot" style="background:' + col + '"></span><svg width="18" height="34" viewBox="0 0 40 76" ><ellipse cx="20" cy="40" rx="19" ry="36" fill="rgba(0,0,0,.35)"/><rect x="1.5" y="12" width="4" height="6" rx="1.5" fill="#0F1B3D"/><rect x="34.5" y="12" width="4" height="6" rx="1.5" fill="#0F1B3D"/><rect x="6" y="3" width="28" height="22" rx="8" fill="#F97316" stroke="#fff" stroke-width="1.5"/><path d="M9.5 10 Q20 6 30.5 10 L29.5 15.5 Q20 13 10.5 15.5Z" fill="#0F1B3D"/><rect x="4" y="24" width="32" height="49" rx="4" fill="#fff" stroke="#0F1B3D" stroke-width="1.5"/><rect x="4" y="66" width="32" height="3" fill="#F97316"/><svg x="9" y="34" width="22" height="22" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg></svg></div>' }), zIndexOffset: 900 })
         .addTo(drvLayer).on('click', function () { openDriver(d.user_id); })
-        .bindTooltip(esc(d.full_name) + ' · ' + esc(d.vehicle ? VEH[d.vehicle.type] : '') + ' · ' + (s === 'busy' ? 'on a job' : s === 'free' ? 'free' : 'last seen ' + ago(d.last_seen_at)));
+        .bindTooltip(esc(d.full_name) + ' · ' + esc(d.vehicle ? VEH[d.vehicle.type] : '') + ' · ' + (s === 'busy' ? 'on a job' : s === 'free' ? 'free' : 'no GPS signal') + ' · updated ' + ago(d.last_seen_at));
       pts.push([d.last_lat, d.last_lng]);
     });
     if (!fitted && pts.length) { map.fitBounds(pts, { padding: [50, 50], maxZoom: 12 }); fitted = true; }
@@ -789,7 +789,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     $('drvCount').textContent = onRoad.length + ' online · ' + live.drivers.length + ' approved';
     $('roster').innerHTML = onRoad.length ? onRoad.sort(function (a, b) { return (b.busy ? 1 : 0) - (a.busy ? 1 : 0); }).map(function (d) {
       var s = drvState(d);
-      return '<div class="drv-row" data-drv="' + esc(d.user_id) + '"><span class="av">' + esc((d.full_name || '?').charAt(0)) + '</span><div style="flex:1;min-width:0"><b>' + esc(d.full_name) + '</b><div class="small dim">' + esc(d.vehicle ? VEH[d.vehicle.type] : 'no vehicle') + ' · ' + esc(cityName[d.city] || d.city || '') + ' · seen ' + ago(d.last_seen_at) + '</div></div><span class="dot ' + (s === 'busy' ? 'o' : s === 'free' ? 'g' : '') + '"></span></div>';
+      return '<div class="drv-row" data-drv="' + esc(d.user_id) + '"><span class="av">' + esc((d.full_name || '?').charAt(0)) + '</span><div style="flex:1;min-width:0"><b>' + esc(d.full_name) + '</b><div class="small dim">' + esc(d.vehicle ? VEH[d.vehicle.type] : 'no vehicle') + ' · ' + esc(cityName[d.city] || d.city || '') + ' · ' + (s === 'quiet' ? '<span style="color:var(--amber)">no GPS · last ' + ago(d.last_seen_at) + '</span>' : 'updated ' + ago(d.last_seen_at)) + '</div></div><span class="dot ' + (s === 'busy' ? 'o' : s === 'free' ? 'g' : '') + '"></span></div>';
     }).join('') : '<div class="empty">No drivers online.</div>';
     drawMap(); paintOverviewCards();
   }
@@ -1060,7 +1060,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     var ds = live.drivers || [], n = { busy: 0, free: 0, quiet: 0, off: 0 };
     ds.forEach(function (d) { if (!(d.online || d.busy)) { n.off++; return; } n[drvState(d)]++; });
     $('fTotal').textContent = ds.length; $('mDrv').textContent = n.busy + n.free + n.quiet;
-    var parts = [['On a job', n.busy, '#F97316'], ['Free now', n.free, '#22C55E'], ['Quiet 10+ min', n.quiet, '#F59E0B'], ['Offline', n.off, theme === 'light' ? '#C9CDE0' : '#334155']];
+    var parts = [['On a job', n.busy, '#F97316'], ['Free now', n.free, '#22C55E'], ['No GPS 3+ min', n.quiet, '#F59E0B'], ['Offline', n.off, theme === 'light' ? '#C9CDE0' : '#334155']];
     var tot = ds.length, R = 52, C = 2 * Math.PI * R, off = 0;
     var rings = tot ? parts.map(function (p) { var len = p[1] / tot * C, s = '<circle r="' + R + '" cx="70" cy="70" fill="none" stroke="' + p[2] + '" stroke-width="20" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 70 70)"/>'; off += len; return s; }).join('') : '<circle r="' + R + '" cx="70" cy="70" fill="none" stroke="var(--line2)" stroke-width="20"/>';
     $('fleet').innerHTML = '<svg viewBox="0 0 140 140">' + rings + '<text x="70" y="66" text-anchor="middle" font-size="11" fill="var(--dim)">Free now</text><text x="70" y="86" text-anchor="middle" font-size="20" font-weight="700" fill="var(--txt)">' + n.free + '</text></svg><ul>' + parts.map(function (p) { return '<li><i style="background:' + p[2] + '"></i>' + p[0] + '<b>' + p[1] + '</b></li>'; }).join('') + '</ul>';
