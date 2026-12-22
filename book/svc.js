@@ -717,7 +717,7 @@
     var f = fam();
     $('fine').textContent = f === 'shop' ? 'Shop for Me is charged after shopping: shelf prices from the receipt plus the fees shown. We text you to confirm first.'
       : REQ_ONLY ? 'No charge now. Send your request and we’ll text or email you to confirm the time and final price before anything is booked.'
-      : 'Secure card checkout. Crews keep 75% of every job, plus 100% of tips.';
+      : 'Secure card checkout. Crews see their pay before every job, plus 100% of tips.';
   }
   function paint(j, err) {
     $('err').textContent = err || '';

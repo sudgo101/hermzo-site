@@ -1386,7 +1386,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       var tiles = [
         ['Sales', money(gross), paid.length + ' paid deliveries · avg ' + money(paid.length ? gross / paid.length : 0), true],
         ['Yours', money(gross - pay), 'sales − driver pay (before Stripe fees)', true],
-        ['Driver pay', money(pay), tips ? money(tips) + ' in tips on top' : '75–80% of each job'],
+        ['Driver pay', money(pay), tips ? money(tips) + ' in tips on top' : 'one flat amount per job'],
         ['Deliveries', inRange.length, done.length + ' delivered · ' + inRange.filter(function (d) { return d.status === 'cancelled'; }).length + ' cancelled'],
         ['Need driver now', c.need_driver || 0, (c.in_progress || 0) + ' in progress'],
         ['Drivers online', c.drivers_online || 0, (c.drivers_free || 0) + ' free · ' + (c.drivers_approved || 0) + ' approved'],
