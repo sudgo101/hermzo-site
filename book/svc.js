@@ -9,7 +9,7 @@
 
   // The booking page groups services into the four things Hermzo does.
   var GROUPS = {
-    delivery: ['furniture-delivery', 'single-item-movers', 'delivery-haul-away', 'store-pickup-delivery', 'marketplace-pickup', 'furniture-movers', 'gym-equipment-movers', 'building-materials-delivery', 'returns-pickup', 'gift-delivery', 'luggage-delivery', 'bike-delivery', 'seller-delivery', 'event-rental-delivery', 'retail-store-delivery', 'business-delivery'],
+    delivery: ['furniture-delivery', 'single-item-movers', 'delivery-haul-away', 'store-pickup-delivery', 'marketplace-pickup', 'furniture-movers', 'gym-equipment-movers', 'building-materials-delivery', 'returns-pickup', 'gift-delivery', 'luggage-delivery', 'bike-delivery', 'seller-delivery', 'event-rental-delivery', 'retail-store-delivery', 'business-delivery', 'auto-parts-delivery', 'construction-supply-delivery', 'medical-courier'],
     shop: ['shop-for-me', 'grocery-delivery', 'costco-delivery', 'pharmacy-delivery', 'pet-supply-delivery', 'water-delivery', 'moving-supplies-delivery', 'storm-prep-delivery', 'senior-errands', 'airbnb-restocking'],
     move: ['small-moves', 'move-out-package', 'storage-unit-movers', 'senior-movers', 'college-movers', 'piano-movers', 'office-movers', 'home-staging-movers', 'moving-labor', 'same-day-movers', 'heavy-lifting', 'packing-help'],
     home: ['tv-mounting', 'furniture-assembly', 'picture-hanging', 'curtain-blind-installation', 'smart-home-installation', 'washer-dryer-hookup', 'gym-equipment-assembly', 'outdoor-assembly', 'home-organizing'],
@@ -17,7 +17,7 @@
   };
   var SHORT = {
     'furniture-delivery': 'Furniture & appliances', 'store-pickup-delivery': 'Store pickup', 'marketplace-pickup': 'Marketplace pickup', 'furniture-movers': 'Move one item',
-    'building-materials-delivery': 'Building materials', 'returns-pickup': 'Returns', 'business-delivery': 'Courier', 'shop-for-me': 'Any store', 'grocery-delivery': 'Groceries',
+    'building-materials-delivery': 'Building materials', 'returns-pickup': 'Returns', 'business-delivery': 'Courier', 'auto-parts-delivery': 'Auto parts', 'construction-supply-delivery': 'Construction supply', 'medical-courier': 'Medical courier', 'shop-for-me': 'Any store', 'grocery-delivery': 'Groceries',
     'costco-delivery': "Costco & Sam's", 'small-moves': 'Apartment move', 'storage-unit-movers': 'Storage unit', 'office-movers': 'Office move', 'moving-labor': 'Movers only',
     'packing-help': 'Packing help', 'junk-removal': 'Junk removal', 'couch-removal': 'Couch', 'mattress-disposal': 'Mattress', 'appliance-removal': 'Appliance',
     'furniture-removal': 'Furniture', 'electronics-disposal': 'TVs & electronics', 'garage-cleanout': 'Garage cleanout', 'estate-cleanout': 'Estate cleanout',
