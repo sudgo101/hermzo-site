@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/hermzo.css">
-<link rel="stylesheet" href="/book/book.css">
+<link rel="stylesheet" href="/book/book.css?v=4">
 <style>
 .tiles.four{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:700px){.tiles.four{grid-template-columns:minmax(0,1fr)}}
@@ -92,6 +92,11 @@
 
       <section class="bk-step" id="stepSize" hidden>
         <h2><span class="n">2</span><span id="sizeTitle">How big is it?</span></h2>
+        <div id="szBox" hidden>
+          <label class="ql" for="szText" id="szLabel">Tell us what you need</label>
+          <textarea id="szText" rows="3" maxlength="1500" placeholder="e.g. a 3-seat couch and 2 boxes, 2nd floor"></textarea>
+          <p class="hint" id="szHint">Write it like you'd text a friend. Add photos below for the most exact price. You don't pick a size: we work it out for you.</p>
+        </div>
         <div id="dlvAi" class="ai-card" hidden>
           <p class="ai-k">📷 From your photo</p>
           <p class="ai-w" id="aiWhat"></p>
@@ -111,6 +116,15 @@
           <div class="picked" id="picked"></div>
           <button type="button" class="add-stop" id="addItems" aria-expanded="false" aria-controls="catBox">+ Add items</button>
           <div id="catBox" hidden><input id="itemFind" placeholder="Search: couch, fridge, boxes…" autocomplete="off" aria-label="Search items"><div class="items" id="itemGrid"></div></div>
+        </div>
+        <button type="button" class="sz-go" id="szGo" hidden>Get my price</button>
+        <div id="szCard" class="ai-card" hidden aria-live="polite">
+          <p class="ai-k">🤖 What you need</p>
+          <p class="ai-w" id="szWhat"></p>
+          <p class="ai-f" id="szFacts"></p>
+          <p class="ai-q" id="szAsk" hidden></p>
+          <p class="ai-x" id="szWarn" hidden></p>
+          <div class="ai-b"><button type="button" class="add-stop" id="szFix">Not right? Add details or a photo, then check again</button></div>
         </div>
         <p class="ql" id="sizesT" hidden>Or pick how much of the truck you need</p>
         <div class="chips" id="sizes"></div>
@@ -138,30 +152,32 @@
           <p class="ql">How long is its longest side?</p><div class="chips" id="dlvLen"></div>
           <p class="hint">We use this to send a car, a pickup with 2 helpers or a bigger truck. Your price updates.</p>
         </div>
-        <details class="extra" id="extra" hidden><summary>Extras <span id="exN"></span></summary><div id="addBox"></div></details>
+        <details class="extra" id="extra" open hidden><summary>Add-ons <span id="exN"></span></summary><div id="addBox"></div></details>
       </section>
 
-      <section class="bk-step" id="stepWhere" hidden>
+      <section class="bk-step route" id="stepWhere" hidden>
         <h2><span class="n">3</span>Where?</h2>
-        <label id="pickupL"><span id="pickupT">📍 Pickup address</span><input id="pickup" autocomplete="street-address" placeholder="Street, city, ZIP"></label>
+        <label id="pickupL" class="rt a"><span id="pickupT">📍 Pickup address</span><input id="pickup" autocomplete="street-address" placeholder="Street, city, ZIP"></label>
         <div class="acc" id="accFrom" data-end="from" hidden></div>
         <div id="stops"></div>
-        <button type="button" class="add-stop" id="addStop" hidden>+ Add another stop</button>
-        <label id="dropoffL"><span id="dropoffT">🏁 Drop-off address</span><input id="dropoff" autocomplete="off" placeholder="Street, city, ZIP"></label>
+        <button type="button" class="add-stop rt-add" id="addStop" hidden>+ Add a stop</button>
+        <label id="dropoffL" class="rt b"><span id="dropoffT">🏁 Drop-off address</span><input id="dropoff" autocomplete="off" placeholder="Street, city, ZIP"></label>
         <div class="acc" id="accTo" data-end="to" hidden></div>
       </section>
 
       <section class="bk-step" id="stepWhen" hidden>
         <h2><span class="n">4</span>When?</h2>
-        <div class="tiles" id="speeds" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="tiles when4" id="speeds">
           <button type="button" class="tile" data-speed="asap"><span class="em">⚡</span><b>ASAP</b><small id="asapNote">First open time</small></button>
-          <button type="button" class="tile on" data-speed="scheduled"><span class="em">📅</span><b>Schedule</b><small>Pick a day and a 2-hour window</small></button>
+          <button type="button" class="tile on" data-speed="scheduled" data-part="morning"><span class="em">🌅</span><b>Morning</b><small>8 AM–12 PM</small></button>
+          <button type="button" class="tile" data-speed="scheduled" data-part="afternoon"><span class="em">☀️</span><b>Afternoon</b><small>12–4 PM</small></button>
+          <button type="button" class="tile" data-speed="scheduled" data-part="evening"><span class="em">🌙</span><b>Evening</b><small>4–8 PM</small></button>
         </div>
         <div id="whenWrap"><label>Date<input id="day" type="date"></label><p class="ql">Arrival window</p><div class="chips" id="wins"></div></div>
       </section>
 
       <section class="bk-step" id="stepYou" hidden>
-        <h2><span class="n">5</span>Your details</h2>
+        <h2><span class="n">5</span>Your info</h2>
         <label><span id="itemsT">What are we picking up?</span><textarea id="items" rows="3" placeholder=""></textarea></label>
         <div class="two">
           <label>Full name<input id="name" autocomplete="name"></label>
@@ -169,7 +185,6 @@
         </div>
         <label>Email (your price, pay link and updates go here)<input id="email" type="email" autocomplete="email" required></label>
         <label>Notes for the crew (optional)<input id="notes" placeholder="Gate code, parking, which items stay…"></label>
-        <label class="agree"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>, and to get emails and texts about this booking.</span></label>
         <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       </section>
     </form>
@@ -180,10 +195,13 @@
       <p class="pnote" id="pnote">Pick a service to see your price.</p>
       <dl class="sum">
         <div><dt>Service</dt><dd id="sSvc">—</dd></div>
+        <div id="sSizeR" hidden><dt>Size</dt><dd id="sSize">—</dd></div>
         <div><dt>Crew</dt><dd id="sVeh">—</dd></div>
         <div><dt>When</dt><dd id="sWhen">—</dd></div>
       </dl>
       <ul class="plines" id="lines"></ul>
+      <div class="incl" id="incl" hidden><p class="pk">WHAT’S INCLUDED</p><ul id="inclL"></ul></div>
+      <label class="agree"><input type="checkbox" id="agree"> <span>I agree to the <a href="/terms/" target="_blank">Terms</a> and <a href="/privacy/" target="_blank">Privacy Policy</a>, and to get emails and texts about this booking.</span></label>
       <p class="perr" id="err" role="alert"></p>
       <button type="button" class="btn wide" id="bookBtn" disabled>Send request</button>
       <ul class="trust"><li>✓ Background-checked crews</li><li>✓ Live tracking and updates at every step</li><li>✓ Free cancellation until a crew is on the way</li></ul>
@@ -203,7 +221,7 @@
     <p><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/drive/">Drive with Hermzo</a></p>
   </div>
 </footer>
-<script src="/book/svc.js?v=18"></script>
+<script src="/book/svc.js?v=21"></script>
 <script src="/chat.js?v=1218a" defer></script>
 </body>
 </html>

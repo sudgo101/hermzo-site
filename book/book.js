@@ -7,7 +7,7 @@
   var SPEED_TXT = { asap: '⚡ ASAP', same_day: '🔥 Same day', scheduled: '📅 Scheduled' };
   $('yr').textContent = new Date().getFullYear();
 
-  var st = { cat: null, ans: {}, speed: 'asap', addons: { liftgate: false, pallet_jack: false, round_trip: false, signature: false }, stops: 0, quote: null };
+  var st = { cat: null, ans: {}, speed: 'same_day', addons: { liftgate: false, pallet_jack: false, round_trip: false, signature: false }, stops: 0, quote: null };
 
   // ---- questions per category ------------------------------------------
   // each question: { id, label, type: 'choice'|'number'|'text'|'toggle', options:[{v, t, s}], ... }
@@ -111,8 +111,17 @@
     $('whenWrap').hidden = s !== 'scheduled';
     $('sWhen').textContent = SPEED_TXT[s];
   }
-  $('speeds').addEventListener('click', function (e) { var b = e.target.closest('[data-speed]'); if (!b) return; setSpeed(b.getAttribute('data-speed')); refresh(); });
+  // Dec 22 (owner): ASAP shows but can't be picked until it's launched in that city.
+  var asapLive = false;
+  function paintAsap(city) {
+    var b = document.querySelector('#speeds [data-speed="asap"]'); if (!b) return;
+    b.disabled = !asapLive; b.classList.toggle('soon', !asapLive);
+    b.querySelector('small').textContent = asapLive ? 'Driver in 1–3 hrs' : city ? 'Coming soon to ' + city.split(',')[0] : 'Coming soon to your city';
+    if (!asapLive && st.speed === 'asap') setSpeed('same_day');
+  }
+  $('speeds').addEventListener('click', function (e) { var b = e.target.closest('[data-speed]'); if (!b || b.disabled) return; setSpeed(b.getAttribute('data-speed')); refresh(); });
   $('when').addEventListener('change', refresh);
+  setSpeed(st.speed); paintAsap();
 
   // ---- add-ons ------------------------------------------------------------
   function setAddon(k, on) {
@@ -190,7 +199,8 @@
     $('lines').innerHTML = '';
     q.lines.forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l.label)); li.appendChild(el('span', null, l.cents ? money(l.cents) : 'Free')); $('lines').appendChild(li); });
     $('opts').innerHTML = '';
-    j.options.forEach(function (o) {
+    asapLive = !!j.asap_live; paintAsap(j.city_name);
+    j.options.filter(function (o) { return o.speed !== 'asap' || asapLive; }).forEach(function (o) {
       var b = el('button', 'opt' + (o.speed === st.speed ? ' on' : '')); b.type = 'button';
       b.appendChild(el('b', null, SPEED_TXT[o.speed].split(' ')[0] + ' ' + o.label)); b.appendChild(el('span', null, money(o.total_cents)));
       b.addEventListener('click', function () { setSpeed(o.speed); if (o.speed === 'scheduled') { $('when').focus(); } refresh(); });

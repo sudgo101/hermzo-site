@@ -15,6 +15,30 @@
     home: ['tv-mounting', 'furniture-assembly', 'picture-hanging', 'curtain-blind-installation', 'smart-home-installation', 'washer-dryer-hookup', 'gym-equipment-assembly', 'outdoor-assembly', 'home-organizing'],
     junk: ['junk-removal', 'bulk-trash-pickup', 'couch-removal', 'mattress-disposal', 'appliance-removal', 'furniture-removal', 'electronics-disposal', 'trash-pickup', 'recurring-pickup', 'christmas-tree-removal', 'heavy-item-removal', 'fixture-removal', 'outdoor-removal', 'scrap-metal-pickup', 'pallet-pickup', 'garage-cleanout', 'estate-cleanout', 'yard-waste-removal', 'storm-debris-removal', 'carpet-removal', 'box-haul-away', 'construction-debris-removal', 'property-cleanouts', 'donation-pickup'],
   };
+  // Sudgo-style service tiles: emoji + one short line under the name
+  var SUB = {
+    'furniture-delivery': ['🛋️', 'Couch, dresser, fridge'], 'single-item-movers': ['📦', 'One big thing, across town'], 'delivery-haul-away': ['🔄', 'New one in, old one out'],
+    'store-pickup-delivery': ['🏬', 'Already paid? We grab it'], 'marketplace-pickup': ['🤝', 'From the seller to you'], 'furniture-movers': ['🪑', 'Room to room or house to house'],
+    'gym-equipment-movers': ['🏋️', 'Treadmills, racks, weights'], 'building-materials-delivery': ['🪵', 'Lumber, drywall, tile'], 'returns-pickup': ['↩️', 'Back to the store'],
+    'gift-delivery': ['🎁', 'Gifts, flowers, surprises'], 'luggage-delivery': ['🧳', 'Airport, hotel, home'], 'bike-delivery': ['🚲', 'Bikes and e-bikes'],
+    'seller-delivery': ['🏷️', 'Deliver what you sold'], 'event-rental-delivery': ['🎪', 'Tables, chairs, decor'], 'retail-store-delivery': ['🏪', 'Deliveries for your shop'],
+    'business-delivery': ['📨', 'Packages and paperwork'], 'auto-parts-delivery': ['🔩', 'Parts to the shop'], 'construction-supply-delivery': ['🚧', 'Supplies to the job site'], 'medical-courier': ['🩺', 'Labs, records, supplies'],
+    'shop-for-me': ['🛒', 'We buy it and bring it'], 'grocery-delivery': ['🥦', 'Your list, any store'], 'costco-delivery': ['📦', 'Bulk runs'], 'pharmacy-delivery': ['💊', 'Over-the-counter'],
+    'pet-supply-delivery': ['🐾', 'Food, litter, toys'], 'water-delivery': ['💧', 'Cases and jugs'], 'moving-supplies-delivery': ['📦', 'Boxes, tape, wrap'], 'storm-prep-delivery': ['🌀', 'Water, batteries, plywood'],
+    'senior-errands': ['🧓', 'Shopping and pickups'], 'airbnb-restocking': ['🏡', 'Restock between guests'],
+    'small-moves': ['🏠', 'Studio to 4 bedrooms'], 'move-out-package': ['🚪', 'Move + haul away leftovers'], 'storage-unit-movers': ['🔐', 'In or out of storage'], 'senior-movers': ['🧓', 'Downsizing, done gently'],
+    'college-movers': ['🎓', 'Dorms and first apartments'], 'piano-movers': ['🎹', 'Uprights and baby grands'], 'office-movers': ['🏢', 'Desks, files, equipment'], 'home-staging-movers': ['🛏️', 'Stage or de-stage a home'],
+    'moving-labor': ['💪', 'You have the truck, we lift'], 'same-day-movers': ['⚡', 'Moving today'], 'heavy-lifting': ['🏋️', 'Move it inside your home'], 'packing-help': ['📦', 'We pack, you relax'],
+    'tv-mounting': ['📺', 'Any size, any wall'], 'furniture-assembly': ['🔧', 'Beds, desks, dressers'], 'picture-hanging': ['🖼️', 'Art, mirrors, shelves'], 'curtain-blind-installation': ['🪟', 'Rods, blinds, shades'],
+    'smart-home-installation': ['🔔', 'Doorbells, locks, cameras'], 'washer-dryer-hookup': ['🧺', 'Electric hookups'], 'gym-equipment-assembly': ['🏋️', 'Home gym setup'], 'outdoor-assembly': ['🔥', 'Grills, patio, playsets'], 'home-organizing': ['🗂️', 'Garages and closets'],
+    'junk-removal': ['🗑️', 'Anything, dump fees in'], 'bulk-trash-pickup': ['🛻', 'Bulky items and piles'], 'couch-removal': ['🛋️', 'Couches and sectionals'], 'mattress-disposal': ['🛏️', 'Mattresses and box springs'],
+    'appliance-removal': ['🧊', 'Fridges, washers, stoves'], 'furniture-removal': ['🪑', 'Any furniture'], 'electronics-disposal': ['📺', 'TVs, computers, cables'], 'trash-pickup': ['🛍️', 'Bags of trash'],
+    'recurring-pickup': ['🔁', 'Every week or month'], 'christmas-tree-removal': ['🎄', 'Real trees, gone'], 'heavy-item-removal': ['⚖️', 'Hot tubs, pianos, safes'], 'fixture-removal': ['🚽', 'Water heaters, toilets, tubs'],
+    'outdoor-removal': ['🛝', 'Trampolines, playsets, sheds'], 'scrap-metal-pickup': ['🔩', 'Metal and old appliances'], 'pallet-pickup': ['🪵', 'Wood pallets'], 'garage-cleanout': ['🚗', 'Whole garage or part'],
+    'estate-cleanout': ['🏚️', 'Whole house, done kindly'], 'yard-waste-removal': ['🌿', 'Branches, brush, debris'], 'storm-debris-removal': ['🌪️', 'After the storm'], 'carpet-removal': ['🧶', 'Old carpet and pad'],
+    'box-haul-away': ['📦', 'Cardboard after a move'], 'construction-debris-removal': ['🧱', 'Drywall, wood, tile'], 'property-cleanouts': ['🏘️', 'Rentals and flips'], 'donation-pickup': ['💝', 'To a donation center'],
+  };
+  var ADD_EM = { haul_away: '♻️', assembly: '🔧', tv_mount: '📺', hang: '🖼️', curtains: '🪟', smart: '🔔', washer: '🧺', gym_setup: '🏋️', grill: '🔥', packing: '📦', unpack: '📤', organize: '🗂️', junk_haul: '🗑️', boxes: '📦', protection: '🛡️', priority: '⚡' };
   var SHORT = {
     'furniture-delivery': 'Furniture & appliances', 'store-pickup-delivery': 'Store pickup', 'marketplace-pickup': 'Marketplace pickup', 'furniture-movers': 'Move one item',
     'building-materials-delivery': 'Building materials', 'returns-pickup': 'Returns', 'business-delivery': 'Courier', 'auto-parts-delivery': 'Auto parts', 'construction-supply-delivery': 'Construction supply', 'medical-courier': 'Medical courier', 'shop-for-me': 'Any store', 'grocery-delivery': 'Groceries',
@@ -85,7 +109,7 @@
     if (!j || !j.services) return;
     CAT.tx = j.tx_paused || [];
     CAT.shop = !!j.shop; document.querySelector('[data-fam="shop"]').hidden = !j.shop; // Shop for Me is paused until HERMZO_SHOP=1
-    CAT.sizes = j.sizes; CAT.addons = j.addons; INV = j.inventory || null; AI = !!j.ai_photos; if (j.max_stops) MAX_STOPS = j.max_stops; if (j.stop_cents) STOP_CENTS = j.stop_cents;
+    CAT.sizes = j.sizes; CAT.addons = j.addons; INV = j.inventory || null; AI = !!j.ai_photos; AISIZE = !!j.ai_size; if (j.max_stops) MAX_STOPS = j.max_stops; if (j.stop_cents) STOP_CENTS = j.stop_cents;
     j.services.forEach(function (s) { CAT.services[s.slug] = { family: s.family, size: s.size, addons: s.addons, sizes: s.sizes, defaults: s.defaults || {}, asap_fee: s.asap_fee }; });
     if (st.svc) pickService(st.svc, true);
   }).catch(function () {});
@@ -106,6 +130,7 @@
   }
   function drawTruck() {
     var box = $('truckBox'); if (!box) return;
+    if (st.svc && aiSized() && !st.sized) { box.hidden = true; return; } // AI sizing: no truck picture until we know the size
     var f = st.svc ? CAT.services[st.svc].family : '';
     var e = st.quote && st.quote.quote.estimate, veh = e && st.quote.quote.vehicle_type;
     var fill = hasItems() && e ? [e.fill, f === 'move' ? e.count + ' items' : 'About ' + Math.round(e.fill * 100) + '% of a box truck', veh === 'pickup_trailer' ? 'pickup' : veh, e.trips] : FILL[st.size];
@@ -269,9 +294,11 @@
 
   var st = { group: null, svc: null, size: null, speed: 'scheduled', stairs: 0, heavy: 0, addons: {}, quote: null,
     items: {}, other: [], photos: [], paths: [], stops: [], win: null, access: { from: { how: 'ground', flights: 1 }, to: { how: 'ground', flights: 1 } } };
-  var INV = null, AI = false, MAX_STOPS = 4, STOP_CENTS = 1500;
+  var INV = null, AI = false, AISIZE = false, MAX_STOPS = 4, STOP_CENTS = 1500;
+  // AI sizing (Dec 22): the customer only picks the service and says what they need; the AI picks the size.
+  function aiSized() { var f = fam(); return AISIZE && !!f && f !== 'shop'; }
   function hasItems() { return usesItems() && (Object.keys(st.items).length > 0 || st.other.length > 0); }
-  function usesItems() { var s = st.svc && CAT.services[st.svc]; return !!(INV && s && !s.sizes && (s.family === 'junk' || s.family === 'move')); }
+  function usesItems() { var s = st.svc && CAT.services[st.svc]; return !AISIZE && !!(INV && s && !s.sizes && (s.family === 'junk' || s.family === 'move')); }
   var fam = function () { return st.svc ? CAT.services[st.svc].family : null; };
 
   // ---- step 1: group and service ---------------------------------------
@@ -280,21 +307,23 @@
     [].forEach.call($('fams').children, function (b) { b.classList.toggle('on', b.dataset.fam === g); });
     var box = $('svcs'); box.innerHTML = ''; box.hidden = false;
     GROUPS[g].forEach(function (k) {
-      var b = el('button', 'chip', SHORT[k]); b.type = 'button'; b.dataset.svc = k;
+      var sub = SUB[k] || ['', ''], b = el('button', 'tile svc'); b.type = 'button'; b.dataset.svc = k;
+      b.appendChild(el('span', 'em', sub[0])); b.appendChild(el('b', null, SHORT[k])); b.appendChild(el('small', null, sub[1]));
       b.addEventListener('click', function () { pickService(k); });
       b.setAttribute('aria-pressed', 'false');
       if (GROUPS[g].indexOf(k) > 5) b.hidden = true;
       box.appendChild(b);
     });
-    if (GROUPS[g].length > 6) { var more = el('button', 'chip', 'More choices'); more.type = 'button'; more.onclick = function () { [].forEach.call(box.children, function (x) { x.hidden = false; }); more.remove(); }; box.appendChild(more); }
+    if (GROUPS[g].length > 6) { var more = el('button', 'tile svc more'); more.appendChild(el('span', 'em', '➕')); more.appendChild(el('b', null, (GROUPS[g].length - 6) + ' more')); more.appendChild(el('small', null, 'See every service')); more.type = 'button'; more.onclick = function () { [].forEach.call(box.children, function (x) { x.hidden = false; }); more.remove(); }; box.appendChild(more); }
     pickService(GROUPS[g][0]);
   }
   $('fams').addEventListener('click', function (e) { var b = e.target.closest('[data-fam]'); if (b) pickGroup(b.dataset.fam); });
 
   function pickService(k, keepSize) {
     var s = CAT.services[k]; if (!s) return;
+    if (st.svc !== k) { st.sized = null; st.sizeTok = null; }
     st.svc = k;
-    [].forEach.call($('svcs').children, function (b) { b.classList.toggle('on', b.dataset.svc === k); });
+    [].forEach.call($('svcs').children, function (b) { b.classList.toggle('on', b.dataset.svc === k); b.setAttribute('aria-pressed', b.dataset.svc === k); });
     var f = s.family;
     var list = s.sizes || CAT.sizes[f] || [];
     if (!keepSize || !list.some(function (x) { return x.v === st.size; })) st.size = s.size;
@@ -348,24 +377,36 @@
     // add-ons (delivery only)
     var ab = $('addBox'); ab.innerHTML = ''; $('extra').hidden = !s.addons.length; $('exN').textContent = s.addons.map(function (a) { return CAT.addons[a].label.toLowerCase(); }).join(', ');
     Object.keys(st.addons).forEach(function (a) { if (s.addons.indexOf(a) < 0) delete st.addons[a]; });
-    s.addons.forEach(function (a) {
-      var A = CAT.addons[a]; var row = el('div', 'cnt');
-      var txt = el('div'); txt.appendChild(el('b', null, A.label)); txt.appendChild(el('small', null, money(A.cents) + (A.max > 1 ? ' each' : '') + ' · ' + (A.desc || '')));
-      var stp = el('div', 'stepper'); stp.dataset.k = a; stp.dataset.max = A.max;
-      var m = el('button', null, '−'), o = el('output', null, String(st.addons[a] || 0)), p = el('button', null, '+'); m.type = p.type = 'button';
-      stp.appendChild(m); stp.appendChild(o); stp.appendChild(p); row.appendChild(txt); row.appendChild(stp); ab.appendChild(row);
+    // Sudgo-style add-on cards: one-time extras toggle on tap, the rest get a small − / + counter.
+    s.addons.forEach(function (a, i) {
+      var A = CAT.addons[a], n = st.addons[a] || 0, row = el('div', 'ad' + (n ? ' on' : '') + (i >= 6 ? ' more' : ''));
+      var txt = el('div', 'ad-t'); txt.appendChild(el('b', null, (ADD_EM[a] ? ADD_EM[a] + ' ' : '') + A.label)); txt.appendChild(el('small', null, '+' + money(A.cents) + (A.max > 1 ? ' each' : '') + ' · ' + (A.desc || '')));
+      row.appendChild(txt);
+      if (A.max === 1) {
+        var t = el('button', 'ad-tg', n ? '✓' : '→'); t.type = 'button'; t.setAttribute('aria-pressed', !!n); t.setAttribute('aria-label', (n ? 'Remove ' : 'Add ') + A.label);
+        row.classList.add('tg'); row.onclick = function () { st.addons[a] = st.addons[a] ? 0 : 1; row.classList.toggle('on', !!st.addons[a]); t.textContent = st.addons[a] ? '✓' : '→'; t.setAttribute('aria-pressed', !!st.addons[a]); refresh(); };
+        row.appendChild(t);
+      } else {
+        var stp = el('div', 'stepper sm'); stp.dataset.k = a; stp.dataset.max = A.max;
+        var m = el('button', null, '−'), o = el('output', null, String(n)), p = el('button', null, '+'); m.type = p.type = 'button';
+        stp.appendChild(m); stp.appendChild(o); stp.appendChild(p); row.appendChild(stp);
+      }
+      ab.appendChild(row);
     });
+    if (s.addons.length > 6) { var mo = el('button', 'add-stop ad-all', 'Show all ' + s.addons.length + ' add-ons'); mo.type = 'button'; mo.onclick = function () { ab.classList.add('all'); mo.remove(); }; ab.appendChild(mo); }
+    ab.classList.remove('all');
     // addresses
     var one = f === 'junk' || f === 'labor' || f === 'task';
     $('dropoffL').hidden = one;
     $('pickupT').textContent = one ? '📍 Address' : f === 'shop' ? '🏬 Store address' : '📍 Pickup address';
     $('dropoffT').textContent = f === 'shop' ? '🏠 Deliver to' : '🏁 Drop-off address';
-    $('asapNote').textContent = f === 'junk' && s.asap_fee !== false && k !== 'christmas-tree-removal' && k !== 'box-haul-away' ? 'First open time · +15%' : 'First open time, same price';
+    paintAsap(st.quote && !st.quote.preview && st.quote.asap_live, st.quote && st.quote.city_name);
     $('mbar').hidden = false;
     $('itemsT').textContent = { task: 'What are we assembling? (brand, item, how many boxes)', delivery: 'What are we picking up?', move: 'What are we moving? (big items, boxes, stairs, elevator)', labor: 'What do the movers need to do?', junk: 'What has to go?', shop: 'Your shopping list' }[f];
     if (usesItems() || f === 'delivery') $('itemsT').textContent = 'Anything else we should know? (optional)';
     $('items').placeholder = { task: 'e.g. IKEA MALM dresser and a queen bed frame, still in the boxes', delivery: 'e.g. it’s in the garage, the seller’s name is Mike, it comes apart', move: 'e.g. queen bed, couch, 20 boxes, 2nd floor with elevator', labor: 'e.g. load a 15 ft U-Haul at my apartment', junk: 'e.g. old couch, mattress, 10 bags of clothes in the garage', shop: 'e.g. 2 gallons milk, 1 dozen eggs, paper towels (Bounty)…' }[f];
     fineText();
+    sizeView();
     $('sSvc').textContent = SHORT[k];
     refresh();
   }
@@ -373,6 +414,7 @@
   // steppers (stairs, heavy, add-ons)
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.stepper button'); if (!b || b.parentNode.dataset.own) return;
+    var card = b.closest('.ad'); if (card) setTimeout(function () { card.classList.toggle('on', +b.parentNode.querySelector('output').textContent > 0); });
     var s = b.parentNode, k = s.dataset.k, out = s.querySelector('output');
     var max = +s.dataset.max || 6, n = Math.max(0, Math.min(max, (+out.value || +out.textContent || 0) + (b.textContent === '+' ? 1 : -1)));
     out.textContent = n;
@@ -382,8 +424,9 @@
 
   // ---- when -------------------------------------------------------------
   $('speeds').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-speed]'); if (!b) return;
-    st.speed = b.dataset.speed;
+    var b = e.target.closest('[data-speed]'); if (!b || b.disabled) return;
+    st.speed = b.dataset.speed; st.part = b.dataset.part || null;
+    if (st.part) { var pw = PARTS[st.part]; if (pw.indexOf(st.win) < 0) st.win = pw[0]; }
     [].forEach.call($('speeds').children, function (x) { x.classList.toggle('on', x === b); });
     $('whenWrap').hidden = st.speed !== 'scheduled';
     if (st.speed === 'scheduled' && !$('day').value) { var t = new Date(Date.now() + 864e5); $('day').value = ymd(t); }
@@ -391,12 +434,13 @@
   });
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   var WINS = [8, 10, 12, 14, 16, 18];
+  var PARTS = { morning: [8, 10], afternoon: [12, 14], evening: [16, 18] };
   var hr = function (x) { return (x % 12 || 12) + (x < 12 ? ' AM' : ' PM'); };
   function winStart(w) { var d = $('day').value; return d && w != null ? new Date(d + 'T' + ('0' + w).slice(-2) + ':00:00') : null; }
   function drawWins() {
     var box = $('wins'); box.innerHTML = '';
     $('day').min = ymd(new Date()); $('day').max = ymd(new Date(Date.now() + 59 * 864e5));
-    WINS.forEach(function (w) {
+    WINS.filter(function (w) { return !st.part || PARTS[st.part].indexOf(w) >= 0; }).forEach(function (w) {
       var ok = winStart(w) && winStart(w).getTime() > Date.now() + 2.1 * 36e5;
       if (!ok && st.win === w) st.win = null;
       var b = el('button', 'chip' + (st.win === w ? ' on' : ''), hr(w) + ' to ' + hr(w + 2)); b.type = 'button'; b.disabled = !ok; b.setAttribute('aria-pressed', st.win === w);
@@ -405,7 +449,7 @@
     $('sWhen').textContent = st.speed === 'asap' ? 'First open time' : winLabel() || 'Pick a window';
   }
   function winLabel() { var d = winStart(st.win); return d ? d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + hr(st.win) + ' to ' + hr(st.win + 2) : ''; }
-  (function () { $('day').value = ymd(new Date(Date.now() + 864e5)); st.win = 10; drawWins(); })(); // starts on tomorrow, 10 to 12
+  (function () { $('day').value = ymd(new Date(Date.now() + 864e5)); st.win = 10; st.part = 'morning'; drawWins(); })(); // starts on tomorrow, 10 to 12
   $('day').addEventListener('change', function () { drawWins(); refresh(); });
 
   // ---- photos and items (junk removal and moves) ------------------------
@@ -471,9 +515,11 @@
   var pseq = 0;
   function sendPhotos() {
     var my = ++pseq, f = fam(), dl = f === 'delivery'; $('drop').classList.add('busy'); msg(AI ? (dl ? 'Looking at your photo…' : 'Looking at your photos…') : 'Saving your photos…');
-    post('/estimate', { kind: f === 'move' || f === 'delivery' ? f : 'junk', photos: st.photos }).then(function (j) {
+    var sized = aiSized();
+    post('/estimate', { kind: f === 'move' || f === 'delivery' ? f : 'junk', photos: st.photos, ai: sized ? false : undefined }).then(function (j) {
       if (my !== pseq || f !== fam()) return;
       $('drop').classList.remove('busy');
+      if (sized) { if (!j._ok) { msg(j.error || 'We couldn’t save that photo. Try another.', true); return; } st.paths = j.photo_paths || []; msg(st.sized ? '' : 'Photo added. Tap “Get my price” when you’re ready.'); if (st.sized) { st.sizeStale = true; paintSized(); } return; }
       if (!j._ok) { msg(j.error || 'We couldn’t read those photos. Pick your items below instead.', true); return; }
       st.paths = j.photo_paths || [];
       if (dl) { useAi(j); return; }
@@ -560,13 +606,62 @@
   }
 
 
+  // ---- AI sizing ----------------------------------------------------------
+  var SZ_PH = { delivery: 'e.g. a 3-seat couch and 2 boxes, 2nd floor, it comes apart', move: 'e.g. 1 bedroom: queen bed, couch, dresser, about 20 boxes, 2nd floor', labor: 'e.g. load a 15 ft U-Haul: 1 bedroom apartment, ground floor', junk: 'e.g. old couch, a mattress and about 10 bags in the garage', task: 'e.g. mount a 65" and a 75" TV on drywall' };
+  function sizeView() {
+    var on = aiSized(), f = fam();
+    $('szBox').hidden = $('szGo').hidden = !on;
+    if (!on) { $('szCard').hidden = true; return; }
+    $('sizeTitle').textContent = 'Tell us about the job';
+    $('szText').placeholder = SZ_PH[f] || 'Tell us what you need';
+    // no size picking: the AI does it
+    ['sizes', 'sizesT', 'dlvTop', 'dlvAi', 'dlvManual', 'dlvBox', 'picked', 'addItems', 'catBox', 'presetBox', 'preSum'].forEach(function (id) { if ($(id)) $(id).hidden = true; });
+    $('estBox').hidden = false;
+    $('dropT').textContent = 'Add photos (best price)'; $('dropS').textContent = 'Up to 4. The more we can see, the more exact your price.';
+    $('itemsT').textContent = 'Anything else we should know? (optional)';
+    paintSized();
+  }
+  function paintSized() {
+    var r = st.sized, go = $('szGo');
+    go.classList.toggle('stale', !!(r && st.sizeStale));
+    go.textContent = !r ? 'Get my price' : st.sizeStale ? 'Check again with what you added' : 'Check again';
+    go.hidden = !aiSized() || !!(r && !st.sizeStale);
+    $('szCard').hidden = !r;
+    if (!r) return;
+    $('szWhat').textContent = r.summary || 'We sized your job.';
+    var facts = [r.size_label];
+    if (st.quote && st.quote.quote && fam() !== 'task' && fam() !== 'labor') facts.push(st.quote.quote.vehicle_label);
+    if (r.heaviest_lb) facts.push('about ' + r.heaviest_lb + ' lb');
+    $('szFacts').textContent = facts.filter(Boolean).join(' · ');
+    var ask = r.question || (r.wants_photo ? 'A photo would make this price more exact.' : '');
+    $('szAsk').hidden = !ask; $('szAsk').textContent = ask ? '👉 ' + ask : '';
+    var warn = [r.wrong_service ? 'This sounds like ' + r.wrong_service + '. You can pick that service in step 1.' : '', r.not_allowed && r.not_allowed.length ? 'We can’t take: ' + r.not_allowed.join(', ') + '.' : ''].filter(Boolean).join(' ');
+    $('szWarn').hidden = !warn; $('szWarn').textContent = warn;
+  }
+  var szSeq = 0;
+  function sizeUp() {
+    var text = $('szText').value.trim();
+    if (!text && !st.paths.length) { msg(st.photos.length ? 'Your photos are still saving. Try again in a second.' : 'Tell us what you need, or add a photo.', true); $('szText').focus(); return; }
+    var my = ++szSeq, go = $('szGo'); go.disabled = true; go.hidden = false; go.textContent = 'Working out what you need…'; msg('');
+    post('/size-up', { service: st.svc, text: text, photo_paths: st.paths, access: st.access }).then(function (j) {
+      if (my !== szSeq) return; go.disabled = false;
+      if (!j._ok || !j.token) { msg(j.error && j.error !== 'off' ? j.error : 'We couldn’t check that right now. Try again in a minute.', true); paintSized(); return; }
+      st.sized = j; st.sizeTok = j.token; st.sizeStale = false; st.size = j.size;
+      if (fam() === 'delivery') { st.lb = j.heaviest_lb; st.len = j.longest_in; }
+      paintSized(); drawTruck(); refresh();
+    });
+  }
+  $('szGo').onclick = sizeUp;
+  $('szFix').onclick = function () { st.sizeStale = true; paintSized(); $('szText').focus(); };
+  $('szText').addEventListener('input', function () { if (st.sized && !st.sizeStale) { st.sizeStale = true; paintSized(); } });
+
   // ---- quote ------------------------------------------------------------
   function body() {
     var f = fam();
     return {
-      service: st.svc, size: st.size, speed: st.speed,
+      service: st.svc, size: st.size, speed: st.speed, size_token: aiSized() ? st.sizeTok || undefined : undefined,
       scheduled_for: st.speed === 'scheduled' && winStart(st.win) ? winStart(st.win).toISOString() : null, window_label: st.speed === 'scheduled' ? winLabel() : '',
-      items: usesItems() ? st.items : undefined, other: usesItems() ? st.other : undefined, photo_paths: usesItems() || f === 'delivery' ? st.paths : undefined,
+      items: usesItems() ? st.items : undefined, other: usesItems() ? st.other : undefined, photo_paths: usesItems() || f === 'delivery' || aiSized() ? st.paths : undefined,
       stop_addresses: st.stops.map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 5; }), access: f === 'move' || f === 'delivery' || f === 'labor' ? st.access : undefined, weight_lbs: f === 'delivery' ? st.lb || 0 : undefined, longest_in: f === 'delivery' ? st.len || 0 : undefined,
       pickup_address: $('pickup').value.trim(), dropoff_address: (f === 'junk' || f === 'labor' || f === 'task') ? '' : $('dropoff').value.trim(),
       stairs: st.stairs, heavy: st.heavy, addons: st.addons, repeat: st.svc === 'recurring-pickup' ? st.repeat || 'weekly' : undefined,
@@ -592,15 +687,33 @@
     post('/quote', b).then(function (j) {
       if (my !== seq) return;
       $('card').classList.remove('loading');
+      if (j.need_size) { st.quote = null; paint(null, null); $('pnote').textContent = 'Tell us about the job in step 2 and tap “Get my price”.'; return; }
       if (!j._ok || !j.quote || !j.quote.service) { st.quote = null; paint(null, j.error || 'Something went wrong. Try again.'); return; }
-      st.quote = j; paint(j, null); drawTruck();
+      st.quote = j; paint(j, null); drawTruck(); if (aiSized()) paintSized();
     });
   }
   ['pickup', 'dropoff', 'itemTotal'].forEach(function (id) { $(id).addEventListener('input', refreshSoon); $(id).addEventListener('change', refresh); });
 
   // Request-only until drivers and the apps are live: the server says so in every quote.
   var REQ_ONLY = true;
+  var INCLUDED = {
+    delivery: ['Loading, the drive and unloading', 'Blankets and straps for your items', 'Photos at pickup and drop-off', 'Live tracking the whole way'],
+    move: ['Truck, crew, blankets and dollies', 'Loading, the drive and unloading', 'Furniture placed in the right rooms', 'Live tracking and text updates'],
+    labor: ['Movers with dollies and straps', 'Loading or unloading your truck', 'Furniture placed where you want it'],
+    junk: ['Loading from anywhere on your property', 'Dump and recycling fees', 'Donating what’s still good', 'A quick sweep-up after'],
+    task: ['A pro with their own tools', 'Hardware for normal installs', 'Cleanup and packaging hauled off'],
+    shop: ['Shopping your list', 'Delivery to your door', 'Receipt photo, shelf prices'],
+  };
+  // Dec 22 (owner): ASAP shows but can't be picked until it's launched in that city for that vehicle.
+  function paintAsap(live, city) {
+    var b = document.querySelector('#speeds [data-speed="asap"]'); if (!b) return;
+    b.disabled = !live; b.classList.toggle('soon', !live);
+    $('asapNote').textContent = live ? 'First open time' : city ? 'Coming soon to ' + String(city).split(',')[0] : 'Coming soon to your city';
+    if (!live && st.speed === 'asap') { var m = document.querySelector('#speeds [data-part="morning"]'); if (m) m.click(); }
+  }
   function fineText() {
+    var inc = INCLUDED[fam()] || [];
+    $('incl').hidden = !inc.length; $('inclL').innerHTML = ''; inc.forEach(function (t) { $('inclL').appendChild(el('li', null, '✓ ' + t)); });
     var f = fam();
     $('fine').textContent = f === 'shop' ? 'Shop for Me is charged after shopping: shelf prices from the receipt plus the fees shown. We text you to confirm first.'
       : REQ_ONLY ? 'No charge now. Send your request and we’ll text or email you to confirm the time and final price before anything is booked.'
@@ -625,12 +738,14 @@
     else if (e && e.low_cents) $('pnote').textContent = j.city_name + ' · ' + q.miles + ' mi · most jobs like this land between ' + money(Math.round(e.low_cents / 500) * 500) + ' and ' + money(Math.round(e.high_cents / 500) * 500);
     else $('pnote').textContent = j.city_name + (q.miles ? ' · ' + q.miles + ' mi' : '') + (q.pay_later ? ' · fees only, items at shelf price' : '');
     $('sVeh').textContent = q.vehicle_label;
+    paintAsap(j.preview ? null : !!j.asap_live, j.city_name);
+    $('sSizeR').hidden = !(aiSized() && st.sized); if (st.sized) $('sSize').textContent = st.sized.size_label;
     q.lines.forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l.label)); li.appendChild(el('span', null, l.cents ? money(l.cents) : '')); $('lines').appendChild(li); });
     $('mNote').textContent = j.preview && far ? 'Before miles' : 'Your price';
     if (j.request_only !== undefined) REQ_ONLY = !!j.request_only;
     $('bookBtn').textContent = q.pay_later ? 'Send my order' : REQ_ONLY ? 'Send request · est. ' + money(q.total_cents) : 'Book & pay ' + money(q.total_cents);
     fineText();
-    if (fam() === 'delivery') drawAi();
+    if (fam() === 'delivery' && !aiSized()) drawAi();
   }
 
   // ---- book -------------------------------------------------------------
@@ -638,12 +753,14 @@
     var b = body();
     var notes = $('notes').value.trim(), store = $('store').value.trim();
     Object.assign(b, {
-      item_description: [fam() === 'delivery' ? $('dlvWhat').value.trim() : '', $('items').value.trim()].filter(Boolean).join('\n'), customer_name: $('name').value.trim(), customer_phone: $('phone').value.trim(),
+      item_description: (aiSized() ? [$('szText').value.trim(), $('items').value.trim()] : [fam() === 'delivery' ? $('dlvWhat').value.trim() : '', $('items').value.trim()]).filter(Boolean).join('\n'), customer_name: $('name').value.trim(), customer_phone: $('phone').value.trim(),
       customer_email: $('email').value.trim(), pickup_notes: [store && fam() === 'shop' ? 'Store: ' + store : '', notes].filter(Boolean).join(' · '),
       agree: $('agree').checked, website: $('website').value,
       ai_guess: fam() === 'delivery' && st.ai ? { what: st.ai.what, heaviest_lb: st.ai.heaviest_lb, longest_in: st.ai.longest_in, size: st.ai.size, confidence: st.ai.confidence, changed: st.dlvMode === 'manual' } : undefined,
     });
-    var err = fam() === 'delivery' && !$('dlvWhat').value.trim() && !st.photos.length ? 'Snap a photo of what we’re delivering, or answer the 4 questions (step 2).' : fam() === 'delivery' && st.ai && st.dlvMode !== 'manual' && !st.aiOk ? 'Check what we read from your photo and tap “Looks right” (step 2).' : fam() === 'delivery' && !$('dlvWhat').value.trim() ? 'Tell us what we’re delivering (step 2).' : fam() === 'delivery' && (!st.lb || !st.len) ? 'Pick how heavy and how long the biggest item is (step 2), so we send the right vehicle.' : needPhoto() && !st.paths.length ? (st.photos.length ? 'Your photo is still uploading. Try again in a second.' : 'Add a photo of the item (step 2). We need one for big items.') : !b.item_description && !hasItems() ? 'Tell us what you need in step 5.' : !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !/^\S+@\S+\.\S+$/.test(b.customer_email) ? 'Enter your email. Your price, pay link and updates go there.' : !b.agree ? 'Please agree to the Terms.' : '';
+    var err = aiSized() ? (!st.sizeTok ? 'Tell us about the job and tap “Get my price” (step 2).' : st.sizeStale ? 'You changed what you need. Tap “Check again” in step 2 so your price matches.' : '') : '';
+    if (!err && aiSized()) err = !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !/^\S+@\S+\.\S+$/.test(b.customer_email) ? 'Enter your email. Your price, pay link and updates go there.' : !b.agree ? 'Please agree to the Terms.' : '';
+    else if (!err) err = fam() === 'delivery' && !$('dlvWhat').value.trim() && !st.photos.length ? 'Snap a photo of what we’re delivering, or answer the 4 questions (step 2).' : fam() === 'delivery' && st.ai && st.dlvMode !== 'manual' && !st.aiOk ? 'Check what we read from your photo and tap “Looks right” (step 2).' : fam() === 'delivery' && !$('dlvWhat').value.trim() ? 'Tell us what we’re delivering (step 2).' : fam() === 'delivery' && (!st.lb || !st.len) ? 'Pick how heavy and how long the biggest item is (step 2), so we send the right vehicle.' : needPhoto() && !st.paths.length ? (st.photos.length ? 'Your photo is still uploading. Try again in a second.' : 'Add a photo of the item (step 2). We need one for big items.') : !b.item_description && !hasItems() ? 'Tell us what you need in step 5.' : !b.customer_name ? 'Enter your name.' : b.customer_phone.replace(/\D/g, '').length < 10 ? 'Enter a 10-digit mobile number.' : !/^\S+@\S+\.\S+$/.test(b.customer_email) ? 'Enter your email. Your price, pay link and updates go there.' : !b.agree ? 'Please agree to the Terms.' : '';
     if (err) { $('err').textContent = err; $('card').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     $('err').textContent = ''; $('bookBtn').disabled = true; $('bookBtn').textContent = REQ_ONLY ? 'Sending…' : 'Booking…';
     post('/book', b).then(function (j) {
@@ -661,7 +778,8 @@
   $('mBtn').addEventListener('click', function () {
     var one = ['junk', 'labor', 'task'].indexOf(fam()) >= 0;
     var miss = $('pickup').value.trim().length < 6 ? 'stepWhere' : !one && $('dropoff').value.trim().length < 6 ? 'stepWhere' : st.speed === 'scheduled' && !winStart(st.win) ? 'stepWhen' : !$('name').value.trim() || $('phone').value.replace(/\D/g, '').length < 10 || !$('agree').checked ? 'stepYou' : null;
-    if (fam() === 'delivery' && (!$('dlvWhat').value.trim() || !st.lb || !st.len || (needPhoto() && !st.paths.length) || (st.ai && st.dlvMode !== 'manual' && !st.aiOk))) miss = 'stepSize';
+    if (aiSized() && (!st.sizeTok || st.sizeStale)) miss = 'stepSize';
+    else if (fam() === 'delivery' && (!$('dlvWhat').value.trim() || !st.lb || !st.len || (needPhoto() && !st.paths.length) || (st.ai && st.dlvMode !== 'manual' && !st.aiOk))) miss = 'stepSize';
     if (!st.looked && $('stepSize').getBoundingClientRect().top > innerHeight * .5) { st.looked = 1; miss = 'stepSize'; }
     if (miss) { var s = $(miss), top = s.getBoundingClientRect().top; if (Math.abs(top - 80) < 12) { var e = [].filter.call(s.querySelectorAll('input:not(.hp)'), function (x) { return x.type === 'checkbox' ? !x.checked : !x.value && x.offsetParent; })[0]; if (e) e.focus(); } else window.scrollTo({ top: top + scrollY - 80, behavior: 'smooth' }); return; }
     $('bookBtn').click();
