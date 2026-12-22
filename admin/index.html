@@ -157,6 +157,18 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 .choice b{display:block}.choice span{font-size:.76rem;color:var(--dim)}
 .choice.on{border-color:var(--or);background:rgba(249,115,22,.12)}
 
+/* applicant board (Dec 22) */
+.ab-board{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.ab-col{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px}
+.ab-col h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;color:var(--sub)}
+.ab-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+.ab-card:hover{border-color:var(--orange,#F97316)}
+.ab-card b{display:block}.ab-card .small{line-height:1.35}
+.ab-tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(249,115,22,.15);margin-top:6px}
+.ab-tag.ok{background:rgba(34,197,94,.15)}.ab-tag.warn{background:rgba(245,158,11,.18)}
+.ag-row{display:grid;grid-template-columns:140px repeat(4,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.ag-row:first-child{border-top:0}.ag-cell .trk{height:6px;margin-top:4px}
+@media(max-width:800px){.ag-row{grid-template-columns:1fr 1fr}.ab-board{grid-template-columns:repeat(5,230px)}}
 /* drawer */
 .drawer{position:fixed;inset:0;z-index:2000;background:rgba(2,6,23,.55)}
 .drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(620px,100%);background:var(--bg2);border-left:1px solid var(--line2);overflow-y:auto;padding:18px 18px 40px;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
@@ -474,12 +486,17 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     <div class="row" style="justify-content:space-between"><h2>Job applicants</h2><span class="dim small" id="aCount"></span></div>
     <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b id="aGoal">—</b><span class="sub small">Mark people Ready once they're good to work</span></div>
       <div class="barlist" style="margin-top:10px"><div class="trk"><i id="aBar" style="width:0"></i></div></div><p class="sub small" id="aCities" style="margin:10px 0 0"></p></div>
-    <div class="row" style="margin:12px 0">
+    <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Hiring goals by city</b><span class="sub small">Approved drivers who own the vehicle + applicants marked Ready, against the ASAP target on Go-live</span></div><div id="aGoals" style="margin-top:10px"></div></div>
+    <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:8px">
+      <div class="seg" id="aMode"><button data-m="board" class="on">Board</button><button data-m="list">List</button></div>
       <div class="seg" id="aSeg"><button data-s="" class="on">All</button><button data-s="new">New</button><button data-s="contacted">Contacted</button><button data-s="ready">Ready</button><button data-s="rejected">Rejected</button></div>
-      <select class="input" id="aRole" aria-label="Job" style="max-width:260px"></select>
-      <input class="input" id="aQ" type="search" placeholder="Name, phone, city…" style="max-width:260px">
+      <select class="input" id="aRole" aria-label="Job" style="max-width:220px"></select>
+      <select class="input" id="aCity" aria-label="City" style="max-width:180px"></select>
+      <select class="input" id="aVeh" aria-label="Vehicle" style="max-width:180px"></select>
+      <input class="input" id="aQ" type="search" placeholder="Name, phone, city…" style="max-width:220px">
     </div>
-    <div class="tscroll"><table class="t"><thead><tr><th>Applicant</th><th>Job</th><th>City</th><th>Vehicle</th><th>License</th><th>Still needs</th><th>Availability</th><th>Applied</th><th>Status</th></tr></thead><tbody id="aRows"></tbody></table></div>
+    <div class="ab-board" id="aBoard"></div>
+    <div class="tscroll" id="aList"><table class="t"><thead><tr><th>Applicant</th><th>Job</th><th>City</th><th>Vehicle</th><th>License</th><th>Still needs</th><th>Availability</th><th>Applied</th><th>Status</th></tr></thead><tbody id="aRows"></tbody></table></div>
   </div></section>
 
   <!-- REQUESTS -->
@@ -639,6 +656,35 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     try { history.replaceState(null, '', '#' + v); } catch (e) {}
   }
   $('tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) show(b.dataset.v); });
+
+  // ── live refresh: every tab reloads itself while open (Dec 22) ──
+  // Seconds between refreshes per tab. Home, Live map and AI chat already have their own timers.
+  var EVERY = { requests: 15, jobs: 20, activity: 15, drivers: 30, applicants: 30, golive: 60, payments: 60, customers: 60, overview: 60, aieval: 120 };
+  var LOAD = { requests: function () { loadRequests(); }, jobs: function () { loadJobs(); }, activity: function () { loadActivity(); }, drivers: function () { loadDrivers(); }, applicants: function () { loadApplicants(); }, golive: function () { loadGoLive(); }, payments: function () { loadPayments(true); }, customers: function () { loadCustomers(); }, overview: function () { loadOverview(); }, aieval: function () { loadAiEval(); } };
+  var lastAt = {};
+  // Don't repaint while you're typing, have a file open, or left unsent edits in a card.
+  function busy() {
+    if (!$('drawer').classList.contains('hidden')) return true;
+    var sec = $('v-' + view); if (!sec) return true;
+    var ae = document.activeElement;
+    if (ae && sec.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== 'search' && !ae.id) return true;
+    if (ae && sec.contains(ae) && ae.tagName === 'TEXTAREA') return true;
+    var dirty = false;
+    qa('input:not([id]):not([type=search]):not([type=checkbox]):not([type=radio]), textarea:not([id])', sec).forEach(function (el) { if (el.value !== el.defaultValue) dirty = true; });
+    if (dirty) return true;
+    var sel = window.getSelection && String(window.getSelection()); if (sel && sel.length > 2) return true;
+    return false;
+  }
+  function tick(force) {
+    if (!KEY || document.hidden || !LOAD[view]) return;
+    var t = Date.now();
+    if (!force && lastAt[view] && t - lastAt[view] < EVERY[view] * 1000) return;
+    if (busy()) return;
+    lastAt[view] = t; LOAD[view]();
+  }
+  $('tabs').addEventListener('click', function () { lastAt[view] = Date.now(); });
+  setInterval(function () { tick(false); }, 5000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && KEY) { tick(true); if (view === 'home') loadHome(); } });
 
   // ── alerts (sound + desktop notification when work shows up) ──
   var alertsOn = store.get('hzAlerts') === '1', lastNeed = null, actx = null;
@@ -904,7 +950,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   $('chToggle').addEventListener('click', function () { api('/admin/ai/toggle', { on: !(chMeta && chMeta.ai_on) }).then(function (r) { toast(r.on ? 'Hermzo AI is answering chats' : 'AI paused: chats wait for you'); loadChats(); }).catch(fail); });
   setInterval(function () { if (!document.hidden && KEY) loadChats(); }, 12000);
 
-  function loadPayments() { $('pyStatus').innerHTML = '<span class="dim">Loading…</span>'; return api('/admin/payments').then(function (j) { pay = j; paintPayments(); }).catch(fail); }
+  function loadPayments(quiet) { if (!quiet || !pay) $('pyStatus').innerHTML = '<span class="dim">Loading…</span>'; return api('/admin/payments').then(function (j) { pay = j; paintPayments(); }).catch(fail); }
   function paintPayments() {
     var j = pay, t = j.totals || {};
     $('pyStatus').innerHTML = '<b>Stripe</b>' +
@@ -940,6 +986,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     var drive = ['moving-helper', 'packer'].indexOf(a.role) < 0;
     openDrawer('<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">' + esc(a.full_name) + '</h2><div class="sub">' + esc(appRoles[a.role] || a.role) + ' · ' + esc(cityName[a.city] || a.city) + ' · applied ' + esc(ago(a.created_at)) + '</div></div><button class="btn sm" data-close>Close</button></div>' +
       '<div class="row" style="gap:6px;margin-top:12px;flex-wrap:wrap"><a class="btn sm" href="tel:' + esc(a.phone) + '">Call ' + esc(phone(a.phone)) + '</a><a class="btn sm" href="mailto:' + esc(a.email) + '">Email</a>' + (a.sms_ok ? '' : '<span class="small dim" style="align-self:center">No texts: they didn’t opt in</span>') + '</div>' +
+      (a.driver ? '<div class="box"><h3>Driver app</h3><p class="small" style="margin:0 0 8px">Signed up in the driver app with this phone. Status: <b>' + esc(a.driver.status) + '</b>.</p><button class="btn sm pri" data-apdrv2="' + esc(a.driver.user_id) + '">Open their driver file</button></div>' : (a.status === 'ready' ? '<div class="box"><h3>Driver app</h3><p class="small" style="margin:0">Not in the driver app yet. Once they sign up with ' + esc(phone(a.phone)) + ', they show up under Fleet &amp; drivers → To review.</p></div>' : '')) +
       '<div class="box"><h3>Their answers</h3><dl class="kv"><dt>Phone</dt><dd>' + esc(phone(a.phone)) + '</dd><dt>Email</dt><dd>' + esc(a.email) + '</dd><dt>City</dt><dd>' + esc(cityName[a.city] || a.city) + (d.zip ? ' · ZIP ' + esc(d.zip) : '') + '</dd><dt>Vehicle</dt><dd>' + esc(AVEH[a.vehicle] || a.vehicle) + (d.vehicle_model ? ' · ' + esc(d.vehicle_model) : '') + (d.trailer ? ' · trailer: ' + esc(d.trailer) : '') + '</dd><dt>Availability</dt><dd>' + esc(a.availability || '—') + '</dd>' + (a.details_text ? '<dt>More</dt><dd>' + esc(a.details_text) + '</dd>' : '') + (a.experience ? '<dt>Experience</dt><dd>' + esc(a.experience) + '</dd>' : '') + (a.source ? '<dt>Found us</dt><dd>' + esc(a.source) + '</dd>' : '') + '</dl></div>' +
       '<div class="box"><h3>Checklist</h3>' + ck('ok', 'Application sent') +
         ck(a.has_license || !drive ? 'ok' : 'no', drive ? 'Says they have a valid driver’s license' : 'No license needed for this job') +
@@ -966,6 +1013,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   $('panel').addEventListener('click', function (e) {
     var a = curApp(); if (!a) return;
     var c = e.target.closest('[data-apcopy]'); if (c) { navigator.clipboard.writeText(c.dataset.apcopy).then(function () { toast('Upload link copied. Send it only to this person.'); }); return; }
+    var od = e.target.closest('[data-apdrv2]'); if (od) { openDriver(od.dataset.apdrv2); return; }
     var sd = e.target.closest('[data-apsend]'); if (sd) { sd.disabled = true; api('/admin/applicants/' + sd.dataset.apsend + '/docs/send', {}).then(function () { toast('Upload link emailed to ' + (a.email || 'them')); }).catch(fail).finally(function () { sd.disabled = false; }); return; }
     var w = e.target.closest('[data-apwipe]'); if (w) { if (confirm('Delete this person’s face, ID and insurance photos? This can’t be undone.')) api('/admin/applicants/' + a.id + '/docs/delete', {}).then(function () { toast('Photos deleted'); openApplicant(a.id); }).catch(fail); return; }
     if (e.target.id === 'apSave') {
@@ -1112,10 +1160,11 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   var drivers = [], dStatus = 'pending', drvCache = {};
   function docState(exp, photo) { if (!photo) return '<span class="dim">missing</span>'; if (!exp) return '<span class="sub">uploaded</span>'; var dleft = (new Date(exp) - Date.now()) / 864e5; return dleft < 0 ? '<span style="color:var(--red)">expired</span>' : dleft < 30 ? '<span style="color:var(--amber)">exp ' + esc(exp) + '</span>' : '<span style="color:#86EFAC">✓ ' + esc(exp) + '</span>'; }
   // ── applicants (hermzo.com/careers) ──
-  var apps = [], appRoles = {}, appGoal = 20, aStatus = '';
+  var apps = [], appRoles = {}, appGoal = 20, aStatus = '', aMode = store.get('hzAMode') || 'board', aReady = null;
   var AVEH = { none: 'None', car: 'Car / SUV', cargo_van: 'Cargo van', pickup: 'Pickup', pickup_trailer: 'Pickup + trailer', box_truck: 'Box truck' };
   function loadApplicants() {
     api('/admin/applicants').then(function (j) { apps = j.applicants || []; appRoles = j.roles || {}; appGoal = j.goal || 20; paintApplicants(); }).catch(fail);
+    api('/admin/readiness').then(function (j) { aReady = j; paintGoals(); }).catch(function () {});
   }
   function paintApplicants() {
     var people = {}, newN = 0, cities = {};
@@ -1127,15 +1176,64 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     $('bApp').textContent = newN; $('bApp').classList.toggle('hidden', !newN);
     var byRole = {}, sel = $('aRole'), keep = sel.value; apps.forEach(function (a) { byRole[a.role] = (byRole[a.role] || 0) + 1; });
     sel.innerHTML = '<option value="">All jobs (' + apps.length + ')</option>' + Object.keys(appRoles).map(function (r) { return '<option value="' + esc(r) + '">' + esc(appRoles[r]) + ' (' + (byRole[r] || 0) + ')</option>'; }).join(''); sel.value = keep;
+    var cs = $('aCity'), ck = cs.value, vs = $('aVeh'), vk = vs.value, byCity = {};
+    apps.forEach(function (a) { byCity[a.city] = (byCity[a.city] || 0) + 1; });
+    cs.innerHTML = '<option value="">All cities</option>' + Object.keys(byCity).sort().map(function (c) { return '<option value="' + esc(c) + '">' + esc(cityName[c] || c) + ' (' + byCity[c] + ')</option>'; }).join(''); cs.value = ck;
+    vs.innerHTML = '<option value="">Any vehicle</option>' + Object.keys(AVEH).map(function (v) { return '<option value="' + v + '">' + esc(AVEH[v]) + '</option>'; }).join(''); vs.value = vk;
     var q = $('aQ').value.trim().toLowerCase();
-    var rows = apps.filter(function (a) { return (!keep || a.role === keep) && (!aStatus || a.status === aStatus) && (!q || [a.full_name, a.phone, a.email, cityName[a.city], a.city].join(' ').toLowerCase().indexOf(q) > -1); });
+    var rows = apps.filter(function (a) { return (!keep || a.role === keep) && (!ck || a.city === ck) && (!vk || a.vehicle === vk) && (!aStatus || a.status === aStatus) && (!q || [a.full_name, a.phone, a.email, cityName[a.city], a.city].join(' ').toLowerCase().indexOf(q) > -1); });
     $('aCount').textContent = rows.length + ' shown';
+    qa('button', $('aMode')).forEach(function (x) { x.classList.toggle('on', x.dataset.m === aMode); });
+    $('aBoard').classList.toggle('hidden', aMode !== 'board'); $('aList').classList.toggle('hidden', aMode === 'board');
+    paintBoard(rows); paintGoals();
     $('aRows').innerHTML = rows.length ? rows.map(function (a) {
       return '<tr><td><b>' + esc(a.full_name) + '</b><br><a href="tel:' + esc(a.phone) + '">' + esc(phone(a.phone)) + '</a><br><a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a>' + (a.sms_ok ? '' : '<br><span class="dim small">No texts: call or email</span>') + (a.experience ? '<br><span class="sub small">' + esc(a.experience) + '</span>' : '') + (a.details_text ? '<br><span class="sub small">' + esc(a.details_text) + '</span>' : '') + (a.notes ? '<br><span class="dim small">' + esc(a.notes) + '</span>' : '') + (a.docs_missing ? '<br><button class="btn sm" style="margin-top:8px" data-docs="' + esc(a.id) + '">' + (a.docs_missing.length ? 'ID and insurance: ' + a.docs_count + ' of ' + (a.docs_count + a.docs_missing.length) : 'Check ID and insurance') + '</button><div class="small" data-docbox="' + esc(a.id) + '"></div>' : '') + '</td>' +
         '<td>' + esc(appRoles[a.role] || a.role) + '</td><td>' + esc(cityName[a.city] || a.city) + '</td><td>' + esc(AVEH[a.vehicle] || a.vehicle) + '</td><td>' + (a.has_license ? 'Yes' : 'No') + '</td><td class="small">' + (a.missing ? (a.missing.length ? esc(a.missing.join('; ')) : '<b>Nothing. Has it all</b>') : 'Old form. Insurance: ' + (a.has_insurance ? 'yes' : 'no')) + '</td><td>' + esc(a.availability || '—') + '</td><td>' + esc(ago(a.created_at)) + (a.source ? '<br><span class="dim small">' + esc(a.source) + '</span>' : '') + '</td>' +
         '<td><select class="input" data-app="' + esc(a.id) + '" aria-label="Status" style="min-width:120px">' + ['new', 'contacted', 'ready', 'rejected'].map(function (s) { return '<option value="' + s + '"' + (a.status === s ? ' selected' : '') + '>' + s.charAt(0).toUpperCase() + s.slice(1) + '</option>'; }).join('') + '</select></td></tr>';
     }).join('') : '<tr><td colspan="9"><div class="empty">No applicants here yet.</div></td></tr>';
   }
+  // Pipeline: New → Contacted → Photos in (to review) → Ready → In driver app. Rejected only shows in the list.
+  function aStage(a) {
+    if (a.status === 'rejected') return null;
+    if (a.driver) return 'app';
+    if (a.status === 'ready') return 'ready';
+    if (a.docs_missing && !a.docs_missing.length) return 'photos';
+    return a.status === 'contacted' ? 'contacted' : 'new';
+  }
+  var STAGES = [['new', 'New'], ['contacted', 'Contacted · waiting on photos'], ['photos', 'Photos in · review'], ['ready', 'Ready · not in app yet'], ['app', 'In driver app']];
+  function paintBoard(rows) {
+    var cols = {}; STAGES.forEach(function (s) { cols[s[0]] = []; });
+    rows.forEach(function (a) { var st = aStage(a); if (st) cols[st].push(a); });
+    $('aBoard').innerHTML = STAGES.map(function (s) {
+      var list = cols[s[0]];
+      return '<div class="ab-col"><h4><span>' + esc(s[1]) + '</span><span>' + list.length + '</span></h4>' + (list.length ? list.slice(0, 60).map(function (a) {
+        var tag = a.driver ? '<span class="ab-tag ' + (a.driver.status === 'approved' ? 'ok' : 'warn') + '" data-apdrv="' + esc(a.driver.user_id) + '">Driver app: ' + esc(a.driver.status) + ' →</span>'
+          : a.docs_missing && a.docs_missing.length ? '<span class="ab-tag warn">Needs ' + esc(a.docs_missing.join(', ')) + '</span>' : '';
+        return '<div class="ab-card" data-apcard="' + esc(a.id) + '"><b>' + esc(a.full_name) + '</b><div class="small sub">' + esc(appRoles[a.role] || a.role) + ' · ' + esc(cityName[a.city] || a.city) + '</div><div class="small dim">' + esc(AVEH[a.vehicle] || a.vehicle || '') + ' · ' + esc(ago(a.created_at)) + '</div>' + tag + '</div>';
+      }).join('') + (list.length > 60 ? '<div class="small dim">+' + (list.length - 60) + ' more. Use the list or filters.</div>' : '') : '<div class="small dim">Nobody here.</div>') + '</div>';
+    }).join('');
+  }
+  // Goal per city and vehicle = the ASAP target from Go-live. Count = approved drivers who own it + Ready applicants with it.
+  function paintGoals() {
+    var box = $('aGoals'); if (!box) return;
+    if (!aReady || !aReady.cities) { box.innerHTML = '<span class="dim small">Loading…</span>'; return; }
+    var readyBy = {}; apps.forEach(function (a) { if (a.status === 'ready' && !(a.driver && a.driver.status === 'approved')) { var k = a.city + '|' + a.vehicle; readyBy[k] = (readyBy[k] || 0) + 1; } });
+    var withApps = {}; apps.forEach(function (a) { if (a.status !== 'rejected') withApps[a.city] = 1; });
+    var pick = $('aCity').value;
+    box.innerHTML = aReady.cities.filter(function (c) { return pick ? c.code === pick : (c.drivers > 0 || withApps[c.code]); }).map(function (c) {
+      return '<div class="ag-row"><b>' + esc(c.name || cityName[c.code] || c.code) + '</b>' + (c.vehicles || []).map(function (v) {
+        var r = readyBy[c.code + '|' + v.type] || 0, have = (v.own || 0) + r, pct = Math.min(100, v.asap_min ? have / v.asap_min * 100 : 0);
+        return '<div class="ag-cell small"><span>' + esc(v.label) + ': <b>' + have + '</b> / ' + v.asap_min + (v.asap_live ? ' ⚡' : '') + '</span><div class="sub" style="font-size:11px">' + (v.own || 0) + ' approved · ' + r + ' ready</div><div class="trk"><i style="width:' + pct + '%"></i></div></div>';
+      }).join('') + '</div>';
+    }).join('') || '<span class="dim small">No applicants or drivers in an open city yet.</span>';
+  }
+  $('aBoard').addEventListener('click', function (e) {
+    var dv = e.target.closest('[data-apdrv]'); if (dv) { e.stopPropagation(); openDriver(dv.dataset.apdrv); return; }
+    var c = e.target.closest('[data-apcard]'); if (c) { appOpenId = c.dataset.apcard; openApplicant(appOpenId); }
+  });
+  $('aMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; aMode = b.dataset.m; store.set('hzAMode', aMode, true); paintApplicants(); });
+  $('aCity').addEventListener('change', paintApplicants);
+  $('aVeh').addEventListener('change', paintApplicants);
   $('aSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; aStatus = b.dataset.s; qa('button', $('aSeg')).forEach(function (x) { x.classList.toggle('on', x === b); }); paintApplicants(); });
   $('aQ').addEventListener('input', paintApplicants);
   $('aRole').addEventListener('change', paintApplicants);
