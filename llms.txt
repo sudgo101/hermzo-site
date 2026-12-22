@@ -1,8 +1,8 @@
 # Hermzo
 
-> Hermzo is an on-demand app for delivery, moving and junk removal in 27 metros: Houston, Dallas–Fort Worth, Austin and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City and New Orleans. Customers see an upfront price and send a request online; the team confirms each request by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
+> Hermzo is an on-demand app for delivery, moving and junk removal in 28 metros: Houston, Dallas–Fort Worth, Austin, San Antonio and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City and New Orleans. Customers see an upfront price and send a request online; the team confirms each request by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
 
-Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers and movers in all 27 metros: https://hermzo.com/careers/
+Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers and movers in all 28 metros: https://hermzo.com/careers/
 
 Hermzo does four things: Junk Removal, Moving, Delivery and Home Help (TV mounting and assembly), plus delivery for businesses.
 
@@ -98,6 +98,7 @@ Phone: (737) 330-4786 · Email: support@hermzo.com
 - [Houston](https://hermzo.com/houston/): Katy, Sugar Land, The Woodlands, Pearland, Fulshear, Spring, Cypress, Conroe, Tomball, Humble, Baytown, League City, Missouri City, Richmond, Galveston
 - [Dallas–Fort Worth](https://hermzo.com/dallas/): Fort Worth, Plano, Frisco, McKinney, Celina, Arlington, Irving, Garland, Grand Prairie, Mesquite, Denton, Allen, Prosper, Little Elm, Rockwall
 - [Austin](https://hermzo.com/austin/): Round Rock, Pflugerville, Cedar Park, Georgetown, Hutto, San Marcos, Kyle, Buda, Leander, Lakeway, Dripping Springs, Manor, Bastrop, New Braunfels
+- [San Antonio](https://hermzo.com/san-antonio/): Alamo Heights, Leon Valley, Helotes, Boerne, Live Oak, Universal City, Converse, Schertz, Cibolo, Selma, Seguin, Floresville
 - [El Paso](https://hermzo.com/el-paso/): Socorro, Horizon City, Canutillo, Anthony, San Elizario, Clint, Fabens, Vinton
 - [Corpus Christi](https://hermzo.com/corpus-christi/): Portland, Robstown, Rockport, Aransas Pass, Kingsville, Ingleside, Port Aransas, Sinton
 - [McAllen & the Rio Grande Valley](https://hermzo.com/rio-grande-valley/): Edinburg, Mission, Pharr, Weslaco, Harlingen, Brownsville, San Benito, Mercedes

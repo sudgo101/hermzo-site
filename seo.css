@@ -18,7 +18,7 @@
 .rates li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
 .rates b{color:var(--navy);text-align:right}.small{font-size:.85rem}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
-.chips a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--navy);font-size:.92rem;background:#fff}
+.chips span,.chips a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--navy);font-size:.92rem;background:#fff}
 .chips a:hover{border-color:var(--orange);color:var(--orange-d)}
 .svc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .svc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink);display:block}
