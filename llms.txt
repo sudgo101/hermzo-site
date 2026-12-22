@@ -1,8 +1,8 @@
 # Hermzo
 
-> Hermzo is an on-demand app for delivery, moving and junk removal in 31 metros: Houston, Dallas–Fort Worth, Austin, San Antonio and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City, New Orleans, Las Vegas, Miami and Louisville. Customers see an upfront price and send a request online; the team confirms each request by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
+> Hermzo is an on-demand app for delivery, moving and junk removal in 37 metros: Houston, Dallas–Fort Worth, Austin, San Antonio and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City, New Orleans, Las Vegas, Miami, Louisville, Tulsa, Cincinnati, Tucson, Boise, Colorado Springs and Wichita. Customers see an upfront price and send a request online; the team confirms each request by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
 
-Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers and movers in all 31 metros: https://hermzo.com/careers/
+Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers and movers in all 37 metros: https://hermzo.com/careers/
 
 Hermzo does four things: Junk Removal, Moving, Delivery and Home Help (TV mounting and assembly), plus delivery for businesses.
 
@@ -126,6 +126,12 @@ Phone: (737) 330-4786 · Email: support@hermzo.com
 - [Las Vegas](https://hermzo.com/las-vegas/): Henderson, North Las Vegas, Summerlin, Paradise, Spring Valley, Enterprise, Whitney, Boulder City
 - [Miami](https://hermzo.com/miami/): Miami Beach, Coral Gables, Hialeah, Doral, Kendall, Aventura, North Miami, Homestead, Miami Gardens, Pinecrest
 - [Louisville](https://hermzo.com/louisville/): St. Matthews, Jeffersontown, Shively, Middletown, Shepherdsville, La Grange, Jeffersonville IN, New Albany IN, Clarksville IN
+- [Tulsa](https://hermzo.com/tulsa/): Broken Arrow, Owasso, Bixby, Jenks, Sand Springs, Sapulpa, Claremore, Glenpool, Coweta, Collinsville
+- [Cincinnati](https://hermzo.com/cincinnati/): Mason, West Chester, Fairfield, Hamilton, Blue Ash, Loveland, Milford, Lebanon, Florence, Covington, Newport, Middletown
+- [Tucson](https://hermzo.com/tucson/): Oro Valley, Marana, Sahuarita, Vail, Green Valley, Catalina Foothills, Casas Adobes, South Tucson, Tanque Verde
+- [Boise](https://hermzo.com/boise/): Meridian, Nampa, Caldwell, Eagle, Kuna, Star, Garden City, Mountain Home, Emmett
+- [Colorado Springs](https://hermzo.com/colorado-springs/): Fountain, Monument, Manitou Springs, Security-Widefield, Falcon, Woodland Park, Pueblo
+- [Wichita](https://hermzo.com/wichita/): Derby, Andover, Haysville, Park City, Maize, Valley Center, Bel Aire, Goddard, Mulvane, Newton, El Dorado, Augusta
 
 ## Key pages
 - [Home](https://hermzo.com/)

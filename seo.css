@@ -88,3 +88,5 @@
 .hzmap .pan>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hzkey i.asap{background:#FACC15;border-color:#FACC15;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
 .hzkey .k-asap[hidden]{display:none}
+
+.glance{border-collapse:collapse;margin:8px 0 18px}.glance th{text-align:left;font-weight:600;padding:7px 16px 7px 0;color:var(--muted,#6b7280);vertical-align:top}.glance td{padding:7px 0}
