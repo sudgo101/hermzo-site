@@ -1,10 +1,10 @@
 # Hermzo
 
-> Hermzo is an on-demand app for delivery, moving and junk removal in 27 metros: Houston, Dallas–Fort Worth, Austin and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City and New Orleans. Customers see an upfront price and send a request online; the team confirms each request by text or email. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
+> Hermzo is an on-demand app for delivery, moving and junk removal in 27 metros: Houston, Dallas–Fort Worth, Austin and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City and New Orleans. Customers see an upfront price and send a request online; the team confirms each request by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
 
 Status (December 2026): Hermzo has not fully launched. Customers can send requests online, and timing depends on whether a driver is available, so same-day service is not guaranteed yet. Hermzo is recruiting drivers and movers in all 27 metros: https://hermzo.com/careers/
 
-Hermzo is known for three things: Delivery, Moving and Junk Removal.
+Hermzo does four things: Junk Removal, Moving, Delivery and Home Help (TV mounting and assembly), plus delivery for businesses.
 
 ## Delivery: Same-day pickups and deliveries for anything that fits in a car, van or truck.
 - Overview: https://hermzo.com/delivery/
@@ -27,7 +27,7 @@ Hermzo is known for three things: Delivery, Moving and Junk Removal.
 - [Delivery for Stores](https://hermzo.com/retail-store-delivery/): from $79. Same-day delivery for furniture, mattress and appliance stores without their own trucks.
 - [Courier & Business Delivery](https://hermzo.com/business-delivery/): from $29. Same-day courier, parts and supply runs for local businesses.
 
-## Moving: Movers with a truck, or just the muscle, billed by the minute.
+## Moving: Movers with a truck, or just the muscle, priced upfront as an estimate.
 - Overview: https://hermzo.com/moving/
 - [Small Movers](https://hermzo.com/movers/): from $129 base. Studio, 1-bedroom and dorm moves with a truck and two movers.
 - [Apartment Movers](https://hermzo.com/apartment-movers/): from $129 base. A truck and two movers for studio, one and two-bedroom apartments.
@@ -37,11 +37,11 @@ Hermzo is known for three things: Delivery, Moving and Junk Removal.
 - [Senior Moving & Downsizing](https://hermzo.com/senior-movers/): from $129 base. Patient, careful moves for seniors downsizing or moving to assisted living.
 - [College & Dorm Movers](https://hermzo.com/college-movers/): from $129 base. Dorm and student apartment moves at the start and end of the semester.
 - [Piano Movers](https://hermzo.com/piano-movers/): from $349. Upright pianos moved across town for a flat price.
-- [Moving Labor](https://hermzo.com/moving-labor/): from $95/hr for 2. Two movers to load or unload your U-Haul, PODS or rental truck.
-- [In-Home Furniture Moving](https://hermzo.com/heavy-lifting/): from $95/hr for 2. Two movers to move heavy furniture inside your home or upstairs.
+- [Moving Labor](https://hermzo.com/moving-labor/): from $105/hr for 2. Two movers to load or unload your U-Haul, PODS or rental truck.
+- [In-Home Furniture Moving](https://hermzo.com/heavy-lifting/): from $105/hr for 2. Two movers to move heavy furniture inside your home or upstairs.
 - [Small Office Movers](https://hermzo.com/office-movers/): from $129 base. Desks, files and equipment for small offices, studios and shops.
 - [Home Staging Movers](https://hermzo.com/home-staging-movers/): from $129 base. Staging furniture moved in and out of listings for realtors and stagers.
-- [Packing & Unpacking Help](https://hermzo.com/packing-help/): from $95/hr for 2. Two pros pack up or unpack your home, by the minute.
+- [Packing & Unpacking Help](https://hermzo.com/packing-help/): from $105/hr for 2. Two pros pack up or unpack your home.
 
 ## Junk Removal: Junk hauled away from photos, dump fees included, donated when possible.
 - Overview: https://hermzo.com/junk-removal/
@@ -72,6 +72,27 @@ Hermzo is known for three things: Delivery, Moving and Junk Removal.
 - [Construction Debris Removal](https://hermzo.com/construction-debris-removal/): from $199. Drywall, wood, flooring and renovation debris hauled away.
 - [Property & Eviction Cleanouts](https://hermzo.com/property-cleanouts/): from $199. Move-out and eviction cleanouts for landlords, realtors and property managers.
 - [Donation Pickup](https://hermzo.com/donation-pickup/): from $87. We pick up usable furniture and household items and drop them at a donation center.
+
+## Home Help: TV mounting, assembly and setup at your home, flat price by size.
+- Overview: https://hermzo.com/home-help/
+- [TV Mounting](https://hermzo.com/tv-mounting/): from $119 per TV, with your mount.
+- [Picture, Mirror & Shelf Hanging](https://hermzo.com/picture-hanging/): from $79 for up to 5 pieces.
+- [Curtain Rod & Blind Installation](https://hermzo.com/curtain-blind-installation/): from $89 for 1–3 windows.
+- [Video Doorbell & Smart Lock Install](https://hermzo.com/smart-home-installation/): from $89 per device.
+- [Washer & Dryer Hookup](https://hermzo.com/washer-dryer-hookup/): $129 for an electric pair.
+- [Exercise Equipment Assembly](https://hermzo.com/gym-equipment-assembly/): from $99.
+- [Grill, Patio & Playset Assembly](https://hermzo.com/outdoor-assembly/): from $79.
+- [Garage & Closet Organizing](https://hermzo.com/home-organizing/): from $129.
+- No electrical, gas or plumbing work that needs a licensed trade.
+
+## Delivery for businesses
+- [Auto Parts Delivery](https://hermzo.com/auto-parts-delivery/): from about $29. Parts runs from stores, dealers and salvage yards to repair shops and fleets.
+- [Construction Supply Delivery](https://hermzo.com/construction-supply-delivery/): from about $45. Home Depot, Lowe's and supply house runs to the job site.
+- [Medical Courier](https://hermzo.com/medical-courier/): by quote. Lab specimens, records and supplies with a signed handoff; drivers complete HIPAA and bloodborne-pathogen training.
+- [Recurring Junk & Trash Pickup](https://hermzo.com/recurring-pickup/): from $71 per pickup, weekly, every 2 weeks or monthly.
+- Business accounts: https://hermzo.com/business/
+
+Phone: (737) 330-4786 · Email: support@hermzo.com
 
 ## Service areas
 - [Houston](https://hermzo.com/houston/): Katy, Sugar Land, The Woodlands, Pearland, Fulshear, Spring, Cypress, Conroe, Tomball, Humble, Baytown, League City, Missouri City, Richmond, Galveston
@@ -177,12 +198,12 @@ Hermzo is known for three things: Delivery, Moving and Junk Removal.
 - [How much does couch removal cost?](https://hermzo.com/answers/how-much-does-couch-removal-cost/): A standard couch usually fits Hermzo's $109 minimum load. A large sectional is often a 1/4 truck at $199. The price includes carrying it out, loading, and drop-off at a donation center or licensed disposal site.
 - [How much does mattress disposal cost?](https://hermzo.com/answers/how-much-does-mattress-disposal-cost/): One mattress and box spring fit Hermzo's $109 minimum load. Two sets usually still fit the minimum or a 1/4 truck at $199. Crews carry it out, so it never has to sit on the curb.
 - [How much does it cost to move a couch across town?](https://hermzo.com/answers/how-much-does-it-cost-to-move-a-couch/): Moving one couch with Hermzo starts at $79. For example, a couch moved 8 miles with about 20 minutes of labor in a pickup truck with 2 helpers comes to about $79. Longer drives or stairs add miles and labor minutes.
-- [How much do movers cost per hour?](https://hermzo.com/answers/how-much-do-movers-cost-per-hour/): Hermzo movers-only labor is $95 per hour for 2 movers, with a 1-hour minimum, then billed by the minute. If you need a truck too, moves are priced by vehicle, miles and labor minutes, from a $35 base for a pickup truck to a $129 base for a box truck.
-- [What is labor-only moving help?](https://hermzo.com/answers/what-is-labor-only-moving/): Labor-only moving means you supply the truck, POD or storage unit and Hermzo sends 2 movers to load or unload it. It costs $95 per hour for 2 movers (1-hour minimum, then by the minute) and works for U-Haul, Penske, PODS, U-Box and storage units.
-- [Can I hire movers just to load a U-Haul or PODS container?](https://hermzo.com/answers/can-movers-load-a-u-haul-or-pod/): Yes. Book Hermzo moving labor, enter where the truck or container is parked, and 2 movers come to load or unload it for $95 per hour, with a 1-hour minimum. You don't need a truck from us.
+- [How much do movers cost per hour?](https://hermzo.com/answers/how-much-do-movers-cost-per-hour/): Hermzo movers-only labor is $105 per hour for 2 movers; the price is an estimate from your home size, set before you book. If you need a truck too, moves are priced by vehicle, miles and labor minutes, from a $35 base for a pickup truck to a $129 base for a box truck.
+- [What is labor-only moving help?](https://hermzo.com/answers/what-is-labor-only-moving/): Labor-only moving means you supply the truck, POD or storage unit and Hermzo sends 2 movers to load or unload it. It costs $105 per hour for 2 movers (estimated from your job before you book) and works for U-Haul, Penske, PODS, U-Box and storage units.
+- [Can I hire movers just to load a U-Haul or PODS container?](https://hermzo.com/answers/can-movers-load-a-u-haul-or-pod/): Yes. Book Hermzo moving labor, enter where the truck or container is parked, and 2 movers come to load or unload it for $105 per hour, with a 1-hour minimum. You don't need a truck from us.
 - [Can someone pick up a Facebook Marketplace item for me?](https://hermzo.com/answers/can-someone-pick-up-a-facebook-marketplace-item-for-me/): Yes. Book a Hermzo marketplace pickup, enter the seller's address and yours, and a driver with a truck or van picks up the item and brings it in. Pickups start at $79 with a pickup truck and 2 helpers. You pay the seller yourself unless you arrange it ahead of time.
 - [How do I get furniture home from a store without a truck?](https://hermzo.com/answers/how-to-get-furniture-home-without-a-truck/): Book a Hermzo store pickup and delivery. A driver with a pickup truck, cargo van or box truck meets you at the store or picks up your order, loads it and carries it into your home. Store pickups start at $79.
-- [Can I get junk removed today?](https://hermzo.com/answers/is-same-day-junk-removal-possible/): Sometimes. It depends on which crews are free near you. Hermzo is new and taking requests in Houston, Dallas–Fort Worth, Austin and 24 more metros. Ask for ASAP and we text you the first open time, but same-day is not guaranteed yet. ASAP pickups add 15%. Scheduled pickups cost the regular price.
+- [Can I get junk removed today?](https://hermzo.com/answers/is-same-day-junk-removal-possible/): Sometimes. It depends on which crews are free near you. Hermzo is new and taking requests in Houston, Dallas–Fort Worth, Austin and 24 more metros. Send a request and we email you the first open time, but same-day is not guaranteed yet. ASAP pickups add 15%. Scheduled pickups cost the regular price.
 - [Do I need to be home for junk removal?](https://hermzo.com/answers/do-i-need-to-be-home-for-junk-removal/): No, as long as the items are outside or the crew can get to them. Leave them on the curb, in the driveway or in an open garage, add notes when you book, and you'll get before and after photos when the job is done.
 - [Will junk removal take a refrigerator?](https://hermzo.com/answers/will-junk-removal-take-a-refrigerator/): Yes. Hermzo removes refrigerators, freezers, washers, dryers, stoves and other appliances. Most single appliances fit the $109 minimum load. Items over 250 lb add $50. Fridges and freezers go to recyclers that handle the refrigerant properly.
 - [What won't junk removal take?](https://hermzo.com/answers/what-will-junk-removal-not-take/): Hermzo doesn't take hazardous materials: paint, solvents, chemicals, pool chemicals, gas cans, propane tanks, anything with fuel in it, asbestos, medical waste or biohazards. Almost everything else that two people can lift is fine.
@@ -205,7 +226,7 @@ Hermzo is known for three things: Delivery, Moving and Junk Removal.
 - [What is the cheapest day to hire movers?](https://hermzo.com/answers/what-is-the-cheapest-day-to-hire-movers/): Tuesday, Wednesday or Thursday in the middle of the month is usually the easiest and cheapest time to book. Weekends, the last few days of the month and summer are the busiest, because that's when most leases turn over.
 - [How do I get building materials delivered to a job site without a loading dock?](https://hermzo.com/answers/how-to-get-building-materials-delivered-without-a-loading-dock/): Ask for hand unloading, or a truck with a liftgate, when you order. A standard freight delivery may expect you to have a dock or a forklift. With Hermzo, two helpers unload by hand at the driveway, garage or job site, and pickup truck deliveries start at $35 plus miles and labor.
 - [Who picks up brush and tree limbs?](https://hermzo.com/answers/who-picks-up-brush-and-tree-limbs/): Check your city first, since many collect brush from homes for free on a set schedule. If you missed your day, have too much, or live outside the city, a hauler can take it. Hermzo starts at $109 for a small pile that's already cut.
-- [How much do packing services cost?](https://hermzo.com/answers/how-much-do-packing-services-cost/): Most packers charge by the hour. With Hermzo, two people are $95 an hour, billed by the minute after the first hour. A one-bedroom usually takes two to four hours, so plan on $190 to $380 plus boxes and tape.
+- [How much do packing services cost?](https://hermzo.com/answers/how-much-do-packing-services-cost/): Most packers charge by the hour. With Hermzo, two people are $105 an hour, estimated from your home size before you book. A one-bedroom usually takes two to four hours, so plan on $210 to $420 plus boxes and tape.
 - [Can I hire someone to take furniture apart?](https://hermzo.com/answers/can-i-hire-someone-to-take-furniture-apart/): Yes. Hermzo takes furniture apart for the same flat price as assembly: $69 for a bed frame, desk or dresser and $119 for a large wardrobe, sectional or bunk bed. Book Furniture Assembly and write “take apart” in the notes.
 
 ## Comparisons
