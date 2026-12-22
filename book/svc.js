@@ -796,6 +796,7 @@
   // Texas links to a paused move open loading help instead.
   var tx = AREAS.some(function (a) { return a.st === 'TX' && a.v === shop.area; });
   fetch(API + '/services').then(function (r) { return r.json(); }).then(function (j) { if (tx && qs.get('city') && st.svc === want && (j.tx_paused || []).indexOf(want) >= 0) { pickGroup('move'); pickService('moving-labor'); } }).catch(function () {});
+  var wg = qs.get('group'); if (!want && wg && GROUPS[wg]) pickGroup(wg);
   if (want && CAT.services[want]) {
     var g = Object.keys(GROUPS).filter(function (x) { return GROUPS[x].indexOf(want) >= 0; })[0];
     pickGroup(g); pickService(want);
