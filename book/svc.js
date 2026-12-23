@@ -763,7 +763,7 @@
     Object.assign(b, {
       item_description: (aiSized() ? [stopText(), $('items').value.trim()] : [fam() === 'delivery' ? $('dlvWhat').value.trim() : '', $('items').value.trim()]).filter(Boolean).join('\n'), customer_name: $('name').value.trim(), customer_phone: $('phone').value.trim(),
       customer_email: $('email').value.trim(), pickup_notes: [store && fam() === 'shop' ? 'Store: ' + store : '', notes].filter(Boolean).join(' · '),
-      agree: $('agree').checked, website: $('website').value,
+      agree: $('agree').checked, sms_ok: $('smsOk').checked, website: $('website').value,
       ai_guess: fam() === 'delivery' && st.ai ? { what: st.ai.what, heaviest_lb: st.ai.heaviest_lb, longest_in: st.ai.longest_in, size: st.ai.size, confidence: st.ai.confidence, changed: st.dlvMode === 'manual' } : undefined,
     });
     var err = aiSized() ? (!st.sizeTok ? 'Tell us about the job and tap “Get my price” (step 2).' : st.sizeStale ? 'You changed what you need. Tap “Check again” in step 2 so your price matches.' : '') : '';

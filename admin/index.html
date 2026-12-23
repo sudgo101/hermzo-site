@@ -813,6 +813,12 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 
   // ── REQUESTS board ──
   var rqAll = [], rqFilter = '', rqLinks = {};
+  // Opens Messages on this phone (or Phone Link on a PC) with the number, price and pay link filled in.
+  function smsPay(d, link) {
+    var n = String(d.customer_phone || '').replace(/\D/g, ''); if (n.length === 10) n = '1' + n;
+    var first = String(d.customer_name || '').trim().split(' ')[0];
+    return 'sms:+' + n + '?&body=' + encodeURIComponent('Hi' + (first ? ' ' + first : '') + ', this is Hermzo. Your price for HZ-' + d.code + ' is ' + money(d.total_cents) + '. Pay here to book it: ' + link + ' (the link works for 24 hours)');
+  }
   function rqBusy() { var a = document.activeElement; return !!(a && $('v-requests').contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)); }
   function loadRequests() { return api('/admin/deliveries?status=requested,pending_payment').then(function (j) { rqAll = (j.deliveries || []).filter(function (d) { return !d.paid_at; }); paintRequests(); }).catch(fail); }
   function rqAgeMin(d) { return Math.round((Date.now() - new Date(d.created_at)) / 60000); }
@@ -867,7 +873,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
         needBox(d) +
         '<div class="small"><b>' + esc(d.customer_name) + '</b>' + (d.company ? ' · ' + esc(d.company) : '') + ' · <a href="tel:' + esc(d.customer_phone) + '">' + esc(phone(d.customer_phone)) + '</a> · <a href="sms:' + esc(d.customer_phone) + '">text</a>' + (d.customer_email ? ' · <a href="mailto:' + esc(d.customer_email) + '">email</a>' : '') + '</div>' +
         '<div class="rq-pay"><span class="small dim">Final price $</span><input class="input mono" type="number" min="5" step="0.01" value="' + (d.total_cents / 100).toFixed(2) + '" data-rqprice="' + esc(d.id) + '"><button class="btn pri sm" data-rqlink="' + esc(d.id) + '">' + (linked ? 'Send new pay link' : 'Send Stripe pay link') + '</button></div>' +
-        (link ? '<div class="rq-link">' + esc(link) + ' <button class="btn sm" data-rqcopy="' + esc(link) + '">Copy</button></div>' : '') +
+        (link ? '<div class="rq-link">' + esc(link) + ' <button class="btn sm" data-rqcopy="' + esc(link) + '">Copy</button> <a class="btn sm" href="' + esc(smsPay(d, link)) + '">Text from my phone</a></div>' : '') +
         '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-job="' + esc(d.id) + '">Open job</button><button class="btn good sm" data-rqrel="' + esc(d.id) + '">Paid another way · send to drivers</button><button class="btn bad sm" data-rqcancel="' + esc(d.id) + '">Cancel</button></div>' +
       '</div>';
     }).join('') : '<div class="empty">No requests waiting. New bookings show up here first.</div>';
@@ -881,10 +887,10 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     if (l) {
       var id = l.dataset.rqlink, inp = document.querySelector('[data-rqprice="' + id + '"]'), cents = Math.round(Number(inp.value) * 100);
       if (!(cents >= 500)) { toast('Enter a price of at least $5', true); return; }
-      if (!confirm('Text and email a Stripe pay link for $' + (cents / 100).toFixed(2) + '?')) return;
+      if (!confirm('Send a Stripe pay link for $' + (cents / 100).toFixed(2) + '?')) return;
       l.disabled = true;
       api('/admin/deliveries/' + id + '/pay-link', { total_cents: cents }).then(function (r) {
-        rqLinks[id] = r.url; toast('Pay link sent' + (r.texted ? ' by text' : '') + (r.emailed ? (r.texted ? ' and email' : ' by email') : '') + (!r.texted && !r.emailed ? '. Texting is off, so copy the link and send it yourself' : ''));
+        rqLinks[id] = r.url; toast('Pay link sent' + (r.texted ? ' by text' : '') + (r.emailed ? (r.texted ? ' and email' : ' by email') : '') + (!r.texted && !r.emailed ? '. It did not go out, so tap Text from my phone' : ''));
         return loadRequests();
       }).catch(fail).finally(function () { l.disabled = false; });
       return;
