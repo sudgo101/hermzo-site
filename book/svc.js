@@ -63,11 +63,10 @@
       delivery: [{ v: 'small_item', t: 'Small item or a few boxes' }, { v: 'one_large', t: '1 large item (couch, dresser, TV)' }, { v: 'few_large', t: '2–3 large items' }, { v: 'room', t: 'A room of furniture' }],
       move: [{ v: 'few', t: 'A few items' }, { v: 'studio', t: 'Studio or dorm' }, { v: 'one_bed', t: '1 bedroom' }, { v: 'two_bed', t: '2 bedrooms' }, { v: 'storage_small', t: 'Storage unit 5x10' }, { v: 'storage_med', t: 'Storage unit 10x10' }, { v: 'storage_large', t: 'Storage unit 10x20' }, { v: 'office', t: 'Small office (up to 5 desks)' }],
       labor: [{ v: 'few', t: 'A few heavy items' }, { v: 'studio', t: 'Studio or dorm' }, { v: 'one_bed', t: '1 bedroom' }, { v: 'two_bed', t: '2 bedrooms' }, { v: 'three_bed', t: '3 bedrooms' }, { v: 'four_bed', t: '4+ bedrooms' }, { v: 'storage', t: 'Storage unit or PODS' }],
-      junk: [{ v: 'min', t: '1–2 items (minimum)' }, { v: 'quarter', t: '1/4 truck' }, { v: 'half', t: '1/2 truck' }, { v: 'three_q', t: '3/4 truck' }, { v: 'full', t: 'Full truck' }, { v: 'two_full', t: 'More than a truck (2 loads)' }],
+      junk: [{ v: 'one_small', t: '1–3 small items (chair, small table)' }, { v: 'min', t: '1–2 items (minimum)' }, { v: 'quarter', t: '1/4 truck' }, { v: 'half', t: '1/2 truck' }, { v: 'three_q', t: '3/4 truck' }, { v: 'full', t: 'Full truck' }, { v: 'two_full', t: 'More than a truck (2 loads)' }],
     },
     addons: { haul_away: { label: 'Haul away the old one', cents: 5900, max: 3, desc: 'We take your old item away' }, assembly: { label: 'Basic assembly', cents: 4900, max: 5, desc: 'Beds, tables, desks' },
       boxes: { label: 'Take the empty boxes', cents: 2900, max: 1, desc: 'Boxes and packing paper hauled away after' },
-      protection: { label: 'Damage protection', cents: 1499, max: 1, desc: 'We repair or pay up to $1,000 if our crew damages your things or home' },
       priority: { label: 'Priority dispatch', cents: 2500, max: 1, desc: 'Your job goes out first, with extra pay for the crew' } },
     services: {},
   };
@@ -82,7 +81,7 @@
    ['gift-delivery', 'delivery', 'small_item'], ['luggage-delivery', 'delivery', 'small_item'], ['bike-delivery', 'delivery', 'one_large'], ['move-out-package', 'move', 'one_bed'],
    ['pet-supply-delivery', 'shop'], ['water-delivery', 'shop'], ['storm-prep-delivery', 'shop'], ['moving-supplies-delivery', 'shop'], ['senior-movers', 'move', 'one_bed'], ['senior-errands', 'shop'], ['pharmacy-delivery', 'shop'],
    ['college-movers', 'move', 'studio'], ['home-staging-movers', 'move', 'one_bed'], ['same-day-movers', 'labor', 'one_bed'], ['single-item-movers', 'delivery', 'one_large', ['assembly']], ['bulk-trash-pickup', 'junk', 'min'], ['heavy-lifting', 'labor', 'few'], ['carpet-removal', 'junk', 'quarter'], ['storm-debris-removal', 'junk', 'half'],
-  ].forEach(function (r) { CAT.services[r[0]] = { family: r[1], size: r[2] || null, addons: (r[3] || []).concat(r[1] === 'shop' ? [] : (r[1] === 'move' ? ['boxes'] : []).concat(['protection', 'priority'])) }; });
+  ].forEach(function (r) { CAT.services[r[0]] = { family: r[1], size: r[2] || null, addons: (r[3] || []).concat(r[1] === 'shop' ? [] : (r[1] === 'move' ? ['boxes'] : []).concat(['priority'])) }; });
   // flat-priced services (their size lists arrive from the server)
   [['furniture-assembly', 'task', 'a_med', [{ v: 'a_small', t: '1 small item' }, { v: 'a_med', t: '1 medium item' }, { v: 'a_large', t: '1 large item' }, { v: 'a_few', t: '2–3 items' }, { v: 'a_many', t: '4–6 items' }]],
    ['christmas-tree-removal', 'junk', 't_one', [{ v: 't_one', t: 'Real Christmas tree' }, { v: 't_plus', t: 'Tree + boxes and packaging' }]],
@@ -103,7 +102,7 @@
    ['outdoor-assembly', 'task', 'ob_grill', [{ v: 'ob_grill', t: 'Grill' }, { v: 'ob_patio', t: 'Patio set' }, { v: 'ob_tramp', t: 'Trampoline' }, { v: 'ob_play', t: 'Playset or swing set' }]],
    ['home-organizing', 'task', 'or_closet', [{ v: 'or_closet', t: 'Closet or pantry' }, { v: 'or_room', t: 'A room or kitchen' }, { v: 'or_garage', t: 'Garage' }]],
    ['piano-movers', 'move', 'pm_ground', [{ v: 'pm_ground', t: 'Upright piano, ground floor' }, { v: 'pm_stairs', t: 'Upright piano with stairs' }]],
-  ].forEach(function (r) { CAT.services[r[0]] = { family: r[1], size: r[2], sizes: r[3], addons: ['protection', 'priority'] }; });
+  ].forEach(function (r) { CAT.services[r[0]] = { family: r[1], size: r[2], sizes: r[3], addons: ['priority'] }; });
 
   fetch(API + '/services').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j || !j.services) return;
@@ -294,7 +293,7 @@
 
   var st = { group: null, svc: null, size: null, speed: 'scheduled', stairs: 0, heavy: 0, addons: {}, quote: null,
     items: {}, other: [], photos: [], paths: [], stops: [], win: null, access: { from: { how: 'ground', flights: 1 }, to: { how: 'ground', flights: 1 } } };
-  var INV = null, AI = false, AISIZE = false, MAX_STOPS = 4, STOP_CENTS = 1500;
+  var INV = null, AI = false, AISIZE = false, MAX_STOPS = 4, STOP_CENTS = 4500;
   // AI sizing (Dec 22): the customer only picks the service and says what they need; the AI picks the size.
   function aiSized() { var f = fam(); return AISIZE && !!f && f !== 'shop'; }
   function hasItems() { return usesItems() && (Object.keys(st.items).length > 0 || st.other.length > 0); }
@@ -534,18 +533,20 @@
   ['dragover', 'dragleave', 'drop'].forEach(function (n) { $('drop').addEventListener(n, function (e) { e.preventDefault(); this.classList.toggle('over', n === 'dragover'); if (n === 'drop') addFiles(e.dataTransfer.files); }); });
 
   // ---- stops and access --------------------------------------------------
+  st.stopNotes = [];
   function drawStops() {
     var box = $('stops'), f = fam(); box.innerHTML = '';
     st.stops.forEach(function (v, i) {
       var d = el('div', 'stop'), l = el('label', null, (f === 'junk' ? 'Pickup ' : 'Stop ') + (i + 2)), n = el('input'), x = el('button', 'x', '×');
       n.placeholder = 'Street, city, ZIP'; n.value = v; n.autocomplete = 'off'; n.oninput = function () { st.stops[i] = n.value; refreshSoon(); }; n.onchange = refresh;
-      x.type = 'button'; x.setAttribute('aria-label', 'Remove stop ' + (i + 2)); x.onclick = function () { st.stops.splice(i, 1); drawStops(); refresh(); };
-      l.appendChild(n); d.appendChild(l); d.appendChild(x); box.appendChild(d);
+      x.type = 'button'; x.setAttribute('aria-label', 'Remove stop ' + (i + 2)); x.onclick = function () { st.stops.splice(i, 1); st.stopNotes.splice(i, 1); drawStops(); refresh(); };
+      var m = el('input'); m.placeholder = 'Unit, stairs, gate code, what’s here'; m.maxLength = 120; m.value = st.stopNotes[i] || ''; m.style.marginTop = '8px'; m.setAttribute('aria-label', 'Notes for stop ' + (i + 2)); m.oninput = function () { st.stopNotes[i] = m.value; };
+      l.appendChild(n); l.appendChild(m); d.appendChild(l); d.appendChild(x); box.appendChild(d);
     });
     $('addStop').textContent = f === 'junk' ? '+ Add another pickup address · ' + money(STOP_CENTS) : '+ Add a stop';
     if (['junk', 'move', 'delivery'].indexOf(f) >= 0) $('addStop').hidden = st.stops.length >= MAX_STOPS;
   }
-  $('addStop').onclick = function () { st.stops.push(''); drawStops(); var a = $('stops').querySelectorAll('input'); a[a.length - 1].focus(); };
+  $('addStop').onclick = function () { st.stops.push(''); drawStops(); var a = $('stops').querySelectorAll('.stop'); a[a.length - 1].querySelector('input').focus(); };
   // Deliveries: heaviest piece and longest side decide the vehicle (car only fits under 50 lb and under 4 ft).
   var LB = [[40, 'Under 50 lb'], [120, '50–150 lb'], [200, '150–250 lb'], [300, 'Over 250 lb']];
   var LEN = [[36, 'Under 4 ft'], [66, '4–6 ft'], [90, '6–8 ft'], [110, 'Over 8 ft']];
@@ -662,7 +663,7 @@
       service: st.svc, size: st.size, speed: st.speed, size_token: aiSized() ? st.sizeTok || undefined : undefined,
       scheduled_for: st.speed === 'scheduled' && winStart(st.win) ? winStart(st.win).toISOString() : null, window_label: st.speed === 'scheduled' ? winLabel() : '',
       items: usesItems() ? st.items : undefined, other: usesItems() ? st.other : undefined, photo_paths: usesItems() || f === 'delivery' || aiSized() ? st.paths : undefined,
-      stop_addresses: st.stops.map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 5; }), access: f === 'move' || f === 'delivery' || f === 'labor' ? st.access : undefined, weight_lbs: f === 'delivery' ? st.lb || 0 : undefined, longest_in: f === 'delivery' ? st.len || 0 : undefined,
+      stop_addresses: st.stops.map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 5; }), stop_notes: st.stops.map(function (x, i) { return [x.trim(), (st.stopNotes[i] || '').trim()]; }).filter(function (p) { return p[0].length > 5; }).map(function (p) { return p[1]; }), access: f === 'move' || f === 'delivery' || f === 'labor' ? st.access : undefined, weight_lbs: f === 'delivery' ? st.lb || 0 : undefined, longest_in: f === 'delivery' ? st.len || 0 : undefined,
       pickup_address: $('pickup').value.trim(), dropoff_address: (f === 'junk' || f === 'labor' || f === 'task') ? '' : $('dropoff').value.trim(),
       stairs: st.stairs, heavy: st.heavy, addons: st.addons, repeat: st.svc === 'recurring-pickup' ? st.repeat || 'weekly' : undefined,
       item_total_cents: Math.round((+$('itemTotal').value || 0) * 100),

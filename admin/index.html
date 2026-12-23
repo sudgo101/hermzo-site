@@ -1257,6 +1257,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   function loadDrivers() {
     var s = dStatus === 'rejected' ? 'rejected' : dStatus;
     api('/admin/drivers?status=' + encodeURIComponent(s)).then(function (j) { drivers = j.drivers || []; renderDrivers(); }).catch(fail);
+    if (!apps || !apps.length) api('/admin/applicants').then(function (j) { apps = j.applicants || []; renderDrivers(); }).catch(function () {});
     api('/admin/drivers?status=pending').then(function (j) { var n = (j.drivers || []).length; $('bDrv').textContent = n; $('bDrv').classList.toggle('hidden', !n); }).catch(function () {});
   }
   function renderDrivers() {
@@ -1265,7 +1266,12 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     $('dCount').textContent = rows.length + ' driver' + (rows.length === 1 ? '' : 's');
     $('dRows').innerHTML = rows.length ? rows.map(function (d) {
       return '<tr class="click" data-drv="' + esc(d.user_id) + '"><td><b>' + esc(d.full_name) + '</b><div class="small dim">' + esc(phone(d.phone)) + '</div></td><td>' + esc(cityName[d.city] || d.city || '—') + '</td><td><span class="st ' + (d.status === 'approved' ? 'delivered' : d.status === 'pending' ? 'searching' : d.status === 'applying' ? 'requested' : 'cancelled') + '">' + esc(d.status) + '</span>' + (d.online ? ' <span class="dot g"></span>' : '') + '</td><td>' + docState(d.license_expires, d.license_photo_path) + '</td><td>' + docState(d.insurance_expires, d.insurance_photo_path) + '</td><td>' + esc(d.background_status) + '</td><td>' + (d.payouts_enabled ? '<span style="color:#86EFAC">✓ bank</span>' : '<span class="dim">no bank</span>') + '</td><td>' + (d.completed || 0) + '</td><td>' + (d.reliability != null ? d.reliability : '—') + '</td></tr>';
-    }).join('') : '<tr><td colspan="9"><div class="empty">No drivers here.</div></td></tr>';
+    }).join('') : '<tr><td colspan="9"><div class="empty">No drivers here.' + notInApp() + '</div></td></tr>';
+  }
+  // Applicants marked Ready aren't drivers until they sign up in the Hermzo Driver app, so say who is still missing.
+  function notInApp() {
+    var r = (apps || []).filter(function (a) { return a.status === 'ready' && !a.driver; });
+    return r.length ? '<div class="small" style="margin-top:8px"><b>' + r.length + ' approved applicant' + (r.length === 1 ? '' : 's') + ' not in the driver app yet:</b> ' + r.map(function (a) { return esc(a.full_name) + ' (' + esc(cityName[a.city] || a.city || '') + ')'; }).join(', ') + '. They show up here after they sign up in Hermzo Driver with the same phone number.</div>' : '';
   }
   $('dSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; dStatus = b.dataset.s; qa('#dSeg button').forEach(function (x) { x.classList.toggle('on', x === b); }); loadDrivers(); });
   $('dQ').addEventListener('input', renderDrivers);
