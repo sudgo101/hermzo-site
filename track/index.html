@@ -214,7 +214,7 @@
     else if (d.eta) { big.textContent = d.eta.minutes < 2 ? 'Arriving now' : 'Arriving in ' + d.eta.minutes + ' min'; lbl.textContent = (d.eta.to === 'pickup' ? 'Driver heading to pickup' : 'On the way to drop-off') + ' · ' + d.eta.miles + ' mi away' + (d.driver && d.driver.location && d.driver.location.mph > 3 ? ' · ' + d.driver.location.mph + ' mph' : ''); }
     else if (d.status === 'at_pickup') { big.textContent = 'At pickup'; lbl.textContent = 'Your driver is loading up'; }
     else if (['searching', 'unassigned'].indexOf(d.status) > -1) { eta.className = 'eta idle'; big.textContent = 'Finding your driver'; lbl.textContent = 'Matching the closest driver with the right vehicle'; }
-    else if (['requested', 'pending_payment'].indexOf(d.status) > -1) { eta.className = 'eta idle'; big.textContent = 'Request received'; lbl.textContent = 'We’ll confirm by text shortly'; }
+    else if (['requested', 'pending_payment'].indexOf(d.status) > -1) { eta.className = 'eta idle'; big.textContent = 'Request received'; lbl.textContent = 'We’ll confirm by email shortly'; }
     else { big.textContent = d.status_text; lbl.textContent = d.driver ? 'Waiting for your driver’s location' : ''; }
 
     // map
