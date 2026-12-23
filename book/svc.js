@@ -293,7 +293,7 @@
 
   var st = { group: null, svc: null, size: null, speed: 'scheduled', stairs: 0, heavy: 0, addons: {}, quote: null,
     items: {}, other: [], photos: [], paths: [], stops: [], win: null, access: { from: { how: 'ground', flights: 1 }, to: { how: 'ground', flights: 1 } } };
-  var INV = null, AI = false, AISIZE = false, MAX_STOPS = 4, STOP_CENTS = 4500;
+  var INV = null, AI = false, AISIZE = false, MAX_STOPS = 4, STOP_CENTS = 1000;
   // AI sizing (Dec 22): the customer only picks the service and says what they need; the AI picks the size.
   function aiSized() { var f = fam(); return AISIZE && !!f && f !== 'shop'; }
   function hasItems() { return usesItems() && (Object.keys(st.items).length > 0 || st.other.length > 0); }
@@ -533,17 +533,24 @@
   ['dragover', 'dragleave', 'drop'].forEach(function (n) { $('drop').addEventListener(n, function (e) { e.preventDefault(); this.classList.toggle('over', n === 'dragover'); if (n === 'drop') addFiles(e.dataTransfer.files); }); });
 
   // ---- stops and access --------------------------------------------------
-  st.stopNotes = [];
+  st.stopNotes = []; st.stopItems = [];
+  // Everything they need, listed by address, so one truck is sized for the whole trip
+  function stopText() {
+    var t = $('szText').value.trim(), real = st.stops.map(function (x, i) { return [x.trim(), (st.stopItems[i] || '').trim()]; }).filter(function (p) { return p[0].length > 5; });
+    return real.some(function (p) { return p[1]; }) ? ['Stop 1: ' + t].concat(real.map(function (p, i) { return 'Stop ' + (i + 2) + ': ' + (p[1] || 'not said'); })).join('\n') : t;
+  }
+  function stopStale() { if (st.sized && !st.sizeStale) { st.sizeStale = true; paintSized(); } }
   function drawStops() {
     var box = $('stops'), f = fam(); box.innerHTML = '';
     st.stops.forEach(function (v, i) {
       var d = el('div', 'stop'), l = el('label', null, (f === 'junk' ? 'Pickup ' : 'Stop ') + (i + 2)), n = el('input'), x = el('button', 'x', '×');
       n.placeholder = 'Street, city, ZIP'; n.value = v; n.autocomplete = 'off'; n.oninput = function () { st.stops[i] = n.value; refreshSoon(); }; n.onchange = refresh;
-      x.type = 'button'; x.setAttribute('aria-label', 'Remove stop ' + (i + 2)); x.onclick = function () { st.stops.splice(i, 1); st.stopNotes.splice(i, 1); drawStops(); refresh(); };
-      var m = el('input'); m.placeholder = 'Unit, stairs, gate code, what’s here'; m.maxLength = 120; m.value = st.stopNotes[i] || ''; m.style.marginTop = '8px'; m.setAttribute('aria-label', 'Notes for stop ' + (i + 2)); m.oninput = function () { st.stopNotes[i] = m.value; };
-      l.appendChild(n); l.appendChild(m); d.appendChild(l); d.appendChild(x); box.appendChild(d);
+      x.type = 'button'; x.setAttribute('aria-label', 'Remove stop ' + (i + 2)); x.onclick = function () { st.stops.splice(i, 1); st.stopNotes.splice(i, 1); if ((st.stopItems.splice(i, 1)[0] || '').trim()) stopStale(); drawStops(); refresh(); };
+      var w = el('input'); w.placeholder = f === 'junk' ? 'What’s here? e.g. a couch, 3 boxes' : 'What do we pick up or drop off here?'; w.maxLength = 160; w.value = st.stopItems[i] || ''; w.style.marginTop = '8px'; w.setAttribute('aria-label', 'Items at stop ' + (i + 2)); w.oninput = function () { st.stopItems[i] = w.value; stopStale(); };
+      var m = el('input'); m.placeholder = 'Unit, stairs, gate code (optional)'; m.maxLength = 70; m.value = st.stopNotes[i] || ''; m.style.marginTop = '8px'; m.setAttribute('aria-label', 'Notes for stop ' + (i + 2)); m.oninput = function () { st.stopNotes[i] = m.value; };
+      l.appendChild(n); l.appendChild(w); l.appendChild(m); d.appendChild(l); d.appendChild(x); box.appendChild(d);
     });
-    $('addStop').textContent = f === 'junk' ? '+ Add another pickup address · ' + money(STOP_CENTS) : '+ Add a stop';
+    $('addStop').textContent = f === 'junk' ? '+ Add another pickup address · from ' + money(STOP_CENTS) : '+ Add a stop';
     if (['junk', 'move', 'delivery'].indexOf(f) >= 0) $('addStop').hidden = st.stops.length >= MAX_STOPS;
   }
   $('addStop').onclick = function () { st.stops.push(''); drawStops(); var a = $('stops').querySelectorAll('.stop'); a[a.length - 1].querySelector('input').focus(); };
@@ -644,7 +651,7 @@
     var text = $('szText').value.trim();
     if (!text && !st.paths.length) { msg(st.photos.length ? 'Your photos are still saving. Try again in a second.' : 'Tell us what you need, or add a photo.', true); $('szText').focus(); return; }
     var my = ++szSeq, go = $('szGo'); go.disabled = true; go.hidden = false; go.textContent = 'Working out what you need…'; msg('');
-    post('/size-up', { service: st.svc, text: text, photo_paths: st.paths, access: st.access }).then(function (j) {
+    post('/size-up', { service: st.svc, text: stopText(), photo_paths: st.paths, access: st.access }).then(function (j) {
       if (my !== szSeq) return; go.disabled = false;
       if (!j._ok || !j.token) { msg(j.error && j.error !== 'off' ? j.error : 'We couldn’t check that right now. Try again in a minute.', true); paintSized(); return; }
       st.sized = j; st.sizeTok = j.token; st.sizeStale = false; st.size = j.size;
@@ -663,7 +670,7 @@
       service: st.svc, size: st.size, speed: st.speed, size_token: aiSized() ? st.sizeTok || undefined : undefined,
       scheduled_for: st.speed === 'scheduled' && winStart(st.win) ? winStart(st.win).toISOString() : null, window_label: st.speed === 'scheduled' ? winLabel() : '',
       items: usesItems() ? st.items : undefined, other: usesItems() ? st.other : undefined, photo_paths: usesItems() || f === 'delivery' || aiSized() ? st.paths : undefined,
-      stop_addresses: st.stops.map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 5; }), stop_notes: st.stops.map(function (x, i) { return [x.trim(), (st.stopNotes[i] || '').trim()]; }).filter(function (p) { return p[0].length > 5; }).map(function (p) { return p[1]; }), access: f === 'move' || f === 'delivery' || f === 'labor' ? st.access : undefined, weight_lbs: f === 'delivery' ? st.lb || 0 : undefined, longest_in: f === 'delivery' ? st.len || 0 : undefined,
+      stop_addresses: st.stops.map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 5; }), stop_notes: st.stops.map(function (x, i) { return [x.trim(), [(st.stopItems[i] || '').trim(), (st.stopNotes[i] || '').trim()].filter(Boolean).join('. ')]; }).filter(function (p) { return p[0].length > 5; }).map(function (p) { return p[1]; }), access: f === 'move' || f === 'delivery' || f === 'labor' ? st.access : undefined, weight_lbs: f === 'delivery' ? st.lb || 0 : undefined, longest_in: f === 'delivery' ? st.len || 0 : undefined,
       pickup_address: $('pickup').value.trim(), dropoff_address: (f === 'junk' || f === 'labor' || f === 'task') ? '' : $('dropoff').value.trim(),
       stairs: st.stairs, heavy: st.heavy, addons: st.addons, repeat: st.svc === 'recurring-pickup' ? st.repeat || 'weekly' : undefined,
       item_total_cents: Math.round((+$('itemTotal').value || 0) * 100),
@@ -754,7 +761,7 @@
     var b = body();
     var notes = $('notes').value.trim(), store = $('store').value.trim();
     Object.assign(b, {
-      item_description: (aiSized() ? [$('szText').value.trim(), $('items').value.trim()] : [fam() === 'delivery' ? $('dlvWhat').value.trim() : '', $('items').value.trim()]).filter(Boolean).join('\n'), customer_name: $('name').value.trim(), customer_phone: $('phone').value.trim(),
+      item_description: (aiSized() ? [stopText(), $('items').value.trim()] : [fam() === 'delivery' ? $('dlvWhat').value.trim() : '', $('items').value.trim()]).filter(Boolean).join('\n'), customer_name: $('name').value.trim(), customer_phone: $('phone').value.trim(),
       customer_email: $('email').value.trim(), pickup_notes: [store && fam() === 'shop' ? 'Store: ' + store : '', notes].filter(Boolean).join(' · '),
       agree: $('agree').checked, website: $('website').value,
       ai_guess: fam() === 'delivery' && st.ai ? { what: st.ai.what, heaviest_lb: st.ai.heaviest_lb, longest_in: st.ai.longest_in, size: st.ai.size, confidence: st.ai.confidence, changed: st.dlvMode === 'manual' } : undefined,
