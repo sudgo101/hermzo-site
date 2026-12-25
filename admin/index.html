@@ -480,6 +480,8 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     </div>
     <div class="card" style="margin-bottom:12px"><b>App review sign-in</b> <span class="small dim">The account Apple and Google use to test the driver app: review-driver@hermzo.com. Type a new password (8+ characters), then put the same one in Play Console and App Store Connect.</span>
       <div class="row" style="margin-top:8px"><input class="input" id="rvPw" type="password" autocomplete="new-password" placeholder="New review password" style="max-width:260px"><button class="btn" id="rvSet">Set password</button></div></div>
+    <div class="card" style="margin-bottom:12px"><b>Your practice driver</b> <span class="small dim">For filming or trying Hermzo Driver yourself. Sign in on your phone with <b>practice-driver@hermzo.com</b>. It never gets real jobs, never pays out and stays out of your totals. Deleted it on camera? Make it again here.</span>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input class="input" id="pcName" placeholder="Name shown in the app" value="Jemille Williams" aria-label="Name shown in the app" style="max-width:200px"><input class="input" id="pcPw" type="password" autocomplete="new-password" placeholder="Pick a password" aria-label="Practice password" style="max-width:200px"><button class="btn" id="pcSet">Make my account</button><button class="btn ghost" id="pcJob">Send a practice job</button></div></div>
     <div class="tscroll"><table class="t"><thead><tr><th>Driver</th><th>City</th><th>Status</th><th>License</th><th>Insurance</th><th>Background</th><th>Payouts</th><th>Jobs</th><th>Reliability</th></tr></thead><tbody id="dRows"></tbody></table></div>
   </div></section>
 
@@ -623,6 +625,12 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     var pw = $('rvPw').value;
     if (pw.length < 8) { toast('Use at least 8 characters', true); return; }
     api('/admin/review-account', { password: pw }).then(function () { $('rvPw').value = ''; toast('Review password set for review-driver@hermzo.com'); }).catch(fail);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#pcSet,#pcJob'); if (!b) return;
+    if (b.id === 'pcJob') { b.disabled = true; api('/admin/practice-job', {}).then(function () { toast('Practice job sent. Look at your phone.'); }).catch(fail).finally(function () { b.disabled = false; }); return; }
+    var pw = $('pcPw').value; if (pw.length < 8) { toast('Use at least 8 characters', true); return; }
+    b.disabled = true; api('/admin/practice-account', { password: pw, name: $('pcName').value.trim() }).then(function () { $('pcPw').value = ''; toast('Ready. Sign in on your phone with practice-driver@hermzo.com'); }).catch(fail).finally(function () { b.disabled = false; });
   });
   function fail(e) { if (e && e.auth) { showLogin('Your admin key was rejected. Sign in again.'); return; } toast((e && e.message) || 'Something went wrong', true); }
 
