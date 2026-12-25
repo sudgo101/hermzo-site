@@ -86,6 +86,10 @@ body.bk{background:radial-gradient(1000px 600px at 90% -10%,#1d2c63 0,rgba(29,44
   .tiles.three .tile small{display:none}
   .addons{grid-template-columns:1fr}
   .bk-step{padding:18px 16px}
+  /* Dec 25: service tiles show on the first screen of a phone, like Uber and Sudgo */
+  .bk-wrap{padding-top:18px}
+  .bk-head h1{font-size:1.75rem;margin-bottom:8px}
+  .bk-head p{font-size:.98rem;margin-bottom:16px}
 }
 
 /* Dec 22: AI sizes the job (customer only picks the service) */
@@ -133,3 +137,11 @@ body.bk{background:radial-gradient(1000px 600px at 90% -10%,#1d2c63 0,rgba(29,44
 #addBox .ad-all{grid-column:1/-1;justify-self:start}
 @media (max-width:700px){#addBox{grid-template-columns:1fr}.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){#fams.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Address suggestions (Dec 25) */
+.ac-list{position:absolute;left:0;right:0;z-index:30;margin-top:6px;background:#0F1A3D;border:1px solid var(--edge,#26335f);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);overflow:hidden}
+.ac-item{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.06);padding:11px 14px;color:#fff;cursor:pointer;font:inherit}
+.ac-item:first-child{border-top:0}
+.ac-item b{display:block;font-weight:600}
+.ac-item span{display:block;font-size:.85em;opacity:.7}
+.ac-item:hover,.ac-item.on{background:rgba(249,115,22,.16)}

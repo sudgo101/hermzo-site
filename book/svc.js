@@ -548,7 +548,7 @@
       x.type = 'button'; x.setAttribute('aria-label', 'Remove stop ' + (i + 2)); x.onclick = function () { st.stops.splice(i, 1); st.stopNotes.splice(i, 1); if ((st.stopItems.splice(i, 1)[0] || '').trim()) stopStale(); drawStops(); refresh(); };
       var w = el('input'); w.placeholder = f === 'junk' ? 'What’s here? e.g. a couch, 3 boxes' : 'What do we pick up or drop off here?'; w.maxLength = 160; w.value = st.stopItems[i] || ''; w.style.marginTop = '8px'; w.setAttribute('aria-label', 'Items at stop ' + (i + 2)); w.oninput = function () { st.stopItems[i] = w.value; stopStale(); };
       var m = el('input'); m.placeholder = 'Unit, stairs, gate code (optional)'; m.maxLength = 70; m.value = st.stopNotes[i] || ''; m.style.marginTop = '8px'; m.setAttribute('aria-label', 'Notes for stop ' + (i + 2)); m.oninput = function () { st.stopNotes[i] = m.value; };
-      l.appendChild(n); l.appendChild(w); l.appendChild(m); d.appendChild(l); d.appendChild(x); box.appendChild(d);
+      l.appendChild(n); l.appendChild(w); l.appendChild(m); d.appendChild(l); d.appendChild(x); box.appendChild(d); if (typeof addrSuggest === 'function') addrSuggest(n);
     });
     $('addStop').textContent = f === 'junk' ? '+ Add another pickup address · from ' + money(STOP_CENTS) : '+ Add a stop';
     if (['junk', 'move', 'delivery'].indexOf(f) >= 0) $('addStop').hidden = st.stops.length >= MAX_STOPS;
@@ -701,6 +701,48 @@
     });
   }
   ['pickup', 'dropoff', 'itemTotal'].forEach(function (id) { $(id).addEventListener('input', refreshSoon); $(id).addEventListener('change', refresh); });
+
+  // Address suggestions while they type (like Sudgo and Uber). Server: GET /hermzo/places (Geoapify or Census + OpenStreetMap).
+  // Only suggestions that match the typed house number and street start are shown, so a half-typed address never
+  // offers a different street.
+  function addrSuggest(inp) {
+    if (!inp || inp._ac) return; inp._ac = true; inp.setAttribute('autocomplete', 'off');
+    var box = document.createElement('div'); box.className = 'ac-list'; box.hidden = true; box.setAttribute('role', 'listbox');
+    inp.insertAdjacentElement('afterend', box);
+    var t = null, seq = 0, items = [], on = -1;
+    var norm = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); };
+    function close() { box.hidden = true; on = -1; }
+    function pick(p) { inp.value = p.address; close(); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+    function draw() {
+      box.innerHTML = '';
+      items.forEach(function (p, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ac-item' + (i === on ? ' on' : ''); b.setAttribute('role', 'option');
+        b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = p.main; b.lastChild.textContent = p.sub || '';
+        b.addEventListener('mousedown', function (e) { e.preventDefault(); pick(p); }); box.appendChild(b); });
+      box.style.left = inp.offsetLeft + 'px'; box.style.right = 'auto'; box.style.width = inp.offsetWidth + 'px';
+      box.hidden = !items.length;
+    }
+    inp.addEventListener('input', function (e) {
+      if (!e.isTrusted) return; clearTimeout(t); var q = inp.value.trim();
+      if (q.length < 5) { close(); return; }
+      t = setTimeout(function () {
+        var my = ++seq, typed = norm(q).split(' ');
+        fetch(API + '/places?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
+          if (my !== seq) return;
+          items = (j.places || []).filter(function (p) { var m = norm(p.address);
+            return typed.slice(0, 2).every(function (w) { return !w || m.split(' ').some(function (x) { return x.indexOf(w) === 0; }); }); }).slice(0, 5);
+          on = -1; draw();
+        }).catch(close);
+      }, 250);
+    });
+    inp.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length; draw(); }
+      else if (e.key === 'Enter' && on >= 0) { e.preventDefault(); pick(items[on]); }
+      else if (e.key === 'Escape') close();
+    });
+    inp.addEventListener('blur', function () { setTimeout(close, 150); });
+  }
+  addrSuggest($('pickup')); addrSuggest($('dropoff'));
 
   // Request-only until drivers and the apps are live: the server says so in every quote.
   var REQ_ONLY = true;

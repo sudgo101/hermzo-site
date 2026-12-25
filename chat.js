@@ -53,7 +53,7 @@
     '<div id="hzc-fine">AI assistant. A Hermzo team member can jump in anytime.</div>';
   function mount() {
     document.body.appendChild(btn); document.body.appendChild(p);
-    var sb = document.querySelector('.sticky-book,.btm'); if (sb) document.body.classList.add('hzc-sticky');
+    var sb = document.querySelector('.sticky-book,.btm,.mbar'); if (sb) document.body.classList.add('hzc-sticky');
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
