@@ -874,7 +874,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
         '<div class="small"><b>' + esc(d.customer_name) + '</b>' + (d.company ? ' · ' + esc(d.company) : '') + ' · <a href="tel:' + esc(d.customer_phone) + '">' + esc(phone(d.customer_phone)) + '</a> · <a href="sms:' + esc(d.customer_phone) + '">text</a>' + (d.customer_email ? ' · <a href="mailto:' + esc(d.customer_email) + '">email</a>' : '') + '</div>' +
         '<div class="rq-pay"><span class="small dim">Final price $</span><input class="input mono" type="number" min="5" step="0.01" value="' + (d.total_cents / 100).toFixed(2) + '" data-rqprice="' + esc(d.id) + '"><button class="btn pri sm" data-rqlink="' + esc(d.id) + '">' + (linked ? 'Send new pay link' : 'Send Stripe pay link') + '</button></div>' +
         (link ? '<div class="rq-link">' + esc(link) + ' <button class="btn sm" data-rqcopy="' + esc(link) + '">Copy</button> <a class="btn sm" href="' + esc(smsPay(d, link)) + '">Text from my phone</a></div>' : '') +
-        '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-job="' + esc(d.id) + '">Open job</button><button class="btn good sm" data-rqrel="' + esc(d.id) + '">Paid another way · send to drivers</button><button class="btn bad sm" data-rqcancel="' + esc(d.id) + '">Cancel</button></div>' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-job="' + esc(d.id) + '">Open job</button><button class="btn sm" data-rqdate="' + esc(d.id) + '">Change date</button><button class="btn good sm" data-rqrel="' + esc(d.id) + '">Paid another way · send to drivers</button><button class="btn bad sm" data-rqcancel="' + esc(d.id) + '">Cancel</button></div>' +
       '</div>';
     }).join('') : '<div class="empty">No requests waiting. New bookings show up here first.</div>';
   }
@@ -900,6 +900,18 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       if (!confirm('Re-price HZ request as ' + SIZE_NAME[z.dataset.rqsize] + '? Any pay link already sent stops being used.')) return;
       z.disabled = true;
       api('/admin/deliveries/' + z.dataset.id + '/requote', { size: z.dataset.rqsize, weight_lbs: +z.dataset.lb || 0, longest_in: +z.dataset.len || 0 }).then(function (r) { delete rqLinks[z.dataset.id]; toast('Now ' + r.vehicle_label + ' · ' + money(r.total_cents)); return loadRequests(); }).catch(fail).finally(function () { z.disabled = false; });
+      return;
+    }
+    var dt = e.target.closest('[data-rqdate]');
+    if (dt) {
+      var day = prompt('New date (YYYY-MM-DD):', ''); if (!day) return;
+      var hr = prompt('Start of the 2-hour window, 24-hour clock (e.g. 9 for 9–11 AM, 16 for 4–6 PM):', '9'); if (hr === null) return;
+      var h = Math.max(6, Math.min(20, parseInt(hr, 10) || 9)), t = new Date(day + 'T' + (h < 10 ? '0' : '') + h + ':00:00');
+      if (isNaN(t.getTime())) { toast('That date did not work. Use YYYY-MM-DD.', true); return; }
+      var f = function (x) { return (x % 12 || 12) + (x < 12 ? ' AM' : ' PM'); };
+      var label = t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + f(h) + '–' + f(h + 2);
+      if (!confirm('Move this request to ' + label + '? Then send a new pay link so the email shows the new date.')) return;
+      api('/admin/deliveries/' + dt.dataset.rqdate + '/reschedule', { scheduled_for: t.toISOString(), window_label: label }).then(function () { toast('Moved to ' + label); return loadRequests(); }).catch(fail);
       return;
     }
     var r = e.target.closest('[data-rqrel]');
