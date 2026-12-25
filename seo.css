@@ -90,3 +90,7 @@
 .hzkey .k-asap[hidden]{display:none}
 
 .glance{border-collapse:collapse;margin:8px 0 18px}.glance th{text-align:left;font-weight:600;padding:7px 16px 7px 0;color:var(--muted,#6b7280);vertical-align:top}.glance td{padding:7px 0}
+
+/* Dec 25: no empty space in the price card when a size has no extra lines */
+.ip-h small:empty{display:none}
+.ip-h:not(:has(small:not(:empty))){min-height:0}
