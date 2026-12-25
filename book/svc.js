@@ -650,9 +650,14 @@
   function sizeUp() {
     var text = $('szText').value.trim();
     if (!text && !st.paths.length) { msg(st.photos.length ? 'Your photos are still saving. Try again in a second.' : 'Tell us what you need, or add a photo.', true); $('szText').focus(); return; }
-    var my = ++szSeq, go = $('szGo'); go.disabled = true; go.hidden = false; go.textContent = 'Working out what you need…'; msg('');
+    var my = ++szSeq, go = $('szGo'); go.disabled = true; go.hidden = false; msg('');
+    // Dec 25: show progress while the AI reads the job (about 10 seconds), so it doesn't look stuck
+    var steps = ['Reading what you wrote…'].concat(st.paths.length ? ['Looking at your photos…'] : [], ['Listing the items…', 'Picking the right vehicle and crew…', 'Working out your price…', 'Almost there…']);
+    var k = 0, t0 = Date.now(); go.classList.add('working'); go.textContent = steps[0]; go.style.setProperty('--p', '4%');
+    var tick = setInterval(function () { var pc = Math.min(94, Math.round(100 * (1 - Math.exp(-(Date.now() - t0) / 5000)))); go.style.setProperty('--p', pc + '%'); var n = Math.min(steps.length - 1, Math.floor((Date.now() - t0) / 2200)); if (n !== k) { k = n; go.textContent = steps[k]; } }, 200);
+    var done = function () { clearInterval(tick); go.classList.remove('working'); go.style.removeProperty('--p'); };
     post('/size-up', { service: st.svc, text: stopText(), photo_paths: st.paths, access: st.access }).then(function (j) {
-      if (my !== szSeq) return; go.disabled = false;
+      if (my !== szSeq) return; done(); go.disabled = false;
       if (!j._ok || !j.token) { msg(j.error && j.error !== 'off' ? j.error : 'We couldn’t check that right now. Try again in a minute.', true); paintSized(); return; }
       st.sized = j; st.sizeTok = j.token; st.sizeStale = false; st.size = j.size;
       if (fam() === 'delivery') { st.lb = j.heaviest_lb; st.len = j.longest_in; }

@@ -145,3 +145,6 @@ body.bk{background:radial-gradient(1000px 600px at 90% -10%,#1d2c63 0,rgba(29,44
 .ac-item b{display:block;font-weight:600}
 .ac-item span{display:block;font-size:.85em;opacity:.7}
 .ac-item:hover,.ac-item.on{background:rgba(249,115,22,.16)}
+
+/* Price check progress (Dec 25) */
+#szGo.working{opacity:1;cursor:progress;background:linear-gradient(90deg,rgba(255,255,255,.22) var(--p,0%),transparent var(--p,0%)),var(--orange,#F97316);transition:background .2s}
