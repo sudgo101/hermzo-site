@@ -13,6 +13,7 @@
     shop: ['shop-for-me', 'grocery-delivery', 'costco-delivery', 'pharmacy-delivery', 'pet-supply-delivery', 'water-delivery', 'moving-supplies-delivery', 'storm-prep-delivery', 'senior-errands', 'airbnb-restocking'],
     move: ['small-moves', 'move-out-package', 'storage-unit-movers', 'senior-movers', 'college-movers', 'piano-movers', 'office-movers', 'home-staging-movers', 'moving-labor', 'same-day-movers', 'heavy-lifting', 'packing-help'],
     home: ['tv-mounting', 'furniture-assembly', 'picture-hanging', 'curtain-blind-installation', 'smart-home-installation', 'washer-dryer-hookup', 'gym-equipment-assembly', 'outdoor-assembly', 'home-organizing'],
+    roadside: ['jump-start', 'gas-delivery'], // Dec 26, 2026: Austin area only, ASAP
     junk: ['junk-removal', 'bulk-trash-pickup', 'couch-removal', 'mattress-disposal', 'appliance-removal', 'furniture-removal', 'electronics-disposal', 'trash-pickup', 'recurring-pickup', 'christmas-tree-removal', 'heavy-item-removal', 'fixture-removal', 'outdoor-removal', 'scrap-metal-pickup', 'pallet-pickup', 'garage-cleanout', 'estate-cleanout', 'yard-waste-removal', 'storm-debris-removal', 'carpet-removal', 'box-haul-away', 'construction-debris-removal', 'property-cleanouts', 'donation-pickup'],
   };
   // Sudgo-style service tiles: emoji + one short line under the name
@@ -100,6 +101,7 @@
    ['washer-dryer-hookup', 'task', 'hk_pair', [{ v: 'hk_pair', t: 'Washer + electric dryer' }, { v: 'hk_one', t: 'Just one' }]],
    ['gym-equipment-assembly', 'task', 'gy_med', [{ v: 'gy_small', t: 'Bench, rack or rower' }, { v: 'gy_med', t: 'Treadmill, bike or elliptical' }, { v: 'gy_large', t: 'Home gym / cable machine' }]],
    ['outdoor-assembly', 'task', 'ob_grill', [{ v: 'ob_grill', t: 'Grill' }, { v: 'ob_patio', t: 'Patio set' }, { v: 'ob_tramp', t: 'Trampoline' }, { v: 'ob_play', t: 'Playset or swing set' }]],
+   ['jump-start', 'task', 'rs_jump', [{ v: 'rs_jump', t: 'Jump start' }]], ['gas-delivery', 'task', 'rs_gas', [{ v: 'rs_gas', t: 'Up to 2 gallons of regular' }]],
    ['home-organizing', 'task', 'or_closet', [{ v: 'or_closet', t: 'Closet or pantry' }, { v: 'or_room', t: 'A room or kitchen' }, { v: 'or_garage', t: 'Garage' }]],
    ['piano-movers', 'move', 'pm_ground', [{ v: 'pm_ground', t: 'Upright piano, ground floor' }, { v: 'pm_stairs', t: 'Upright piano with stairs' }]],
   ].forEach(function (r) { CAT.services[r[0]] = { family: r[1], size: r[2], sizes: r[3], addons: ['priority'] }; });
@@ -110,6 +112,8 @@
     CAT.shop = !!j.shop; document.querySelector('[data-fam="shop"]').hidden = !j.shop; // Shop for Me is paused until HERMZO_SHOP=1
     CAT.sizes = j.sizes; CAT.addons = j.addons; INV = j.inventory || null; AI = !!j.ai_photos; AISIZE = !!j.ai_size; if (j.max_stops) MAX_STOPS = j.max_stops; if (j.stop_cents) STOP_CENTS = j.stop_cents;
     j.services.forEach(function (s) { CAT.services[s.slug] = { family: s.family, size: s.size, addons: s.addons, sizes: s.sizes, defaults: s.defaults || {}, asap_fee: s.asap_fee }; });
+    // a deep link to a service only the server knows about: open it now that the list is here
+    try { var dl = new URLSearchParams(location.search).get('service'); if (dl && !st.svc && CAT.services[dl]) { var dg = Object.keys(GROUPS).filter(function (x) { return GROUPS[x].indexOf(dl) >= 0; })[0]; if (dg) { pickGroup(dg); pickService(dl); } } } catch (e) {}
     if (st.svc) pickService(st.svc, true);
   }).catch(function () {});
 
@@ -295,7 +299,10 @@
     items: {}, other: [], photos: [], paths: [], stops: [], win: null, access: { from: { how: 'ground', flights: 1 }, to: { how: 'ground', flights: 1 } } };
   var INV = null, AI = false, AISIZE = false, MAX_STOPS = 4, STOP_CENTS = 1000;
   // AI sizing (Dec 22): the customer only picks the service and says what they need; the AI picks the size.
-  function aiSized() { var f = fam(); return AISIZE && !!f && f !== 'shop'; }
+  var ROADSIDE = { 'jump-start': 1, 'gas-delivery': 1 }; // one fixed price each, no AI sizing
+  SUB['jump-start'] = ['🔋', 'Dead battery? We bring a jump pack']; SUB['gas-delivery'] = ['⛽', '2 gallons of regular, to your car'];
+  SHORT['jump-start'] = 'Jump start'; SHORT['gas-delivery'] = 'Gas delivery';
+  function aiSized() { var f = fam(); return AISIZE && !!f && f !== 'shop' && !ROADSIDE[st.svc]; }
   function hasItems() { return usesItems() && (Object.keys(st.items).length > 0 || st.other.length > 0); }
   function usesItems() { var s = st.svc && CAT.services[st.svc]; return !AISIZE && !!(INV && s && !s.sizes && (s.family === 'junk' || s.family === 'move')); }
   var fam = function () { return st.svc ? CAT.services[st.svc].family : null; };
@@ -332,7 +339,7 @@
     $('txNote').hidden = (CAT.tx || []).indexOf(k) < 0;
     // size choices
     var sz = $('sizes'); sz.innerHTML = ''; sz.hidden = f === 'shop';
-    $('sizeTitle').textContent = s.sizes ? (f === 'task' ? ({ 'tv-mounting': 'How many TVs?', 'picture-hanging': 'How many pieces?', 'curtain-blind-installation': 'How many windows?', 'smart-home-installation': 'How many devices?', 'washer-dryer-hookup': 'What are we hooking up?', 'home-organizing': 'What are we organizing?' }[st.svc] || 'What are we assembling?') : f === 'move' ? 'What are we moving?' : 'What has to go?') : { delivery: 'How big is it?', move: 'How big is the move?', labor: 'How big is the job?', junk: 'How much junk?', shop: 'Your order' }[f];
+    $('sizeTitle').textContent = s.sizes ? (f === 'task' ? ({ 'tv-mounting': 'How many TVs?', 'picture-hanging': 'How many pieces?', 'curtain-blind-installation': 'How many windows?', 'smart-home-installation': 'How many devices?', 'washer-dryer-hookup': 'What are we hooking up?', 'home-organizing': 'What are we organizing?', 'jump-start': 'Roadside help', 'gas-delivery': 'Roadside help' }[st.svc] || 'What are we assembling?') : f === 'move' ? 'What are we moving?' : 'What has to go?') : { delivery: 'How big is it?', move: 'How big is the move?', labor: 'How big is the job?', junk: 'How much junk?', shop: 'Your order' }[f];
     list.forEach(function (o) {
       var b = el('button', 'chip' + (o.v === st.size ? ' on' : ''), o.t + (o.cents ? ' · ' + money(o.cents) : '')); b.type = 'button';
       b.addEventListener('click', function () { st.size = o.v; photoText(); if (usesItems()) { st.items = {}; st.other = []; drawItems(); } [].forEach.call(sz.children, function (x) { x.classList.toggle('on', x === b); }); drawTruck(); refresh(); });
