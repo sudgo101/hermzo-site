@@ -1336,6 +1336,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     if (v.type === 'cargo_van') return 'van';
     if (v.type === 'pickup_trailer') return 'hotshot';
     if (v.type === 'box_truck') return 'box';
+    if (v.body) return v.body === 'car' ? 'car' : 'suv'; // set by the driver app or the admin (migration 043)
     return SUV_RE.test([v.make, v.model].join(' ')) ? 'suv' : 'car';
   }
   var dVeh = 'all';
@@ -1343,7 +1344,8 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     var v = (d.vehicles || [])[0], c = VCATS.filter(function (x) { return x.k === vcat(d); })[0];
     if (!v) return '<span class="dim small">' + esc(c.label) + '</span>';
     var name = [v.year, v.make, v.model].filter(Boolean).join(' ') || c.label;
-    var bits = [v.color, v.plate_last4 ? '•' + v.plate_last4 : '', v.has_liftgate ? 'liftgate' : '', v.cargo_length_ft ? v.cargo_length_ft + ' ft' : '', v.status !== 'approved' ? v.status : ''].filter(Boolean).join(' · ');
+    var guessed = v.type === 'car' && !v.body;
+    var bits = [guessed ? 'type guessed from model' : '', v.color, v.plate_last4 ? '•' + v.plate_last4 : '', v.has_liftgate ? 'liftgate' : '', v.cargo_length_ft ? v.cargo_length_ft + ' ft' : '', v.status !== 'approved' ? v.status : ''].filter(Boolean).join(' · ');
     var more = (d.vehicles || []).length > 1 ? ' <span class="dim small">+' + ((d.vehicles || []).length - 1) + ' more</span>' : '';
     return '<div style="display:flex;gap:8px;align-items:center">' + (v.photo_url ? '<img src="' + esc(v.photo_url) + '" alt="" width="44" height="33" style="border-radius:6px;object-fit:cover;flex:none">' : '') +
       '<div><b>' + esc(name) + '</b>' + more + '<div class="small dim">' + esc(c.label) + (bits ? ' · ' + esc(bits) : '') + '</div></div></div>';
@@ -1385,6 +1387,9 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       var vehicles = (r.vehicles || []).map(function (v) {
         return '<div class="box"><div class="row" style="justify-content:space-between"><b>' + esc([v.year, v.make, v.model].filter(Boolean).join(' ') || VEH[v.type]) + '</b><span class="st ' + (v.status === 'approved' ? 'delivered' : v.status === 'pending' ? 'searching' : 'cancelled') + '">' + esc(v.status) + '</span></div><div class="small sub">' + esc(VEH[v.type]) + ' · ' + esc(v.color || '') + ' · plate ' + esc(v.plate || '—') + ' ' + esc(v.plate_state || '') + (v.has_liftgate ? ' · liftgate' : '') + (v.max_lbs ? ' · ' + v.max_lbs + ' lbs' : '') + (v.active ? ' · <b>active</b>' : '') + '</div>' +
           '<div class="photos" style="margin-top:8px">' + (v.photo_urls || []).filter(Boolean).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="vehicle" loading="lazy"></a>'; }).join('') + '</div>' +
+          (v.type === 'car' ? '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span class="small dim">Body:</span>' + [['car', 'Car'], ['suv', 'SUV'], ['minivan', 'Minivan']].map(function (o) {
+            var guess = !v.body && (o[0] === 'car' ? !SUV_RE.test([v.make, v.model].join(' ')) : o[0] === 'suv' && SUV_RE.test([v.make, v.model].join(' ')));
+            return '<button class="btn sm' + (v.body === o[0] ? ' good' : ' ghost') + '" data-vbody="' + esc(v.id) + '" data-b="' + o[0] + '">' + o[1] + (guess ? ' (guess)' : '') + '</button>'; }).join('') + '</div>' : '') +
           '<div class="row" style="margin-top:8px">' + (v.status !== 'approved' ? '<button class="btn sm good" data-veh="' + esc(v.id) + '" data-d="approve">Approve vehicle</button>' : '') + (v.status !== 'rejected' ? '<button class="btn sm bad" data-veh="' + esc(v.id) + '" data-d="reject">Reject</button>' : '') + '</div></div>';
       }).join('');
       openDrawer(
@@ -1406,6 +1411,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   $('panel').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || curJob || !curDrv) return;
     var id = curDrv.user_id;
+    if (b.dataset.vbody) { api('/admin/vehicles/' + b.dataset.vbody + '/body', { body: b.dataset.b }).then(function () { toast('Saved: ' + b.textContent.replace(' (guess)', '')); openDriver(id); loadDrivers(); }).catch(fail); return; }
     if (b.dataset.veh) api('/admin/vehicles/' + b.dataset.veh + '/decision', { decision: b.dataset.d }).then(function () { toast('Vehicle ' + b.dataset.d + 'd'); openDriver(id); }).catch(fail);
     if (b.dataset.auth) api('/admin/drivers/' + id + '/authority', { verified: b.dataset.auth === '1' }).then(function () { toast('Saved'); openDriver(id); }).catch(fail);
     if (b.dataset.dec) {
