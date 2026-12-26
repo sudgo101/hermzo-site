@@ -1113,6 +1113,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 
   var curJob = null;
   function distMi(a, b, c, d) { var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2); return 7917.5 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y)); }
+  function localIn(iso) { var t = new Date(iso); return new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
   function openJob(id) {
     appOpenId = null;
     openDrawer('<p class="dim">Loading…</p>');
@@ -1155,6 +1156,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
         (d.signature_url ? '<div class="box"><h3>✍️ Signed by ' + esc(d.received_by || 'receiver') + (d.signed_at ? ' · ' + esc(new Date(d.signed_at).toLocaleString()) : '') + '</h3><img src="' + esc(d.signature_url) + '" alt="Signature" style="background:#fff;border-radius:10px;max-width:100%;width:360px"></div>' : '') +
         '<div class="box"><h3>Message from Hermzo <span class="small dim">(customers get it by email)</span></h3><div class="row"><select class="input" id="txTo" style="width:150px"><option value="customer">Customer</option>' + (d.driver_id ? '<option value="driver">Driver</option>' : '') + '</select><textarea class="input" id="txMsg" rows="3" maxlength="3000" placeholder="Your driver is 10 minutes out…" style="flex:1;min-width:200px;resize:vertical"></textarea><button class="btn" id="txBtn">Send text</button></div>' +
           '<div class="row" style="margin-top:8px"><input class="input" id="noteMsg" type="text" placeholder="Internal note (only admins see this)" style="flex:1"><button class="btn" id="noteBtn">Add note</button></div></div>' +
+        (['requested', 'pending_payment', 'unassigned', 'searching', 'assigned'].indexOf(d.status) > -1 ? '<div class="box"><h3>Change the arrival time</h3><div class="row" style="flex-wrap:wrap"><input class="input" id="mvWhen" type="datetime-local" step="900" aria-label="New date and time" value="' + esc(d.scheduled_for ? localIn(d.scheduled_for) : '') + '" style="flex:1;min-width:200px"><button class="btn good" id="mvBtn">Save new time</button></div><p class="small muted">Drivers see the new time. The customer is not told, so message them too.</p></div>' : '') +
         '<div class="box"><h3>Actions</h3><div class="row">' +
           (canSend ? '<button class="btn good" id="relBtn">Mark paid · send to drivers</button>' : '') +
           (d.status !== 'delivered' && d.status !== 'cancelled' ? '<button class="btn bad" id="cxBtn">Cancel delivery…</button>' : '') +
@@ -1192,6 +1194,12 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       api('/admin/deliveries/' + id + '/cancel', { reason: reason, pay_driver: started ? !!payDriver : undefined, refund: !!refund, refund_cents: amt ? Math.round(Number(amt) * 100) : undefined }).then(function (r) { toast((r.refunded ? 'Cancelled and refunded' : 'Cancelled') + (r.driver_cancel_pay_cents ? ' · driver gets ' + money(r.driver_cancel_pay_cents) : '')); loadLive(); openJob(id); }).catch(fail);
     }
     if (b.id === 'txBtn') { var m = $('txMsg').value.trim(); if (!m) return; b.disabled = true; api('/admin/deliveries/' + id + '/text', { to: $('txTo').value, message: m }).then(function (r) { toast(r.ok ? (r.how === 'email' ? 'Emailed the customer' : 'Text sent') : 'Saved — texts are off until Twilio is set up'); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); }
+    if (b.id === 'mvBtn') {
+      var mt = new Date($('mvWhen').value); if (!$('mvWhen').value || isNaN(mt.getTime())) { toast('Pick a date and time', true); return; }
+      var ml = mt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + mt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      if (!confirm('Move this job to ' + ml + '?')) return;
+      b.disabled = true; api('/admin/deliveries/' + id + '/reschedule', { scheduled_for: mt.toISOString(), window_label: ml }).then(function () { toast('Moved to ' + ml); loadLive(); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); return;
+    }
     if (b.id === 'noteBtn') { var n = $('noteMsg').value.trim(); if (!n) return; api('/admin/deliveries/' + id + '/note', { note: (NAME ? NAME + ': ' : '') + n }).then(function () { toast('Note added'); openJob(id); }).catch(fail); }
   });
 
