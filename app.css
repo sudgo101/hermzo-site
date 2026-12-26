@@ -1,0 +1,9 @@
+/* App download buttons and sections (Dec 25, 2026) */
+.gplay{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:8px 20px;border-radius:14px;background:#0F1B3D;color:#fff!important;text-decoration:none;font:600 1.06rem/1.15 Inter,sans-serif;border:1.5px solid rgba(255,255,255,.35)}
+.gplay svg{flex:none;width:20px;height:22px}.gplay small{display:block;font-weight:500;font-size:.8rem;opacity:.85}.gplay:hover{background:#1B2B5E}.gplay:focus-visible{outline:3px solid #F97316;outline-offset:3px}
+.getapp .in{display:grid;grid-template-columns:7fr 5fr;gap:56px;align-items:center}.getapp p{max-width:34em}.getapp .row2{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:22px 0 12px}.getapp .fine{font-size:.98rem;opacity:.85;margin:0;text-align:left}
+.getapp .shots{display:flex;gap:20px;justify-content:center}.getapp .shots img{width:min(210px,42vw);height:auto;border-radius:26px;border:6px solid #0A1230;box-shadow:0 0 0 1.5px #4A5B8F}.getapp .shots img+img{margin-top:44px}
+.dv .getapp{background:#0F1B3D;padding:90px 0}.dv .getapp p{font-size:1.1rem;color:#D5DEF2}
+.drvapp{display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}.drvapp .who{display:flex;gap:18px;align-items:center;flex:1 1 420px}.drvapp img{width:76px;height:76px;border-radius:18px;flex:none}.drvapp h2{margin:0 0 6px}.drvapp p{margin:0;max-width:40em}
+.appline{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;text-align:center;margin:36px 0 0;font-size:1rem}
+@media(max-width:900px){.getapp .in{grid-template-columns:1fr;gap:34px}.dv .getapp{padding:60px 0}}
