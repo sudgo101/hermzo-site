@@ -261,8 +261,9 @@
 
     $('timeline').innerHTML = '';
     d.timeline.slice().reverse().forEach(function (e) { var li = document.createElement('li'); li.textContent = e.text; var tm = document.createElement('time'); tm.textContent = fmt(e.at); li.appendChild(tm); $('timeline').appendChild(li); });
-    $('cancelBtn').hidden = !d.can_cancel; cancelFee = d.cancel_fee_cents || 0; cancelTotal = d.total_cents || 0;
-    $('cancelBtn').textContent = cancelFee ? 'Cancel delivery ($' + (cancelFee / 100).toFixed(0) + ' fee)' : 'Cancel delivery';
+    $('cancelBtn').hidden = !d.can_cancel; cancelFee = d.cancel_fee_cents || 0; cancelTotal = d.total_cents || 0; cancelStage = d.cancel_stage || '';
+    cancelRefund = d.cancel_refund_cents != null ? d.cancel_refund_cents : cancelTotal - cancelFee;
+    $('cancelBtn').textContent = cancelFee ? 'Cancel ($' + (cancelFee / 100).toFixed(2) + ' fee)' : 'Cancel delivery';
     tickFresh();
   }
 
@@ -288,11 +289,13 @@
     if (navigator.share) navigator.share({ title: 'Hermzo delivery', text: 'Track this delivery live', url: url }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { $('shareBtn').textContent = 'Link copied ✓'; setTimeout(function () { $('shareBtn').textContent = 'Share tracking link'; }, 2000); });
   });
-  var cancelFee = 0, cancelTotal = 0;
+  var cancelFee = 0, cancelTotal = 0, cancelRefund = 0, cancelStage = '';
   $('cancelBtn').addEventListener('click', function () {
+    var usd = function (c) { return '$' + (c / 100).toFixed(2); };
+    var why = { accepted: 'Your crew is locked in for this job', on_the_way: 'Your crew is already on the way', arrived: 'Your crew is already there' }[cancelStage] || 'Your crew is booked';
     var msg = cancelFee
-      ? 'Your driver is already on the way. Cancelling now costs $' + (cancelFee / 100).toFixed(2) + ', which goes to your driver for their time. You’ll be refunded the rest' + (cancelTotal ? ' ($' + ((cancelTotal - cancelFee) / 100).toFixed(2) + ')' : '') + '. Cancel?'
-      : 'Cancel this delivery? You’ll get a full refund.';
+      ? why + '. Cancelling now costs ' + usd(cancelFee) + (cancelRefund > 0 ? ', and you’ll be refunded ' + usd(cancelRefund) : ', with no refund') + '. Cancel anyway?'
+      : 'Cancel this booking? You’ll get a full refund.';
     if (!confirm(msg)) return;
     fetch(API + '/track/' + encodeURIComponent(id) + '/cancel?t=' + encodeURIComponent(t) + (cancelFee ? '&accept_fee=1' : ''), { method: 'POST' }).then(function (r) { return r.json().then(function (j) { j._ok = r.ok; return j; }); })
       .then(function (j) { if (!j._ok) { $('err').textContent = j.error; return; } load(); });
