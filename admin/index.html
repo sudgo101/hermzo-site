@@ -173,7 +173,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 .drawer{position:fixed;inset:0;z-index:2000;background:rgba(2,6,23,.55)}
 .drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(620px,100%);background:var(--bg2);border-left:1px solid var(--line2);overflow-y:auto;padding:18px 18px 40px;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
 .kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0}
-.kv dt{color:var(--dim);font-size:.84rem}.kv dd{margin:0}
+.kv dt{color:var(--dim);font-size:.84rem}.kv dd{margin:0}.loadl{margin:0;padding-left:18px;display:grid;gap:4px}.sumb{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}.sumb div{border:1px solid var(--line);border-radius:12px;padding:10px}.sumb small{display:block;color:var(--dim);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}.sumb b{font-size:1.02rem}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
 .box h3{margin-bottom:10px}
 .tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line2)}
@@ -777,6 +777,28 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     });
   }
   function waitMin(j) { return Math.round((Date.now() - new Date(j.paid_at || j.created_at).getTime()) / 60000); }
+  // Dec 26 (owner: "make everything easy to read"): short addresses, readable waits, the load split into lines
+  var ST_AB = { alabama:'AL',alaska:'AK',arizona:'AZ',arkansas:'AR',california:'CA',colorado:'CO',connecticut:'CT',delaware:'DE',florida:'FL',georgia:'GA',hawaii:'HI',idaho:'ID',illinois:'IL',indiana:'IN',iowa:'IA',kansas:'KS',kentucky:'KY',louisiana:'LA',maine:'ME',maryland:'MD',massachusetts:'MA',michigan:'MI',minnesota:'MN',mississippi:'MS',missouri:'MO',montana:'MT',nebraska:'NE',nevada:'NV','new hampshire':'NH','new jersey':'NJ','new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND',ohio:'OH',oklahoma:'OK',oregon:'OR',pennsylvania:'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD',tennessee:'TN',texas:'TX',utah:'UT',vermont:'VT',virginia:'VA',washington:'WA','west virginia':'WV',wisconsin:'WI',wyoming:'WY' };
+  function shortAddr(a) {
+    var p = String(a || '').split(/,\s*/).filter(function (x) { return x && !/^(united states|usa|us)$/i.test(x) && !/ county$/i.test(x); });
+    p = [].concat.apply([], p.map(function (x) { var m = /^([A-Z]{2})\s+(\d{5}(?:-\d{4})?)$/.exec(x); return m ? [m[1], m[2]] : [x]; }));
+    if (p.length < 3) return { main: String(a || ''), sub: '' };
+    var zi = -1; p.forEach(function (x, i) { if (/^\d{5}(-\d{4})?$/.test(x)) zi = i; });
+    var si = -1; p.forEach(function (x, i) { if (ST_AB[x.toLowerCase()] || /^[A-Z]{2}$/.test(x)) si = i; });
+    if (si < 1) return { main: p.join(', '), sub: '' };
+    var city = p[si - 1], st = ST_AB[p[si].toLowerCase()] || p[si], zip = zi > si ? ' ' + p[zi] : '';
+    var head = p.slice(0, si - 1), name = '', street = '';
+    for (var i = 0; i < head.length; i++) { if (/^\d+[a-z]?$/i.test(head[i]) && head[i + 1]) { street = head[i] + ' ' + head[i + 1]; name = head.slice(0, i).join(', '); break; } if (/^\d+\s/.test(head[i])) { street = head[i]; name = head.slice(0, i).join(', '); break; } }
+    if (!street) { name = head[0] || ''; }
+    return { main: [name, street].filter(Boolean).join(' · ') || city, sub: city + ', ' + st + zip };
+  }
+  function addrHtml(a) { var s = shortAddr(a); return '<b>' + esc(s.main) + '</b>' + (s.sub ? '<div class="small">' + esc(s.sub) + ' <a class="dim" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a || '') + '" target="_blank" rel="noopener">map ↗</a></div>' : ''); }
+  function dur(m) { if (m < 60) return m + ' min'; if (m < 1440) return Math.floor(m / 60) + ' hr ' + (m % 60 ? m % 60 + ' min' : ''); var d = Math.floor(m / 1440); return d + ' day' + (d > 1 ? 's' : '') + (Math.floor((m % 1440) / 60) ? ' ' + Math.floor((m % 1440) / 60) + ' hr' : ''); }
+  function loadHtml(t) {
+    var parts = String(t || '').split(/\s*(?=🤖|🧾|🕒|📋|📦|🪜|📍)|\s+·\s+(?=(?:Arrival window|Pickup:|Drop-off:|Packing|Assembly|Haul|Priority|Box truck|Pickup truck|Cargo van))/u).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (parts.length < 2) return '<p style="margin:0">' + esc(t) + '</p>';
+    return '<ul class="loadl">' + parts.map(function (x) { return '<li>' + esc(x.replace(/\s*·\s*$/, '')) + '</li>'; }).join('') + '</ul>';
+  }
   function jobCard(j) {
     var w = waitMin(j), need = NEED.indexOf(j.status) > -1;
     var urgent = need && (j.speed === 'scheduled' ? (j.scheduled_for && new Date(j.scheduled_for) - Date.now() < 3 * 3600e3) : w >= 10);
@@ -1136,14 +1158,18 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       var offers = (r.offers || []).map(function (o) { var n = live.drivers.filter(function (x) { return x.user_id === o.driver_id; })[0]; return '<tr><td>' + esc(n ? n.full_name : o.driver_id.slice(0, 8)) + '</td><td>' + money(o.pay_cents) + '</td><td>' + (o.distance_mi != null ? Number(o.distance_mi).toFixed(1) + ' mi' : '—') + '</td><td>' + esc(o.status) + '</td><td>' + fmt(o.created_at) + '</td></tr>'; }).join('');
       openDrawer(
         '<div class="row" style="justify-content:space-between"><div><span class="mono dim small">' + esc(d.id) + '</span><h2>HZ-' + esc(d.code) + ' <span class="st ' + esc(d.status) + '">' + esc(STATUS[d.status] || d.status) + '</span></h2></div><button class="btn sm" data-close>Close</button></div>' +
-        (NEED.indexOf(d.status) > -1 ? '<div class="need">Waiting for a driver · ' + waitMin(d) + ' min · offer round ' + (d.offer_round || 0) + '. Assign someone below or raise the pay.</div>' : '') +
+        (NEED.indexOf(d.status) > -1 ? '<div class="need"><b>No driver yet.</b> Waiting ' + dur(waitMin(d)) + (d.offer_round ? ', ' + d.offer_round + ' round(s) of offers sent' : ', no offers sent yet') + '. Assign someone in Driver below, or raise the pay.</div>' : '') +
+        '<div class="sumb"><div><small>When</small><b>' + (d.scheduled_for ? esc(new Date(d.scheduled_for).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : esc(SPEED[d.speed] || '')) + '</b></div>' +
+          '<div><small>From → to</small><b>' + esc(shortAddr(d.pickup_address).sub.split(',')[0] || '') + ' → ' + esc(shortAddr(d.dropoff_address).sub.split(',')[0] || '') + '</b><div class="small dim">' + Number(d.miles).toFixed(1) + ' mi</div></div>' +
+          '<div><small>Vehicle</small><b>' + esc(VEH[d.vehicle_type] || d.vehicle_type || '') + '</b><div class="small dim">' + (d.crew_size ? d.crew_size + ' crew' : '') + '</div></div>' +
+          '<div><small>Price · driver pay</small><b>' + money(d.total_cents) + '</b><div class="small dim">pay ' + money(d.driver_pay_cents) + '</div></div></div>' +
         (REQ.indexOf(d.status) > -1 ? '<div class="need">Not paid yet. Text the customer a pay link, then press <b>Mark paid · send to drivers</b>.</div>' : '') +
         '<div class="box"><h3>Route</h3><dl class="kv">' +
-          '<dt>Pickup</dt><dd>' + esc(d.pickup_address) + (d.pickup_contact ? '<div class="small sub">' + esc(d.pickup_contact) + '</div>' : '') + (d.pickup_notes ? '<div class="small sub">📝 ' + esc(d.pickup_notes) + '</div>' : '') + '</dd>' +
-          '<dt>Drop-off</dt><dd>' + esc(d.dropoff_address) + (d.dropoff_contact ? '<div class="small sub">' + esc(d.dropoff_contact) + '</div>' : '') + (d.dropoff_notes ? '<div class="small sub">📝 ' + esc(d.dropoff_notes) + '</div>' : '') + '</dd>' +
-          '<dt>Trip</dt><dd>' + Number(d.miles).toFixed(1) + ' mi · ~' + d.est_minutes + ' min' + (d.long_haul ? ' · long distance · ' + d.transit_days + ' day(s)' : '') + '</dd>' +
+          '<dt>Pickup</dt><dd>' + addrHtml(d.pickup_address) + (d.pickup_contact ? '<div class="small sub">' + esc(d.pickup_contact) + '</div>' : '') + (d.pickup_notes ? '<div class="small sub">📝 ' + esc(d.pickup_notes) + '</div>' : '') + '</dd>' +
+          '<dt>Drop-off</dt><dd>' + addrHtml(d.dropoff_address) + (d.dropoff_contact ? '<div class="small sub">' + esc(d.dropoff_contact) + '</div>' : '') + (d.dropoff_notes ? '<div class="small sub">📝 ' + esc(d.dropoff_notes) + '</div>' : '') + '</dd>' +
+          '<dt>Trip</dt><dd>' + Number(d.miles).toFixed(1) + ' mi · about ' + dur(d.est_minutes || 0) + ' on the job' + (d.long_haul ? ' · long distance · ' + d.transit_days + ' day(s)' : '') + '</dd>' +
           '<dt>When</dt><dd>' + esc(SPEED[d.speed]) + (d.scheduled_for ? ' · ' + fmt(d.scheduled_for) : '') + ' · booked ' + fmt(d.created_at) + '</dd>' +
-          '<dt>Load</dt><dd>' + esc(d.item_description) + '<div class="small sub">' + esc(VEH[d.vehicle_type]) + ' · ' + esc(d.load_size) + (d.pallets ? ' · ' + d.pallets + ' pallets' : '') + (d.weight_lbs ? ' · ' + d.weight_lbs + ' lbs' : '') + (d.stairs_flights ? ' · ' + d.stairs_flights + ' flights' : '') + (d.needs_liftgate ? ' · liftgate' : '') + '</div></dd>' +
+          '<dt>Load</dt><dd>' + loadHtml(d.item_description) + '<div class="small sub">' + esc(VEH[d.vehicle_type]) + ' · ' + esc(d.load_size) + (d.pallets ? ' · ' + d.pallets + ' pallets' : '') + (d.weight_lbs ? ' · ' + d.weight_lbs + ' lbs' : '') + (d.stairs_flights ? ' · ' + d.stairs_flights + ' flights' : '') + (d.needs_liftgate ? ' · liftgate' : '') + '</div></dd>' +
         '</dl><div class="row" style="margin-top:10px"><a class="btn sm" href="' + esc(trackUrl) + '" target="_blank" rel="noopener">Open live tracking ↗</a><button class="btn sm" data-copy="' + esc(trackUrl) + '">Copy tracking link</button></div></div>' +
         '<div class="box"><h3>What they need</h3>' + (aiHtml(d, true) || '<p class="small dim">No AI check yet.</p>') + '<div class="row" style="margin-top:10px"><button class="btn sm" id="aiBtn">' + (d.ai_check ? 'Ask AI again' : 'Ask AI what they need') + '</button><span class="small dim">AI reads what they wrote and their photos. It never changes the price.</span></div></div>' +
         '<div class="box"><h3>What it looks like</h3>' + (picsHtml(d, true) || '<p class="small dim">No customer photo and no example picture yet.</p>') +
