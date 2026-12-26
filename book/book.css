@@ -20,6 +20,7 @@ body.bk{background:radial-gradient(1000px 600px at 90% -10%,#1d2c63 0,rgba(29,44
 .bk summary{color:#E2E8F0}
 .bk a{color:var(--orange-2)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+a.tile{text-decoration:none;display:block;color:#fff}a.tile b{color:#fff}
 .tile{position:relative;text-align:left;background:var(--panel2);border:1.5px solid var(--edge);border-radius:18px;padding:14px;cursor:pointer;color:#fff;font:inherit;transition:border-color .2s,transform .2s,background .2s}
 .tile:hover{border-color:#3B4E8A;transform:translateY(-2px)}
 .tile .em{display:block;font-size:1.6rem;line-height:1;margin-bottom:10px}
