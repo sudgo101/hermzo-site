@@ -250,10 +250,10 @@
     if (!box.firstChild) box.innerHTML = '<p class="hint">No match. Type any store below and we\u2019ll shop it.</p>';
   }
   // Partner stores: their own items and prices. The list and total fill in as the customer taps.
-  var SHOPS = {}, cart = null;
+  var SHOPS = {}, cart = null, WANT_SHOP = new URLSearchParams(location.search).get('shop'); // ?shop=<id>: open that store's items
   function loadShops(a) {
     if (!a || SHOPS[a]) return; SHOPS[a] = [];
-    fetch(API + '/shops?city=' + (a === 'dfw' ? 'dallas' : a)).then(function (r) { return r.json(); }).then(function (j) { SHOPS[a] = j.shops || []; if (SHOPS[a].length) drawStores(); }).catch(function () { SHOPS[a] = null; });
+    fetch(API + '/shops?city=' + (a === 'dfw' ? 'dallas' : a)).then(function (r) { return r.json(); }).then(function (j) { SHOPS[a] = j.shops || []; if (SHOPS[a].length) drawStores(); if (WANT_SHOP) { var ws = SHOPS[a].filter(function (x) { return x.id === WANT_SHOP; })[0]; if (ws) { WANT_SHOP = null; openShop(ws); } } }).catch(function () { SHOPS[a] = null; });
   }
   function closeShop() { if (!cart) return; cart = null; $('shopItems').hidden = true; $('items').value = ''; $('items').readOnly = $('itemTotal').readOnly = false; }
   function openShop(s) {
