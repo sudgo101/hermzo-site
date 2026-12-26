@@ -110,6 +110,7 @@
     if (!j || !j.services) return;
     CAT.tx = j.tx_paused || [];
     CAT.shop = !!j.shop; document.querySelector('[data-fam="shop"]').hidden = !j.shop; // Shop for Me is paused until HERMZO_SHOP=1
+    if (!j.shop && st.svc && GROUPS.shop.indexOf(st.svc) >= 0) { pickGroup('delivery'); pickService('store-pickup-delivery'); }
     CAT.sizes = j.sizes; CAT.addons = j.addons; INV = j.inventory || null; AI = !!j.ai_photos; AISIZE = !!j.ai_size; if (j.max_stops) MAX_STOPS = j.max_stops; if (j.stop_cents) STOP_CENTS = j.stop_cents;
     j.services.forEach(function (s) { CAT.services[s.slug] = { family: s.family, size: s.size, addons: s.addons, sizes: s.sizes, defaults: s.defaults || {}, asap_fee: s.asap_fee }; });
     // a deep link to a service only the server knows about: open it now that the list is here
@@ -853,7 +854,7 @@
   var want = qs.get('service');
   var store = qs.get('store');
   if (store) { $('store').value = store; if (!want) want = 'store-pickup-delivery'; $('notes').value = $('notes').value || ('Store: ' + store); }
-  if (!CAT.shop) { if (GROUPS.shop.indexOf(want) >= 0) want = 'store-pickup-delivery'; }
+  // Shop for Me links open it right away; if the server says it's off here, the services answer moves them to store pickup.
   if (want === 'small-move') want = 'small-moves';
   // Texas links to a paused move open loading help instead.
   var tx = AREAS.some(function (a) { return a.st === 'TX' && a.v === shop.area; });
