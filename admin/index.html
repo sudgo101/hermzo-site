@@ -1160,6 +1160,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
         (['requested', 'pending_payment', 'unassigned', 'searching', 'assigned'].indexOf(d.status) > -1 ? '<div class="box"><h3>Change the arrival time</h3><div class="row" style="flex-wrap:wrap"><input class="input" id="mvWhen" type="datetime-local" step="900" aria-label="New date and time" value="' + esc(d.scheduled_for ? localIn(d.scheduled_for) : '') + '" style="flex:1;min-width:200px"><button class="btn good" id="mvBtn">Save new time</button></div><p class="small muted">Drivers see the new time. The customer is not told, so message them too.</p></div>' : '') +
         '<div class="box"><h3>Actions</h3><div class="row">' +
           (canSend ? '<button class="btn good" id="relBtn">Mark paid · send to drivers</button>' : '') +
+          ((d.status === 'to_pickup' || d.status === 'at_pickup') && d.driver_id ? '<button class="btn ghost" id="nsBtn">No-show (no refund)…</button> ' : '') +
           (d.status !== 'delivered' && d.status !== 'cancelled' ? '<button class="btn bad" id="cxBtn">Cancel delivery…</button>' : '') +
           (d.stripe_payment_intent ? '<span class="small dim">Stripe: ' + esc(d.stripe_payment_intent) + '</span>' : '') +
         '</div></div>' +
@@ -1185,8 +1186,17 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     if (b.id === 'aiBtn') { b.disabled = true; b.textContent = 'Checking… (about 15 sec)'; api('/admin/deliveries/' + id + '/ai-check', {}).then(function (r) { toast(r.ai_check && r.ai_check.mismatch ? '⚠️ ' + r.ai_check.mismatch : 'AI: ' + (r.ai_check ? r.ai_check.vehicle_label : 'done')); openJob(id); loadJobs(); }).catch(fail).finally(function () { b.disabled = false; }); return; }
     if (b.id === 'exBtn') { b.disabled = true; b.textContent = 'Drawing… (about 20 sec)'; api('/admin/deliveries/' + id + '/example-image', { force: true }).then(function () { toast('Example picture ready'); openJob(id); loadJobs(); }).catch(fail).finally(function () { b.disabled = false; }); return; }
     if (b.id === 'relBtn') { if (!confirm('Mark HZ-' + curJob.code + ' paid and send it to drivers?')) return; b.disabled = true; api('/admin/deliveries/' + id + '/release', {}).then(function () { toast('Sent to drivers'); loadLive(); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); }
+    if (b.id === 'nsBtn') {
+      var nsNote = prompt('Close HZ-' + curJob.code + ' as a no-show? The crew couldn’t get in or reach the customer. No refund; the crew keeps their cancellation pay and the customer is told. Note (shown in the log):', ''); if (nsNote === null) return;
+      b.disabled = true; api('/admin/deliveries/' + id + '/no-show', { note: nsNote }).then(function (r) { toast('Closed as a no-show' + (r.driver_cancel_pay_cents ? ' · crew gets ' + money(r.driver_cancel_pay_cents) : '')); loadLive(); openJob(id); }).catch(fail).finally(function () { b.disabled = false; });
+      return;
+    }
     if (b.id === 'cxBtn') {
       var reason = prompt('Cancel HZ-' + curJob.code + '? Reason (shown in the log):', ''); if (reason === null) return;
+      if (curJob.stripe_payment_intent && confirm('Did the customer ask to cancel? OK = use the cancellation policy (free before a crew accepts or 24+ h out; Hermzo keeps 25% after a crew accepts, 50% on the way, 100% after they arrive; free if the crew is 15+ min late). Cancel = choose the refund yourself.')) {
+        api('/admin/deliveries/' + id + '/cancel', { reason: reason || 'customer', policy: true }).then(function (r) { toast('Cancelled · refunded ' + money(r.refund_cents) + ' · kept ' + money(r.kept_cents) + (r.driver_cancel_pay_cents ? ' · crew gets ' + money(r.driver_cancel_pay_cents) : '')); loadLive(); openJob(id); }).catch(fail);
+        return;
+      }
       var started = ['to_pickup', 'at_pickup'].indexOf(curJob.status) > -1 && curJob.driver_id;
       var fee = started ? (curJob.vehicle_type === 'car' ? 1500 : 2500) + ((curJob.crew_size || 1) >= 2 ? 1000 : 0) : 0;
       var payDriver = started ? confirm('The driver is already on the way. Pay them ' + money(fee) + ' cancellation pay? (OK = pay them, Cancel = no pay)') : false;
