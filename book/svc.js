@@ -272,7 +272,9 @@
     cart.items.filter(function (i) { return !q || (i.name + ' ' + (i.category || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 120).forEach(function (i) {
       var n = cart.n[i.id] || 0, d = el('div', 'good' + (n ? ' on' : '')), t = el('div');
       if (i.photo_url) { var m = el('img'); m.src = i.photo_url; m.alt = ''; m.loading = 'lazy'; d.appendChild(m); }
-      t.appendChild(el('b', null, i.name)); t.appendChild(el('small', null, [money(i.price_cents), i.options].filter(Boolean).join(', '))); d.appendChild(t);
+      t.appendChild(el('b', null, i.name)); t.appendChild(el('small', null, [money(i.price_cents), i.options].filter(Boolean).join(', ')));
+      if (i.url) { var lk = el('a', 'see', 'See photo on their site ↗'); lk.href = i.url; lk.target = '_blank'; lk.rel = 'noopener nofollow'; lk.style.cssText = 'display:block;font-size:.8rem;color:#F97316;margin-top:2px'; t.appendChild(lk); }
+      d.appendChild(t);
       d.appendChild(row(i.name, n, function (x) { cart.n[i.id] = Math.max(0, Math.min(50, x)); paintShop(q); sumCart(); refreshSoon(); }).lastChild); g.appendChild(d);
     });
     if (!g.firstChild) g.appendChild(el('p', 'hint', 'Nothing here matches. Add it in the crew notes and your driver will look for it.'));
