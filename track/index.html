@@ -60,6 +60,10 @@
   .photos em{position:absolute;left:8px;top:8px;font:600 .68rem 'IBM Plex Mono',monospace;background:rgba(10,18,48,.8);color:#fff;border-radius:6px;padding:2px 6px;font-style:normal}
   .acts{display:flex;gap:10px;flex-wrap:wrap}
   .acts .btn{flex:1}
+  .stars{display:flex;gap:6px}.stars button{font-size:2rem;line-height:1;background:none;border:0;cursor:pointer;color:#CBD5E1;padding:2px}.stars button.on{color:#F59E0B}
+  .pform textarea{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:10px;font:inherit;min-height:90px;margin:8px 0}
+  .pform label{display:block;margin:6px 0;font-weight:500}
+  .pnote{background:#F1F5F9;border-radius:12px;padding:12px;margin-top:8px}
   .done-banner{background:#DCFCE7;color:#14532D;border-radius:16px;padding:14px 16px;font-weight:600;margin-top:14px}
   .vanicon{transition:transform .2s linear;transform-origin:50% 50%}
   .leaflet-container{font-family:Inter,sans-serif}
@@ -114,6 +118,18 @@
       <img id="sigImg" alt="Receiver's signature">
       <p class="sigat" id="sigAt"></p>
     </div>
+  </div>
+
+  <div class="sec" id="rateSec" hidden>
+    <h2>How did it go?</h2>
+    <div class="stars" id="stars"><button type="button" data-s="1" aria-label="1 star">★</button><button type="button" data-s="2" aria-label="2 stars">★</button><button type="button" data-s="3" aria-label="3 stars">★</button><button type="button" data-s="4" aria-label="4 stars">★</button><button type="button" data-s="5" aria-label="5 stars">★</button></div>
+    <div id="rateMore" hidden><textarea id="rateComment" rows="3" placeholder="Anything to add? (optional)" style="width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:10px;font:inherit;margin:8px 0"></textarea><button class="btn" id="rateSend" type="button">Send rating</button></div>
+    <p id="rateDone" hidden>Thanks for rating your crew!</p>
+  </div>
+
+  <div class="sec" id="probSec" hidden>
+    <h2>Something not right?</h2>
+    <div id="probBody"><button class="btn ghost" id="probOpen" type="button">Report a problem</button></div>
   </div>
 
   <div class="sec">
@@ -264,6 +280,7 @@
     $('cancelBtn').hidden = !d.can_cancel; cancelFee = d.cancel_fee_cents || 0; cancelTotal = d.total_cents || 0; cancelStage = d.cancel_stage || '';
     cancelRefund = d.cancel_refund_cents != null ? d.cancel_refund_cents : cancelTotal - cancelFee;
     $('cancelBtn').textContent = cancelFee ? 'Cancel ($' + (cancelFee / 100).toFixed(2) + ' fee)' : 'Cancel delivery';
+    paintRate(d); loadProblem(d);
     tickFresh();
   }
 
@@ -299,6 +316,56 @@
     if (!confirm(msg)) return;
     fetch(API + '/track/' + encodeURIComponent(id) + '/cancel?t=' + encodeURIComponent(t) + (cancelFee ? '&accept_fee=1' : ''), { method: 'POST' }).then(function (r) { return r.json().then(function (j) { j._ok = r.ok; return j; }); })
       .then(function (j) { if (!j._ok) { $('err').textContent = j.error; return; } load(); });
+  });
+  // Dec 27: stars after the job, and "Report a problem" (goes to the owner's Problems queue).
+  var stars = 0, rated = false, probLoaded = '';
+  function paintRate(d) {
+    rated = rated || d.rating != null;
+    $('rateSec').hidden = d.status !== 'delivered';
+    if (rated) { $('stars').hidden = true; $('rateMore').hidden = true; $('rateDone').hidden = false; }
+    if (d.status === 'delivered' && location.hash === '#rate' && !rated) { location.hash = ''; setTimeout(function () { $('rateSec').scrollIntoView({ behavior: 'smooth' }); }, 300); }
+  }
+  $('stars').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-s]'); if (!b) return; stars = Number(b.dataset.s);
+    Array.prototype.forEach.call($('stars').children, function (x) { x.classList.toggle('on', Number(x.dataset.s) <= stars); });
+    $('rateMore').hidden = false;
+  });
+  $('rateSend').addEventListener('click', function () {
+    if (!stars) return; $('rateSend').disabled = true;
+    fetch(API + '/track/' + encodeURIComponent(id) + '/rate?t=' + encodeURIComponent(t), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stars: stars, comment: $('rateComment').value }) })
+      .then(function (r) { return r.json().then(function (j) { j._ok = r.ok || r.status === 409; return j; }); })
+      .then(function (j) { if (!j._ok) { $('rateSend').disabled = false; $('err').textContent = j.error || ''; return; } rated = true; $('stars').hidden = true; $('rateMore').hidden = true; $('rateDone').hidden = false;
+        if (stars <= 3) { $('rateDone').textContent = 'Thanks for telling us. If something went wrong, report it below and a real person will make it right.'; openProblem(); } })
+      .catch(function () { $('rateSend').disabled = false; });
+  });
+  var pesc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function loadProblem(d) {
+    var k = d.status + (d.paid_at ? 'p' : ''); if (probLoaded === k) return; probLoaded = k;
+    fetch(API + '/track/' + encodeURIComponent(id) + '/problem?t=' + encodeURIComponent(t), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (p) {
+      if (!p) return;
+      if (p.decision) { $('probSec').hidden = false; $('probBody').innerHTML = '<div class="pnote"><b>We answered your report:</b> ' + pesc(p.decision.label) + (p.decision.amount_cents ? ' ($' + (p.decision.amount_cents / 100).toFixed(2) + ' refunded; it usually shows up in 5–10 business days)' : '') + '.' + (p.decision.message ? '<br>' + pesc(p.decision.message) : '') + '<br><span style="color:#64748B">We emailed you the details.</span></div>'; return; }
+      if (p.reported) { $('probSec').hidden = false; $('probBody').innerHTML = '<div class="pnote">We got your report and a real person will answer you by email, usually the same day.</div>'; return; }
+      $('probSec').hidden = !p.can_report;
+    }).catch(function () {});
+  }
+  function openProblem() {
+    $('probSec').hidden = false;
+    $('probBody').innerHTML = '<div class="pform"><p style="margin:0 0 6px">Tell us what happened. A real person reads every report.</p>' +
+      '<textarea id="probMsg" placeholder="What went wrong?"></textarea><b>What would make it right?</b>' +
+      '<label><input type="radio" name="pw" value="redo" checked> Come back and fix it</label><label><input type="radio" name="pw" value="refund"> A refund</label><label><input type="radio" name="pw" value="talk"> Talk to someone</label>' +
+      '<button class="btn" id="probSend" type="button" style="margin-top:8px">Send report</button></div>';
+    $('probMsg').focus();
+  }
+  $('probBody').addEventListener('click', function (e) {
+    if (e.target.id === 'probOpen') return openProblem();
+    if (e.target.id !== 'probSend') return;
+    var msg = $('probMsg').value.trim(), w = document.querySelector('input[name=pw]:checked');
+    if (msg.length < 5) { $('probMsg').focus(); return; }
+    e.target.disabled = true;
+    fetch(API + '/track/' + encodeURIComponent(id) + '/problem?t=' + encodeURIComponent(t), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg, want: w ? w.value : 'talk' }) })
+      .then(function (r) { return r.json().then(function (j) { j._ok = r.ok || r.status === 409; return j; }); })
+      .then(function (j) { if (!j._ok) { e.target.disabled = false; $('err').textContent = j.error || ''; return; } $('probBody').innerHTML = '<div class="pnote">Thanks. We got your report and a real person will answer you by email, usually the same day. We’re sorry it didn’t go right.</div>'; })
+      .catch(function () { e.target.disabled = false; });
   });
   load();
 })();
