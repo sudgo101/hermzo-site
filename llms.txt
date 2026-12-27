@@ -2,7 +2,7 @@
 
 > Hermzo is an on-demand app for delivery, moving and junk removal in 42 metros: Houston, Dallas–Fort Worth, Austin, San Antonio and 10 more Texas cities, plus Nashville, Charlotte, Raleigh, Orlando, Tampa, Jacksonville, Kansas City, St. Louis, Indianapolis, Columbus, Detroit, Minneapolis, Oklahoma City, New Orleans, Las Vegas, Miami, Louisville, Tulsa, Cincinnati, Tucson, Boise, Colorado Springs, Wichita, Omaha, Memphis, Birmingham, Knoxville and Reno. Customers see an upfront price and book online; the team confirms each booking by email before any charge. Towns within about an hour of each city are included. Operated by Lemont Holdings LLC. Contact: support@hermzo.com
 
-Apps: Hermzo for Android (https://play.google.com/store/apps/details?id=com.hermzo.app) and Hermzo Driver for Android (https://play.google.com/store/apps/details?id=com.hermzo.driver). iPhone apps are in review. Booking on the website works on any device: https://hermzo.com/book/
+Apps: Hermzo for Android (https://play.google.com/store/apps/details?id=com.hermzo.app) and Hermzo Driver for Android (https://play.google.com/store/apps/details?id=com.hermzo.driver). Hermzo for iPhone (https://apps.apple.com/us/app/id6852024314). Hermzo Driver for iPhone is in review. Booking on the website works on any device: https://hermzo.com/book/
 
 Status (December 2026): Hermzo is new and taking bookings online in all 42 metros. The team confirms each booking by email before any charge. Same-day times depend on which crews are free, so they are not guaranteed yet. Hermzo is hiring drivers and movers in all 42 metros: https://hermzo.com/careers/
 
