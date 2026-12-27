@@ -194,7 +194,7 @@
     var q = j.quote;
     $('total').textContent = money(q.total_cents);
     $('pnote').textContent = j.long_haul ? '🛣️ Long distance: one driver takes it straight there' + (j.transit_days > 1 ? ', about ' + j.transit_days + ' days' : '') + '.' : '📍 ' + j.city_name;
-    $('sVeh').textContent = (VEH_EMOJI[q.vehicle_type] || '') + ' ' + q.vehicle_label + (j.needs_liftgate ? ' + liftgate' : '');
+    $('sVeh').textContent = (q.crew_size > 1 ? q.crew_size + ' pros' : '1 pro') + (j.needs_liftgate ? ' + liftgate' : ''); // Dec 27: no vehicle shown
     $('sRoute').textContent = q.miles + ' mi' + (st.stops ? ' + ' + st.stops + ' stop' + (st.stops > 1 ? 's' : '') : '');
     $('lines').innerHTML = '';
     q.lines.forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l.label)); li.appendChild(el('span', null, l.cents ? money(l.cents) : 'Free')); $('lines').appendChild(li); });

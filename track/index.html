@@ -205,7 +205,7 @@
 
   function render(d) {
     data = d;
-    $('code').textContent = 'HZ-' + d.code + ' · ' + (d.vehicle_label || '').toUpperCase();
+    $('code').textContent = 'HZ-' + d.code; // Dec 27: booked vehicle not shown
     $('status').textContent = d.status_text;
     $('from').textContent = d.pickup.address; $('to').textContent = d.dropoff.address;
     var step = STEP[d.status], bars = $('bar').children;
@@ -218,7 +218,7 @@
       $('driverCard').hidden = false;
       $('driverAv').textContent = (d.driver.first_name || 'H').charAt(0).toUpperCase();
       $('driverName').textContent = d.driver.first_name + (ACTIVE.indexOf(d.status) > -1 ? ' is your driver' : '');
-      $('driverVeh').textContent = d.driver.vehicle || d.vehicle_label || '';
+      $('driverVeh').textContent = d.driver.vehicle || '';
       $('plate').hidden = !d.driver.plate_last4; $('plate').textContent = d.driver.plate_last4 ? '•••' + d.driver.plate_last4 : '';
     }
 

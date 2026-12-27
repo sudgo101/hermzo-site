@@ -48,7 +48,7 @@
 
   function showQuote(j) {
     state.quote = j;
-    $('vehLabel').textContent = j.quote.vehicle_label + ' · ' + j.quote.miles + ' mi' + (j.long_haul ? ' · ' + (j.transit_days > 1 ? j.transit_days + '-day delivery' : 'delivered same day') : ' · ' + j.city_name);
+    $('vehLabel').textContent = j.quote.miles + ' mi' + (j.long_haul ? ' · ' + (j.transit_days > 1 ? j.transit_days + '-day delivery' : 'delivered same day') : ' · ' + j.city_name);
     var note = '';
     if (j.long_haul) note = 'Long distance: one driver takes it straight there' + (j.transit_days > 1 ? ', about ' + j.transit_days + ' days on the road' : '') + '. You’ll get live tracking the whole way.';
     $('longNote').textContent = note; $('longNote').hidden = !note;

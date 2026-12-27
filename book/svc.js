@@ -595,7 +595,7 @@
     var j = st.ai; if (!j) return;
     var ft = st.len >= 24 ? Math.round(st.len / 12 * 10) / 10 + ' ft' : st.len + '"';
     $('aiWhat').textContent = $('dlvWhat').value;
-    $('aiFacts').textContent = 'About ' + st.lb + ' lb · about ' + ft + ' long' + (st.quote ? ' · ' + st.quote.quote.vehicle_label : '');
+    $('aiFacts').textContent = 'About ' + st.lb + ' lb · about ' + ft + ' long' + '';
     $('aiOk').textContent = st.aiOk ? '✓ Confirmed' : 'Looks right'; $('aiOk').classList.toggle('on', !!st.aiOk);
   }
   $('aiOk').onclick = function () { st.aiOk = true; drawAi(); };
@@ -648,7 +648,6 @@
     if (!r) return;
     $('szWhat').textContent = r.summary || 'We sized your job.';
     var facts = [r.size_label];
-    if (st.quote && st.quote.quote && fam() !== 'task' && fam() !== 'labor') facts.push(st.quote.quote.vehicle_label);
     if (r.heaviest_lb) facts.push('about ' + r.heaviest_lb + ' lb');
     $('szFacts').textContent = facts.filter(Boolean).join(' · ');
     var ask = r.question || (r.wants_photo ? 'A photo would make this price more exact.' : '');
@@ -662,7 +661,7 @@
     if (!text && !st.paths.length) { msg(st.photos.length ? 'Your photos are still saving. Try again in a second.' : 'Tell us what you need, or add a photo.', true); $('szText').focus(); return; }
     var my = ++szSeq, go = $('szGo'); go.disabled = true; go.hidden = false; msg('');
     // Dec 25: show progress while the AI reads the job (about 10 seconds), so it doesn't look stuck
-    var steps = ['Reading what you wrote…'].concat(st.paths.length ? ['Looking at your photos…'] : [], ['Listing the items…', 'Picking the right vehicle and crew…', 'Working out your price…', 'Almost there…']);
+    var steps = ['Reading what you wrote…'].concat(st.paths.length ? ['Looking at your photos…'] : [], ['Listing the items…', 'Picking the right crew…', 'Working out your price…', 'Almost there…']);
     var k = 0, t0 = Date.now(); go.classList.add('working'); go.textContent = steps[0]; go.style.setProperty('--p', '4%');
     var tick = setInterval(function () { var pc = Math.min(94, Math.round(100 * (1 - Math.exp(-(Date.now() - t0) / 5000)))); go.style.setProperty('--p', pc + '%'); var n = Math.min(steps.length - 1, Math.floor((Date.now() - t0) / 2200)); if (n !== k) { k = n; go.textContent = steps[k]; } }, 200);
     var done = function () { clearInterval(tick); go.classList.remove('working'); go.style.removeProperty('--p'); };
@@ -802,7 +801,7 @@
     if (j.preview) $('pnote').textContent = late ? 'Pick an arrival window.' : far ? 'Plus miles. Add both addresses for the full price.' : 'Add the address to send your request.';
     else if (e && e.low_cents) $('pnote').textContent = j.city_name + ' · ' + q.miles + ' mi · most jobs like this land between ' + money(Math.round(e.low_cents / 500) * 500) + ' and ' + money(Math.round(e.high_cents / 500) * 500);
     else $('pnote').textContent = j.city_name + (q.miles ? ' · ' + q.miles + ' mi' : '') + (q.pay_later ? ' · fees only, items at shelf price' : '');
-    $('sVeh').textContent = q.vehicle_label;
+    $('sVeh').textContent = (q.crew_size > 1 ? q.crew_size + ' pros' : (q.crew_size === 1 ? '1 pro' : 'Matched to your job')); // Dec 27 (owner): don't show the vehicle; the price is for the job
     paintAsap(j.preview ? null : !!j.asap_live, j.city_name);
     $('sSizeR').hidden = !(aiSized() && st.sized); if (st.sized) $('sSize').textContent = st.sized.size_label;
     q.lines.forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l.label)); li.appendChild(el('span', null, l.cents ? money(l.cents) : '')); $('lines').appendChild(li); });
