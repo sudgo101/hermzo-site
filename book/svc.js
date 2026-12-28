@@ -9,12 +9,12 @@
 
   // The booking page groups services into the four things Hermzo does.
   var GROUPS = {
-    delivery: ['furniture-delivery', 'single-item-movers', 'delivery-haul-away', 'store-pickup-delivery', 'marketplace-pickup', 'furniture-movers', 'gym-equipment-movers', 'building-materials-delivery', 'returns-pickup', 'gift-delivery', 'luggage-delivery', 'bike-delivery', 'seller-delivery', 'event-rental-delivery', 'retail-store-delivery', 'business-delivery', 'auto-parts-delivery', 'construction-supply-delivery', 'medical-courier'],
+    delivery: ['furniture-delivery', 'single-item-movers', 'delivery-haul-away', 'store-pickup-delivery', 'marketplace-pickup', 'furniture-movers', 'gym-equipment-movers', 'building-materials-delivery', 'returns-pickup', 'gift-delivery', 'luggage-delivery', 'bike-delivery', 'seller-delivery', 'event-rental-delivery', 'retail-store-delivery', 'business-delivery', 'auto-parts-delivery', 'construction-supply-delivery', 'medical-courier', 'dry-cleaning-delivery'],
     shop: ['shop-for-me', 'grocery-delivery', 'costco-delivery', 'pharmacy-delivery', 'pet-supply-delivery', 'water-delivery', 'moving-supplies-delivery', 'storm-prep-delivery', 'senior-errands', 'airbnb-restocking'],
-    move: ['small-moves', 'move-out-package', 'storage-unit-movers', 'senior-movers', 'college-movers', 'piano-movers', 'office-movers', 'home-staging-movers', 'moving-labor', 'same-day-movers', 'heavy-lifting', 'packing-help'],
-    home: ['tv-mounting', 'furniture-assembly', 'picture-hanging', 'curtain-blind-installation', 'smart-home-installation', 'washer-dryer-hookup', 'gym-equipment-assembly', 'outdoor-assembly', 'home-organizing'],
-    roadside: ['jump-start', 'gas-delivery'], // Dec 26, 2026: Austin area only, ASAP
-    junk: ['junk-removal', 'bulk-trash-pickup', 'couch-removal', 'mattress-disposal', 'appliance-removal', 'furniture-removal', 'electronics-disposal', 'trash-pickup', 'recurring-pickup', 'christmas-tree-removal', 'heavy-item-removal', 'fixture-removal', 'outdoor-removal', 'scrap-metal-pickup', 'pallet-pickup', 'garage-cleanout', 'estate-cleanout', 'yard-waste-removal', 'storm-debris-removal', 'carpet-removal', 'box-haul-away', 'construction-debris-removal', 'property-cleanouts', 'donation-pickup'],
+    move: ['small-moves', 'move-out-package', 'storage-unit-movers', 'senior-movers', 'college-movers', 'piano-movers', 'office-movers', 'home-staging-movers', 'moving-labor', 'same-day-movers', 'heavy-lifting', 'packing-help', 'patio-furniture-moving'],
+    home: ['tv-mounting', 'furniture-assembly', 'picture-hanging', 'curtain-blind-installation', 'smart-home-installation', 'washer-dryer-hookup', 'gym-equipment-assembly', 'outdoor-assembly', 'home-organizing', 'ikea-assembly', 'crib-assembly', 'office-furniture-assembly', 'grill-assembly', 'shelf-mirror-mounting', 'window-ac-installation'],
+    roadside: ['jump-start', 'gas-delivery', 'flat-tire-change', 'car-battery-replacement'], // Dec 26, 2026: Austin area only, ASAP
+    junk: ['junk-removal', 'bulk-trash-pickup', 'couch-removal', 'mattress-disposal', 'appliance-removal', 'furniture-removal', 'electronics-disposal', 'trash-pickup', 'recurring-pickup', 'christmas-tree-removal', 'heavy-item-removal', 'fixture-removal', 'outdoor-removal', 'scrap-metal-pickup', 'pallet-pickup', 'garage-cleanout', 'estate-cleanout', 'yard-waste-removal', 'storm-debris-removal', 'carpet-removal', 'box-haul-away', 'construction-debris-removal', 'property-cleanouts', 'donation-pickup', 'hot-tub-removal', 'piano-removal', 'shed-removal', 'tire-disposal'],
   };
   // Sudgo-style service tiles: emoji + one short line under the name
   var SUB = {
@@ -101,7 +101,10 @@
    ['washer-dryer-hookup', 'task', 'hk_pair', [{ v: 'hk_pair', t: 'Washer + electric dryer' }, { v: 'hk_one', t: 'Just one' }]],
    ['gym-equipment-assembly', 'task', 'gy_med', [{ v: 'gy_small', t: 'Bench, rack or rower' }, { v: 'gy_med', t: 'Treadmill, bike or elliptical' }, { v: 'gy_large', t: 'Home gym / cable machine' }]],
    ['outdoor-assembly', 'task', 'ob_grill', [{ v: 'ob_grill', t: 'Grill' }, { v: 'ob_patio', t: 'Patio set' }, { v: 'ob_tramp', t: 'Trampoline' }, { v: 'ob_play', t: 'Playset or swing set' }]],
-   ['jump-start', 'task', 'rs_jump', [{ v: 'rs_jump', t: 'Jump start' }]], ['gas-delivery', 'task', 'rs_gas', [{ v: 'rs_gas', t: 'Up to 2 gallons of regular' }]],
+   ['jump-start', 'task', 'rs_jump', [{ v: 'rs_jump', t: 'Jump start' }]], ['flat-tire-change', 'task', 'rs_tire', [{ v: 'rs_tire', t: 'Put your spare on' }]], ['car-battery-replacement', 'task', 'rs_battery', [{ v: 'rs_battery', t: 'Battery pickup + install' }]],
+   ['window-ac-installation', 'task', 'ac_1', [{ v: 'ac_1', t: '1 window unit' }, { v: 'ac_3', t: '2–3 window units' }, { v: 'ac_heavy', t: '1 large unit (80+ lb)' }]],
+   ['shelf-mirror-mounting', 'task', 'h_5', [{ v: 'h_5', t: 'Up to 5 pieces' }, { v: 'h_10', t: 'Up to 10 pieces' }, { v: 'h_heavy', t: '1 heavy mirror (50+ lb)' }]],
+   ['grill-assembly', 'task', 'ob_grill', [{ v: 'ob_grill', t: 'Grill' }, { v: 'ob_patio', t: 'Patio set' }]], ['gas-delivery', 'task', 'rs_gas', [{ v: 'rs_gas', t: 'Up to 2 gallons of regular' }]],
    ['home-organizing', 'task', 'or_closet', [{ v: 'or_closet', t: 'Closet or pantry' }, { v: 'or_room', t: 'A room or kitchen' }, { v: 'or_garage', t: 'Garage' }]],
    ['piano-movers', 'move', 'pm_ground', [{ v: 'pm_ground', t: 'Upright piano, ground floor' }, { v: 'pm_stairs', t: 'Upright piano with stairs' }]],
   ].forEach(function (r) { CAT.services[r[0]] = { family: r[1], size: r[2], sizes: r[3], addons: ['priority'] }; });
@@ -302,9 +305,16 @@
     items: {}, other: [], photos: [], paths: [], stops: [], win: null, access: { from: { how: 'ground', flights: 1 }, to: { how: 'ground', flights: 1 } } };
   var INV = null, AI = false, AISIZE = false, MAX_STOPS = 4, STOP_CENTS = 1000;
   // AI sizing (Dec 22): the customer only picks the service and says what they need; the AI picks the size.
-  var ROADSIDE = { 'jump-start': 1, 'gas-delivery': 1 }; // one fixed price each, no AI sizing
+  var ROADSIDE = { 'jump-start': 1, 'gas-delivery': 1, 'flat-tire-change': 1, 'car-battery-replacement': 1 }; // one fixed price each, no AI sizing
   SUB['jump-start'] = ['🔋', 'Dead battery? We bring a jump pack']; SUB['gas-delivery'] = ['⛽', '2 gallons of regular, to your car'];
   SHORT['jump-start'] = 'Jump start'; SHORT['gas-delivery'] = 'Gas delivery';
+  // Dec 28, 2026: new services
+  SUB['flat-tire-change'] = ['🛞', 'We put your spare on']; SUB['car-battery-replacement'] = ['🔧', 'We pick up your battery and put it in'];
+  SUB['ikea-assembly'] = ['🧰', 'IKEA beds, dressers, PAX']; SUB['crib-assembly'] = ['🍼', 'Cribs, changing tables, gear']; SUB['office-furniture-assembly'] = ['🪑', 'Desks and office chairs'];
+  SUB['grill-assembly'] = ['🔥', 'Gas and charcoal grills']; SUB['shelf-mirror-mounting'] = ['🪞', 'Shelves and mirrors, level']; SUB['window-ac-installation'] = ['❄️', 'Window units in or out'];
+  SUB['hot-tub-removal'] = ['♨️', 'We cut it up and haul it']; SUB['piano-removal'] = ['🎹', 'Upright pianos hauled away']; SUB['shed-removal'] = ['🛖', 'Sheds up to 8x10'];
+  SUB['tire-disposal'] = ['🛞', 'Old tires picked up']; SUB['dry-cleaning-delivery'] = ['👔', 'Drop-off and pickup']; SUB['patio-furniture-moving'] = ['⛱️', 'Patio sets in or out of storage'];
+  SHORT['flat-tire-change'] = 'Flat tire'; SHORT['car-battery-replacement'] = 'Car battery'; SHORT['window-ac-installation'] = 'Window AC'; SHORT['shelf-mirror-mounting'] = 'Shelves & mirrors';
   function aiSized() { var f = fam(); return AISIZE && !!f && f !== 'shop' && !ROADSIDE[st.svc]; }
   function hasItems() { return usesItems() && (Object.keys(st.items).length > 0 || st.other.length > 0); }
   function usesItems() { var s = st.svc && CAT.services[st.svc]; return !AISIZE && !!(INV && s && !s.sizes && (s.family === 'junk' || s.family === 'move')); }
@@ -342,7 +352,7 @@
     $('txNote').hidden = (CAT.tx || []).indexOf(k) < 0;
     // size choices
     var sz = $('sizes'); sz.innerHTML = ''; sz.hidden = f === 'shop';
-    $('sizeTitle').textContent = s.sizes ? (f === 'task' ? ({ 'tv-mounting': 'How many TVs?', 'picture-hanging': 'How many pieces?', 'curtain-blind-installation': 'How many windows?', 'smart-home-installation': 'How many devices?', 'washer-dryer-hookup': 'What are we hooking up?', 'home-organizing': 'What are we organizing?', 'jump-start': 'Roadside help', 'gas-delivery': 'Roadside help' }[st.svc] || 'What are we assembling?') : f === 'move' ? 'What are we moving?' : 'What has to go?') : { delivery: 'How big is it?', move: 'How big is the move?', labor: 'How big is the job?', junk: 'How much junk?', shop: 'Your order' }[f];
+    $('sizeTitle').textContent = s.sizes ? (f === 'task' ? ({ 'tv-mounting': 'How many TVs?', 'picture-hanging': 'How many pieces?', 'curtain-blind-installation': 'How many windows?', 'smart-home-installation': 'How many devices?', 'washer-dryer-hookup': 'What are we hooking up?', 'home-organizing': 'What are we organizing?', 'jump-start': 'Roadside help', 'gas-delivery': 'Roadside help', 'flat-tire-change': 'Roadside help', 'car-battery-replacement': 'Roadside help', 'window-ac-installation': 'How many units?', 'shelf-mirror-mounting': 'How many pieces?', 'grill-assembly': 'What are we assembling?' }[st.svc] || 'What are we assembling?') : f === 'move' ? 'What are we moving?' : 'What has to go?') : { delivery: 'How big is it?', move: 'How big is the move?', labor: 'How big is the job?', junk: 'How much junk?', shop: 'Your order' }[f];
     list.forEach(function (o) {
       var b = el('button', 'chip' + (o.v === st.size ? ' on' : ''), o.t + (o.cents ? ' · ' + money(o.cents) : '')); b.type = 'button';
       b.addEventListener('click', function () { st.size = o.v; photoText(); if (usesItems()) { st.items = {}; st.other = []; drawItems(); } [].forEach.call(sz.children, function (x) { x.classList.toggle('on', x === b); }); drawTruck(); refresh(); });
