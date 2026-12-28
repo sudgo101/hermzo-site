@@ -532,7 +532,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   <section class="view hidden" id="v-applicants"><div class="wrap">
     <div class="row" style="justify-content:space-between"><h2>Job applicants</h2><span class="dim small" id="aCount"></span></div>
     <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b id="aGoal">—</b><span class="sub small">Mark people Ready once they're good to work</span></div>
-      <div class="barlist" style="margin-top:10px"><div class="trk"><i id="aBar" style="width:0"></i></div></div><p class="sub small" id="aCities" style="margin:10px 0 0"></p></div>
+      <div class="barlist" style="margin-top:10px"><div class="trk"><i id="aBar" style="width:0"></i></div></div><p class="sub small" id="aCities" style="margin:10px 0 0"></p><div class="row" style="margin-top:10px;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm pri" id="aInvite">Email the driver app link to Ready people</button><span class="small dim" id="aInvInfo">They become drivers only after they sign up in Hermzo Driver. People you mark Ready get this email automatically.</span></div></div>
     <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Hiring goals by city</b><span class="sub small">Approved drivers who own the vehicle + applicants marked Ready, against the ASAP target on Go-live</span></div><div id="aGoals" style="margin-top:10px"></div></div>
     <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:8px">
       <div class="seg" id="aMode"><button data-m="cards">Cards</button><button data-m="board" class="on">Board</button><button data-m="list">List</button></div>
@@ -1351,7 +1351,12 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   function loadApplicants() {
     api('/admin/applicants').then(function (j) { apps = j.applicants || []; appRoles = j.roles || {}; appGoal = j.goal || 20; paintApplicants(); }).catch(fail);
     api('/admin/readiness').then(function (j) { aReady = j; paintGoals(); }).catch(function () {});
+    invCount();
   }
+
+  // Dec 28: invite Ready applicants into the driver app
+  function invCount() { api('/admin/applicants/invite-app', { preview: true }).then(function (r) { $('aInvite').textContent = r.count ? 'Email the driver app link to ' + r.count + ' Ready people' : 'Everyone Ready has the app link'; $('aInvite').disabled = !r.count; if (r.already) $('aInvInfo').textContent = r.already + ' already got it and haven’t signed up yet. People you mark Ready get it automatically.'; }).catch(function () {}); }
+  $('aInvite').addEventListener('click', function () { if (!confirm('Email the Hermzo Driver download links to every Ready applicant who isn’t in the app yet?')) return; $('aInvite').disabled = true; api('/admin/applicants/invite-app', {}).then(function (r) { toast('Emailed ' + r.sent + ' of ' + r.count); invCount(); }).catch(fail).finally(function () { $('aInvite').disabled = false; }); });
   function paintApplicants() {
     var people = {}, newN = 0, cities = {};
     apps.forEach(function (a) { if (a.status === 'ready' && !people[a.phone]) { people[a.phone] = 1; cities[a.city] = (cities[a.city] || 0) + 1; } if (a.status === 'new') newN++; });
