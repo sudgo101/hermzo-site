@@ -343,6 +343,23 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 .subtabs.one{display:none}
 @media (max-width:900px){.gtabs,.subtabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}.hdr.sg .hdr-r{order:2;width:100%;justify-content:flex-start}.gtabs{order:3}.subtabs{order:4}#gSearch{flex:1;min-width:0}}
 @media (min-width:901px){.hdr.sg #gSearch{width:200px}}
+
+/* Dec 28: Sudgo-style person cards (owner: "look like sudgo admin where i can do everything and see through here") */
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.pc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pc-top b.nm{font-size:16px}
+.pc .kv{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;margin:0;font-size:13px}
+.pc .kv dt{color:var(--sub)} .pc .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.pc .chk{display:flex;gap:8px;font-size:13px;align-items:baseline}
+.pc .chk>span:first-child{width:16px;text-align:center;font-weight:700}
+.pc .chk.ok>span:first-child{color:var(--green)} .pc .chk.no>span:first-child{color:var(--red)} .pc .chk.wait>span:first-child{color:var(--amber)}
+.pc .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
+.pc .pdocs{display:flex;gap:8px;flex-wrap:wrap}
+.pc .pdocs figure{margin:0;width:120px}.pc .pdocs img{width:120px;height:86px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.pc .pdocs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.pc-grp{grid-column:1/-1;margin:6px 0 -4px;font-size:13px}
+@media (max-width:700px){.pcards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -498,13 +515,17 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     <div class="row" style="margin:12px 0">
       <div class="seg" id="dSeg"><button data-s="pending" class="on">To review</button><button data-s="approved">Approved</button><button data-s="applying">Still applying</button><button data-s="rejected">Rejected</button><button data-s="deactivated">Deactivated</button></div>
       <input class="input" id="dQ" type="search" placeholder="Name, phone, city…" style="max-width:260px">
+      <div class="seg" id="dMode"><button data-m="cards" class="on">Cards</button><button data-m="table">Table</button></div>
     </div>
     <div class="seg" id="dVeh" style="margin:0 0 12px;flex-wrap:wrap" aria-label="Vehicle type"></div>
-    <div class="card" style="margin-bottom:12px"><b>App review sign-in</b> <span class="small dim">The account Apple and Google use to test the driver app: review-driver@hermzo.com. Type a new password (8+ characters), then put the same one in Play Console and App Store Connect.</span>
+    <details class="card" style="margin-bottom:12px"><summary><b>Test accounts</b> <span class="small dim">App review sign-in and your practice driver</span></summary><div style="margin-top:10px">
+    <div class="box" style="margin:0 0 10px"><b>App review sign-in</b> <span class="small dim">The account Apple and Google use to test the driver app: review-driver@hermzo.com. Type a new password (8+ characters), then put the same one in Play Console and App Store Connect.</span>
       <div class="row" style="margin-top:8px"><input class="input" id="rvPw" type="password" autocomplete="new-password" placeholder="New review password" style="max-width:260px"><button class="btn" id="rvSet">Set password</button></div></div>
-    <div class="card" style="margin-bottom:12px"><b>Your practice driver</b> <span class="small dim">For filming or trying Hermzo Driver yourself. Sign in on your phone with <b>practice-driver@hermzo.com</b>. It never gets real jobs, never pays out and stays out of your totals. Deleted it on camera? Make it again here.</span>
+    <div class="box" style="margin:0 0 10px"><b>Your practice driver</b> <span class="small dim">For filming or trying Hermzo Driver yourself. Sign in on your phone with <b>practice-driver@hermzo.com</b>. It never gets real jobs, never pays out and stays out of your totals. Deleted it on camera? Make it again here.</span>
       <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input class="input" id="pcName" placeholder="Name shown in the app" value="Jemille Williams" aria-label="Name shown in the app" style="max-width:200px"><input class="input" id="pcPw" type="password" autocomplete="new-password" placeholder="Pick a password" aria-label="Practice password" style="max-width:200px"><button class="btn" id="pcSet">Make my account</button><button class="btn ghost" id="pcJob">Send a practice job</button></div></div>
-    <div class="tscroll"><table class="t"><thead><tr><th>Driver</th><th>Vehicle</th><th>City</th><th>Status</th><th>License</th><th>Insurance</th><th>Background</th><th>Payouts</th><th>Jobs</th><th>Reliability</th></tr></thead><tbody id="dRows"></tbody></table></div>
+    </div></details>
+    <div class="pcards" id="dCards"></div>
+    <div class="tscroll hidden" id="dTable"><table class="t"><thead><tr><th>Driver</th><th>Vehicle</th><th>City</th><th>Status</th><th>License</th><th>Insurance</th><th>Background</th><th>Payouts</th><th>Jobs</th><th>Reliability</th></tr></thead><tbody id="dRows"></tbody></table></div>
   </div></section>
 
   <!-- APPLICANTS -->
@@ -514,13 +535,14 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       <div class="barlist" style="margin-top:10px"><div class="trk"><i id="aBar" style="width:0"></i></div></div><p class="sub small" id="aCities" style="margin:10px 0 0"></p></div>
     <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Hiring goals by city</b><span class="sub small">Approved drivers who own the vehicle + applicants marked Ready, against the ASAP target on Go-live</span></div><div id="aGoals" style="margin-top:10px"></div></div>
     <div class="row" style="margin:12px 0;flex-wrap:wrap;gap:8px">
-      <div class="seg" id="aMode"><button data-m="board" class="on">Board</button><button data-m="list">List</button></div>
+      <div class="seg" id="aMode"><button data-m="cards">Cards</button><button data-m="board" class="on">Board</button><button data-m="list">List</button></div>
       <div class="seg" id="aSeg"><button data-s="" class="on">All</button><button data-s="new">New</button><button data-s="contacted">Contacted</button><button data-s="ready">Ready</button><button data-s="rejected">Rejected</button></div>
       <select class="input" id="aRole" aria-label="Job" style="max-width:220px"></select>
       <select class="input" id="aCity" aria-label="City" style="max-width:180px"></select>
       <select class="input" id="aVeh" aria-label="Vehicle" style="max-width:180px"></select>
       <input class="input" id="aQ" type="search" placeholder="Name, phone, city…" style="max-width:220px">
     </div>
+    <div class="pcards hidden" id="aCards"></div>
     <div class="ab-board" id="aBoard"></div>
     <div class="tscroll" id="aList"><table class="t"><thead><tr><th>Applicant</th><th>Job</th><th>City</th><th>Vehicle</th><th>License</th><th>Still needs</th><th>Availability</th><th>Applied</th><th>Status</th></tr></thead><tbody id="aRows"></tbody></table></div>
   </div></section>
@@ -1324,7 +1346,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   var drivers = [], dStatus = 'pending', drvCache = {};
   function docState(exp, photo) { if (!photo) return '<span class="dim">missing</span>'; if (!exp) return '<span class="sub">uploaded</span>'; var dleft = (new Date(exp) - Date.now()) / 864e5; return dleft < 0 ? '<span style="color:var(--red)">expired</span>' : dleft < 30 ? '<span style="color:var(--amber)">exp ' + esc(exp) + '</span>' : '<span style="color:#86EFAC">✓ ' + esc(exp) + '</span>'; }
   // ── applicants (hermzo.com/careers) ──
-  var apps = [], appRoles = {}, appGoal = 20, aStatus = '', aMode = store.get('hzAMode') || 'board', aReady = null;
+  var apps = [], appRoles = {}, appGoal = 20, aStatus = '', aMode = store.get('hzAMode') || 'cards', aReady = null;
   var AVEH = { none: 'None', car: 'Car / SUV', cargo_van: 'Cargo van', pickup: 'Pickup', pickup_trailer: 'Pickup + trailer', box_truck: 'Box truck' };
   function loadApplicants() {
     api('/admin/applicants').then(function (j) { apps = j.applicants || []; appRoles = j.roles || {}; appGoal = j.goal || 20; paintApplicants(); }).catch(fail);
@@ -1348,8 +1370,8 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     var rows = apps.filter(function (a) { return (!keep || a.role === keep) && (!ck || a.city === ck) && (!vk || a.vehicle === vk) && (!aStatus || a.status === aStatus) && (!q || [a.full_name, a.phone, a.email, cityName[a.city], a.city].join(' ').toLowerCase().indexOf(q) > -1); });
     $('aCount').textContent = rows.length + ' shown';
     qa('button', $('aMode')).forEach(function (x) { x.classList.toggle('on', x.dataset.m === aMode); });
-    $('aBoard').classList.toggle('hidden', aMode !== 'board'); $('aList').classList.toggle('hidden', aMode === 'board');
-    paintBoard(rows); paintGoals();
+    $('aBoard').classList.toggle('hidden', aMode !== 'board'); $('aList').classList.toggle('hidden', aMode !== 'list'); $('aCards').classList.toggle('hidden', aMode !== 'cards');
+    paintBoard(rows); paintGoals(); if (aMode === 'cards') paintAppCards(rows);
     $('aRows').innerHTML = rows.length ? rows.map(function (a) {
       return '<tr><td><b>' + esc(a.full_name) + '</b><br><a href="tel:' + esc(a.phone) + '">' + esc(phone(a.phone)) + '</a><br><a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a>' + (a.sms_ok ? '' : '<br><span class="dim small">No texts: call or email</span>') + (a.experience ? '<br><span class="sub small">' + esc(a.experience) + '</span>' : '') + (a.details_text ? '<br><span class="sub small">' + esc(a.details_text) + '</span>' : '') + (a.notes ? '<br><span class="dim small">' + esc(a.notes) + '</span>' : '') + (a.docs_missing ? '<br><button class="btn sm" style="margin-top:8px" data-docs="' + esc(a.id) + '">' + (a.docs_missing.length ? 'ID and insurance: ' + a.docs_count + ' of ' + (a.docs_count + a.docs_missing.length) : 'Check ID and insurance') + '</button><div class="small" data-docbox="' + esc(a.id) + '"></div>' : '') + '</td>' +
         '<td>' + esc(appRoles[a.role] || a.role) + '</td><td>' + esc(cityName[a.city] || a.city) + '</td><td>' + esc(AVEH[a.vehicle] || a.vehicle) + '</td><td>' + (a.has_license ? 'Yes' : 'No') + '</td><td class="small">' + (a.missing ? (a.missing.length ? esc(a.missing.join('; ')) : '<b>Nothing. Has it all</b>') : 'Old form. Insurance: ' + (a.has_insurance ? 'yes' : 'no')) + '</td><td>' + esc(a.availability || '—') + '</td><td>' + esc(ago(a.created_at)) + (a.source ? '<br><span class="dim small">' + esc(a.source) + '</span>' : '') + '</td>' +
@@ -1471,6 +1493,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
       if (!g.length) return '';
       return '<tr class="grp"><td colspan="10" style="background:rgba(148,163,184,.08)"><b>' + esc(c.label) + '</b> <span class="dim small">· ' + g.length + ' · Can take: ' + esc(c.take) + '</span></td></tr>' + g.map(row).join('');
     }).join('');
+    if (dMode === 'cards') paintDriverCards(rows);
     $('dRows').innerHTML = rows.length ? html : '<tr><td colspan="10"><div class="empty">No drivers here.' + notInApp() + '</div></td></tr>';
   }
   $('dVeh').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; dVeh = b.dataset.v; renderDrivers(); });
@@ -1483,6 +1506,109 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
   $('dQ').addEventListener('input', renderDrivers);
   $('dRows').addEventListener('click', function (e) { var r = e.target.closest('[data-drv]'); if (r) openDriver(r.dataset.drv); });
 
+
+  // ── Dec 28: Sudgo-style driver cards (everything on the card: info, checklist, documents, approve/reject) ──
+  var dMode = store.get('hzDMode') || 'cards';
+  function ckr(state, label) { return '<div class="chk ' + state + '"><span>' + (state === 'ok' ? '✓' : state === 'wait' ? '•' : '✕') + '</span><span>' + label + '</span></div>'; }
+  function driverCard(d) {
+    var v = (d.vehicles || [])[0], st = d.status, bg = d.background_status || 'not started';
+    var stc = st === 'approved' ? 'delivered' : st === 'pending' ? 'searching' : st === 'applying' ? 'requested' : 'cancelled';
+    var exp = function (x) { if (!x) return ''; var dl = (new Date(x) - Date.now()) / 864e5; return dl < 0 ? ' · <b style="color:var(--red)">expired</b>' : dl < 30 ? ' · <span style="color:var(--amber)">expires soon</span>' : ' · exp ' + esc(String(x).slice(0, 10)); };
+    return '<div class="pc" data-drvcard="' + esc(d.user_id) + '">' +
+      '<div class="pc-top"><div><b class="nm">' + esc(d.full_name || 'No name') + '</b><div class="small dim">' + esc(cityName[d.city] || d.city || 'No city') + ' · applied ' + esc(ago(d.created_at)) + (d.online ? ' · <span style="color:var(--green)">online now</span>' : '') + '</div></div><span class="st ' + stc + '">' + esc(st) + '</span></div>' +
+      '<dl class="kv"><dt>Phone</dt><dd>' + (d.phone ? '<a href="tel:' + esc(d.phone) + '">' + esc(phone(d.phone)) + '</a>' : '—') + '</dd>' +
+      '<dt>Email</dt><dd>' + (d.email ? '<a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' : '—') + '</dd>' +
+      '<dt>Vehicle</dt><dd>' + vehCell(d) + '</dd>' +
+      (d.job_types && d.job_types.length ? '<dt>Jobs</dt><dd>' + esc([].concat(d.job_types).join(', ')) + '</dd>' : '') +
+      '<dt>Work</dt><dd>' + (d.completed || 0) + ' jobs · reliability ' + (d.reliability != null ? d.reliability : '—') + (d.late_cancels ? ' · ' + d.late_cancels + ' late drops' : '') + '</dd>' +
+      '<dt>Last seen</dt><dd>' + esc(d.last_seen_at ? ago(d.last_seen_at) : 'never') + '</dd>' +
+      (d.rejection_reason ? '<dt>Reason</dt><dd>' + esc(d.rejection_reason) + '</dd>' : '') + '</dl>' +
+      '<div>' + ckr(d.license_photo_path ? 'ok' : 'no', 'Driver’s license' + (d.license_photo_path ? (d.license_state ? ' · ' + esc(d.license_state) : '') + exp(d.license_expires) : ' not uploaded')) +
+        ckr(d.insurance_photo_path ? 'ok' : 'no', 'Insurance' + (d.insurance_photo_path ? (d.insurance_carrier ? ' · ' + esc(d.insurance_carrier) : '') + exp(d.insurance_expires) : ' not uploaded')) +
+        ckr(v ? (v.status === 'approved' ? 'ok' : 'wait') : 'no', v ? 'Vehicle ' + esc(v.status) + ((d.vehicles || []).length > 1 ? ' (+' + ((d.vehicles || []).length - 1) + ' more)' : '') : 'No vehicle added') +
+        ckr(bg === 'clear' ? 'ok' : (bg === 'consider' || bg === 'failed') ? 'no' : 'wait', 'Background check: ' + esc(bg)) +
+        ckr(d.contractor_agreed_at ? 'ok' : 'wait', d.contractor_agreed_at ? 'Contractor agreement signed' : 'Contractor agreement not signed') +
+        ckr(d.training_passed_at ? 'ok' : 'wait', d.training_passed_at ? 'Training passed' : 'Training not done') +
+        ckr(d.payouts_enabled ? 'ok' : 'wait', d.payouts_enabled ? 'Bank connected for payouts' : 'No bank yet') +
+        ckr(d.push_token ? 'ok' : 'wait', d.push_token ? 'Job notifications on' : 'Notifications off (won’t hear about jobs)') + '</div>' +
+      '<div class="pdocs" data-drvdocs="' + esc(d.user_id) + '">' + ((d.license_photo_path || d.insurance_photo_path || (v && v.photo_url)) ? '<button class="btn sm" data-ddocs="' + esc(d.user_id) + '">👁 View license, insurance + vehicle photos</button>' : '') + '</div>' +
+      '<div class="acts">' +
+        (st !== 'approved' && st !== 'deactivated' ? '<button class="btn sm good" data-dq="approve">Approve</button>' : '') +
+        (['pending', 'applying'].indexOf(st) > -1 ? '<button class="btn sm bad" data-dq="reject">Reject</button>' : '') +
+        (st === 'approved' ? '<button class="btn sm bad" data-dq="deactivate">Suspend</button>' : '') +
+        (st === 'deactivated' || st === 'rejected' ? '<button class="btn sm" data-dq="reactivate">Reactivate</button>' : '') +
+        '<button class="btn sm" data-dopen="' + esc(d.user_id) + '">Open full file</button>' +
+        (d.phone ? '<a class="btn sm ghost" href="sms:' + esc(d.phone) + '">Text</a>' : '') + '</div></div>';
+  }
+  function paintDriverCards(rows) {
+    var html = VCATS.map(function (c) {
+      var g = rows.filter(function (d) { return vcat(d) === c.k; });
+      return g.length ? '<div class="pc-grp"><b>' + esc(c.label) + '</b> <span class="dim small">· ' + g.length + ' · Can take: ' + esc(c.take) + '</span></div>' + g.map(driverCard).join('') : '';
+    }).join('');
+    $('dCards').innerHTML = rows.length ? html : '<div class="empty" style="grid-column:1/-1">No drivers here.' + notInApp() + '</div>';
+  }
+  function setDMode() { qa('#dMode button').forEach(function (x) { x.classList.toggle('on', x.dataset.m === dMode); }); $('dCards').classList.toggle('hidden', dMode !== 'cards'); $('dTable').classList.toggle('hidden', dMode !== 'table'); }
+  $('dMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; dMode = b.dataset.m; store.set('hzDMode', dMode, true); setDMode(); renderDrivers(); });
+  setDMode();
+  $('dCards').addEventListener('click', function (e) {
+    var card = e.target.closest('[data-drvcard]'); if (!card) return; var id = card.dataset.drvcard;
+    var o = e.target.closest('[data-dopen]'); if (o) { openDriver(id); return; }
+    var q = e.target.closest('[data-dq]');
+    if (q) { var dec = q.dataset.dq, nm = card.querySelector('.nm').textContent; var reason = '';
+      if (dec === 'reject' || dec === 'deactivate') { reason = prompt((dec === 'reject' ? 'Reject ' : 'Suspend ') + nm + '? Reason (they see it):', ''); if (reason === null) return; }
+      else if (!confirm((dec === 'approve' ? 'Approve ' : 'Reactivate ') + nm + '?')) return;
+      q.disabled = true; api('/admin/drivers/' + id + '/decision', { decision: dec, reason: reason }).then(function () { toast('Done'); loadDrivers(); }).catch(fail).finally(function () { q.disabled = false; }); return; }
+    var dd = e.target.closest('[data-ddocs]');
+    if (dd) { var box = card.querySelector('[data-drvdocs]'); box.innerHTML = '<span class="small dim">Opening…</span>';
+      api('/admin/drivers/' + encodeURIComponent(id)).then(function (r) { var D = r.driver || {}, pics = [];
+        if (D.license_url) pics.push([D.license_url, 'License']); if (D.insurance_url) pics.push([D.insurance_url, 'Insurance']); if (D.authority_url) pics.push([D.authority_url, 'Authority']);
+        (r.vehicles || []).forEach(function (v) { (v.photo_urls || []).filter(Boolean).slice(0, 4).forEach(function (u, n) { pics.push([u, (v.make || 'Vehicle') + ' ' + (n + 1)]); }); });
+        box.innerHTML = pics.length ? pics.map(function (p) { return '<figure><a href="' + esc(p[0]) + '" target="_blank" rel="noopener"><img src="' + esc(p[0]) + '" alt="' + esc(p[1]) + '" loading="lazy"></a><figcaption>' + esc(p[1]) + '</figcaption></figure>'; }).join('') : '<span class="small dim">No photos found.</span>';
+      }).catch(function (x) { box.innerHTML = ''; fail(x); }); }
+  });
+
+  // ── Dec 28: applicant cards (answers, checklist, photos and status buttons on the card) ──
+  function appCard(a) {
+    var d = a.details || {}, rv = d._review || {}, bg = rv.background || 'not_started', drive = ['moving-helper', 'packer'].indexOf(a.role) < 0;
+    var stc = a.status === 'ready' ? 'delivered' : a.status === 'rejected' ? 'cancelled' : a.status === 'contacted' ? 'requested' : 'searching';
+    var dm = a.docs_missing || [];
+    return '<div class="pc" data-appcard="' + esc(a.id) + '">' +
+      '<div class="pc-top"><div><b class="nm">' + esc(a.full_name) + '</b><div class="small dim">' + esc(appRoles[a.role] || a.role) + ' · ' + esc(cityName[a.city] || a.city) + ' · applied ' + esc(ago(a.created_at)) + '</div></div><span class="st ' + stc + '">' + esc(a.status) + '</span></div>' +
+      '<dl class="kv"><dt>Phone</dt><dd><a href="tel:' + esc(a.phone) + '">' + esc(phone(a.phone)) + '</a>' + (a.sms_ok ? '' : ' <span class="dim small">· no texts</span>') + '</dd>' +
+      '<dt>Email</dt><dd><a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a></dd>' +
+      '<dt>Vehicle</dt><dd>' + esc(AVEH[a.vehicle] || a.vehicle || '—') + (d.vehicle_model ? ' · ' + esc(d.vehicle_model) : '') + '</dd>' +
+      (d.zip ? '<dt>ZIP</dt><dd>' + esc(d.zip) + '</dd>' : '') +
+      (a.availability || d.availability ? '<dt>Available</dt><dd>' + esc([].concat(a.availability || d.availability).join(', ')) + '</dd>' : '') +
+      (a.experience ? '<dt>About</dt><dd>' + esc(a.experience) + '</dd>' : '') +
+      (a.notes ? '<dt>Your notes</dt><dd>' + esc(a.notes) + '</dd>' : '') + '</dl>' +
+      '<div>' + ckr(drive ? (a.has_license ? 'ok' : 'no') : 'ok', drive ? (a.has_license ? 'Has a driver’s license' : 'No driver’s license') : 'No license needed') +
+        ckr(dm.length ? 'no' : 'ok', dm.length ? 'Needs: ' + esc(dm.join(', ')) : 'Photos all in') +
+        ckr(bg === 'clear' ? 'ok' : (bg === 'consider' || bg === 'failed') ? 'no' : 'wait', 'Background check: ' + esc(BGL[bg] || bg)) +
+        (drive ? ckr(rv.license_checked && rv.insurance_checked ? 'ok' : 'wait', rv.license_checked && rv.insurance_checked ? 'License + insurance checked' : 'License + insurance not checked yet') : '') +
+        (a.driver ? ckr(a.driver.status === 'approved' ? 'ok' : 'wait', 'In driver app: ' + esc(a.driver.status)) : (a.status === 'ready' ? ckr('wait', 'Not in the driver app yet') : '')) + '</div>' +
+      '<div class="pdocs" data-appdocs="' + esc(a.id) + '"><button class="btn sm" data-adocs="1">👁 View photos (face, ID, insurance)</button>' + (dm.length ? '<button class="btn sm" data-asend="1">Email upload link</button>' : '') + '</div>' +
+      '<div class="acts">' +
+        (a.status !== 'contacted' && a.status !== 'ready' ? '<button class="btn sm" data-ast="contacted">Mark contacted</button>' : '') +
+        (a.status !== 'ready' ? '<button class="btn sm good" data-ast="ready">Ready to work</button>' : '') +
+        (a.status !== 'rejected' ? '<button class="btn sm bad" data-ast="rejected">Reject</button>' : '') +
+        (a.driver ? '<button class="btn sm pri" data-adrv="' + esc(a.driver.user_id) + '">Driver file</button>' : '') +
+        '<button class="btn sm" data-aopen="1">Open full file</button></div></div>';
+  }
+  function paintAppCards(rows) { $('aCards').innerHTML = rows.length ? rows.slice(0, 120).map(appCard).join('') + (rows.length > 120 ? '<div class="small dim" style="grid-column:1/-1">+' + (rows.length - 120) + ' more. Use the filters.</div>' : '') : '<div class="empty" style="grid-column:1/-1">No applicants here.</div>'; }
+  $('aCards').addEventListener('click', function (e) {
+    var card = e.target.closest('[data-appcard]'); if (!card) return; var id = card.dataset.appcard, a = apps.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    if (e.target.closest('[data-aopen]')) { appOpenId = id; openApplicant(id); return; }
+    var dv = e.target.closest('[data-adrv]'); if (dv) { openDriver(dv.dataset.adrv); return; }
+    var sb = e.target.closest('[data-asend]'); if (sb) { sb.disabled = true; api('/admin/applicants/' + id + '/docs/send', {}).then(function () { toast('Upload link emailed to ' + (a.email || 'them')); }).catch(fail).finally(function () { sb.disabled = false; }); return; }
+    var s = e.target.closest('[data-ast]');
+    if (s) { var to = s.dataset.ast; if (to === 'rejected' && !confirm('Reject ' + a.full_name + '? Their ID and insurance photos get deleted.')) return;
+      s.disabled = true; api('/admin/applicants/' + id, { status: to }).then(function () { a.status = to; toast(a.full_name + ': ' + to); paintApplicants(); }).catch(fail).finally(function () { s.disabled = false; }); return; }
+    if (e.target.closest('[data-adocs]')) { var box = card.querySelector('[data-appdocs]'); box.innerHTML = '<span class="small dim">Opening…</span>';
+      api('/admin/applicants/' + id + '/docs').then(function (j) { var got = j.docs.filter(function (x) { return x.url; });
+        box.innerHTML = (got.length ? got.map(function (x) { return '<figure><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + (x.pdf ? '<div class="empty" style="height:86px;padding:30px 0">PDF ↗</div>' : '<img src="' + esc(x.url) + '" alt="' + esc(x.label) + '">') + '</a><figcaption>' + esc(x.label) + '</figcaption></figure>'; }).join('') : '<span class="small dim">No photos yet.</span>') +
+          (j.docs.some(function (x) { return !x.url; }) ? '<div style="width:100%"><button class="btn sm" data-asend="1">Email upload link</button></div>' : '');
+      }).catch(function (x) { box.innerHTML = ''; fail(x); }); }
+  });
   var curDrv = null;
   function openDriver(id) {
     curJob = null; openDrawer('<p class="dim">Loading driver…</p>');
