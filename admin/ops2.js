@@ -305,6 +305,7 @@
   document.addEventListener('click', function (e) { if (e.target.closest('#ovSeg button')) setTimeout(loadSources, 50); });
 
   window.HZOPS = {
+    pulse: function (c) { if ((c.jobs || c.drivers) && (view === 'map')) loadLive(); if (c.jobs && view === 'support') loadSupport(); },
     show: function (v) {
       view = v;
       if (v === 'map') { initMap(); setTimeout(function () { om && om.invalidateSize(); }, 60); omFitted = false; loadLive(); }

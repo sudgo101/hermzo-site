@@ -877,6 +877,27 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   $('tabs').addEventListener('click', function () { lastAt[view] = Date.now(); });
   setInterval(function () { tick(false); }, 5000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && KEY) { tick(true); if (view === 'home') loadHome(); } });
+  // ── every second: ask the server "did anything change?" (Dec 29, owner: "refresh with new data every second") ──
+  // /admin/pulse is tiny. When jobs change, the tab on screen, the Live counts and Home reload right away; when drivers move,
+  // the live maps reload. Typing, an open file or unsent edits still pause repaints (busy()).
+  var pulseV = {}, pulseBusy = false, pulseFails = 0;
+  function pulse() {
+    if (!KEY || document.hidden || pulseBusy) return;
+    pulseBusy = true;
+    api('/admin/pulse').then(function (p) {
+      pulseFails = 0;
+      var jobs = pulseV.jobs !== undefined && p.jobs !== pulseV.jobs, drv = pulseV.drivers !== undefined && p.drivers !== pulseV.drivers, apps = pulseV.applicants !== undefined && p.applicants !== pulseV.applicants;
+      pulseV = p;
+      $('liveDot').className = 'dot g'; $('updated').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      if (jobs || drv) loadLive();
+      if (jobs && view !== 'home') loadHome();
+      if (busy()) return;
+      if ((jobs && LOAD[view] && view !== 'applicants' && view !== 'goals') || (apps && (view === 'applicants' || view === 'goals'))) { lastAt[view] = Date.now(); LOAD[view](); }
+      if (jobs && view === 'home') loadHome();
+      if (window.HZOPS && window.HZOPS.pulse) window.HZOPS.pulse({ jobs: jobs, drivers: drv, view: view });
+    }).catch(function () { pulseFails++; if (pulseFails > 3) $('liveDot').className = 'dot r'; }).finally(function () { pulseBusy = false; });
+  }
+  setInterval(pulse, 1000);
 
   // ── alerts (sound + desktop notification when work shows up) ──
   var alertsOn = store.get('hzAlerts') === '1', lastNeed = null, actx = null;
@@ -2089,6 +2110,6 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
 })();
 </script>
 <script src="/admin/crm.js?v=1227a"></script>
-<script src="/admin/ops2.js?v=1229b"></script>
+<script src="/admin/ops2.js?v=1229c"></script>
 </body>
 </html>
