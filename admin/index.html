@@ -360,6 +360,62 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 .pc .pdocs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
 .pc-grp{grid-column:1/-1;margin:6px 0 -4px;font-size:13px}
 @media (max-width:700px){.pcards{grid-template-columns:1fr}}
+
+/* == BLACK COMMAND CENTER (Sudgo Ops look, Dec 29, 2026; owner: "make hermzo admin look like sudgo admin … black background") == */
+html:not([data-theme=light]){--bg:#05070D;--bg2:#080B14;--card:rgba(14,19,32,.72);--card2:rgba(8,12,22,.85);--line:rgba(148,163,184,.10);--line2:rgba(148,163,184,.20);
+  --txt:#EEF2FF;--sub:#9AA6BF;--dim:#5E6A84;--green:#22E58A;--amber:#FFB020;--red:#FF4D6A;--blue:#3D7BFF;
+  --hov:rgba(255,255,255,.04);--topbar:rgba(5,8,15,.72);--search:rgba(3,6,12,.6);--pc-tx:#EEF2FF;
+  --glow:0 0 0 1px rgba(249,115,22,.35),0 8px 40px -8px rgba(249,115,22,.45)}
+html:not([data-theme=light]) body{background:
+  radial-gradient(1200px 600px at 85% -10%,rgba(249,115,22,.13),transparent 60%),
+  radial-gradient(900px 500px at -10% 110%,rgba(61,123,255,.10),transparent 60%),
+  linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px) 0 0/44px 44px,
+  linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px) 0 0/44px 44px,
+  #05070D;background-attachment:fixed;letter-spacing:-.005em}
+html:not([data-theme=light]) ::selection{background:rgba(249,115,22,.4)}
+html:not([data-theme=light]) *{scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.25) transparent}
+html:not([data-theme=light]) select option{background:#0B0F1A}
+html:not([data-theme=light]) h2{font-size:1.45rem;font-weight:700;letter-spacing:-.6px;background:linear-gradient(180deg,#fff,#C9D2EA);-webkit-background-clip:text;background-clip:text;color:transparent}
+html:not([data-theme=light]) .ops{background:linear-gradient(90deg,#F97316,#FB923C);box-shadow:0 0 18px rgba(249,115,22,.45);font-family:var(--mono);letter-spacing:1.5px}
+/* glass surfaces */
+html:not([data-theme=light]) .card,html:not([data-theme=light]) .stat,html:not([data-theme=light]) .kpi,html:not([data-theme=light]) .hm-card,html:not([data-theme=light]) .pcard,html:not([data-theme=light]) .login-card,html:not([data-theme=light]) .rq,html:not([data-theme=light]) .job,html:not([data-theme=light]) .drawer,html:not([data-theme=light]) .mcard,html:not([data-theme=light]) .ab-card,html:not([data-theme=light]) table{
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--card);border-color:var(--line);
+  backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px -12px rgba(0,0,0,.7)}
+html:not([data-theme=light]) .drawer{background:rgba(8,11,20,.96)}
+html:not([data-theme=light]) .card:hover,html:not([data-theme=light]) .stat:hover,html:not([data-theme=light]) .hm-card:hover{border-color:var(--line2)}
+html:not([data-theme=light]) .stat,html:not([data-theme=light]) .kpi{position:relative;overflow:hidden}
+html:not([data-theme=light]) .stat::before,html:not([data-theme=light]) .kpi::before{content:'';position:absolute;left:0;top:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(249,115,22,.75),rgba(251,146,60,.5),transparent);opacity:.7}
+html:not([data-theme=light]) .stat .n,html:not([data-theme=light]) .kpi .n{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.5px;text-shadow:0 0 24px rgba(249,115,22,.25)}
+html:not([data-theme=light]) .stat .l,html:not([data-theme=light]) .kpi .l,html:not([data-theme=light]) th{font-family:var(--mono);text-transform:uppercase;letter-spacing:1.2px;font-size:10.5px;color:var(--dim);font-weight:500}
+html:not([data-theme=light]) tr:hover td{background:rgba(249,115,22,.05)}
+/* header + tabs */
+html:not([data-theme=light]) .hdr{background:rgba(5,8,15,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(249,115,22,.12),0 10px 30px -20px rgba(249,115,22,.6)}
+html:not([data-theme=light]) .gtab,html:not([data-theme=light]) .tab{color:var(--sub)}
+html:not([data-theme=light]) .gtab:hover,html:not([data-theme=light]) .tab:hover{color:#fff;background:rgba(255,255,255,.04)}
+html:not([data-theme=light]) .tab.on{color:#fff;background:linear-gradient(180deg,rgba(249,115,22,.22),rgba(249,115,22,.06));border-color:rgba(249,115,22,.45)}
+html:not([data-theme=light]) .badge{box-shadow:0 0 10px rgba(255,77,106,.8);font-family:var(--mono)}
+html:not([data-theme=light]) .pill{background:rgba(255,255,255,.04);font-size:11px;letter-spacing:.4px}
+html:not([data-theme=light]) .dot.g{animation:hzpulse 1.8s infinite}
+@keyframes hzpulse{0%{box-shadow:0 0 0 0 rgba(34,229,138,.55)}100%{box-shadow:0 0 0 8px rgba(34,229,138,0)}}
+/* controls */
+html:not([data-theme=light]) .btn{background:rgba(255,255,255,.045);border-color:var(--line2);transition:transform .08s,border-color .15s,background .15s,box-shadow .15s}
+html:not([data-theme=light]) .btn:hover{border-color:rgba(148,163,184,.35);background:rgba(255,255,255,.07)}
+html:not([data-theme=light]) .btn:active{transform:translateY(1px)}
+html:not([data-theme=light]) .btn.pri{background:linear-gradient(180deg,#FB8A3C,#EA580C);border-color:#FB923C;box-shadow:0 6px 20px -6px rgba(249,115,22,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+html:not([data-theme=light]) .btn.pri:hover{box-shadow:0 8px 28px -6px rgba(249,115,22,1),inset 0 1px 0 rgba(255,255,255,.3)}
+html:not([data-theme=light]) .input,html:not([data-theme=light]) input[type=text],html:not([data-theme=light]) input[type=search],html:not([data-theme=light]) input[type=tel],html:not([data-theme=light]) input[type=email],html:not([data-theme=light]) input[type=number],html:not([data-theme=light]) input[type=password],html:not([data-theme=light]) input[type=datetime-local],html:not([data-theme=light]) select,html:not([data-theme=light]) textarea{background:rgba(3,6,12,.6);border-color:var(--line2)}
+html:not([data-theme=light]) input:focus,html:not([data-theme=light]) select:focus,html:not([data-theme=light]) textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(249,115,22,.22)}
+/* login */
+html:not([data-theme=light]) .login{background:none}
+html:not([data-theme=light]) .login-card{border-radius:22px;padding:32px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(249,115,22,.18),0 30px 80px -20px rgba(249,115,22,.4)}
+html:not([data-theme=light]) .login-card::after{content:'SECURE · ENCRYPTED SESSION';display:block;margin-top:18px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--dim)}
+html:not([data-theme=light]) .login-card label,html:not([data-theme=light]) .login-card .f{font-family:var(--mono);text-transform:uppercase;letter-spacing:1.2px;font-size:10.5px;font-weight:500}
+/* map */
+html:not([data-theme=light]) .leaflet-container{background:#0E0E10}
+html:not([data-theme=light]) .leaflet-control-zoom a{background:rgba(10,14,24,.85)!important;color:#fff!important;border-color:var(--line2)!important}
+html:not([data-theme=light]) .leaflet-popup-content-wrapper,html:not([data-theme=light]) .leaflet-popup-tip{background:rgba(10,14,24,.94);color:var(--txt);border:1px solid var(--line2)}
+html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;font-size:14px}
+@media (prefers-reduced-motion:reduce){html:not([data-theme=light]) *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1200,7 +1256,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
 
 
   // ── light / dark (Sudgo's Esri map follows it) ──
-  var theme = store.get('hzTheme') || 'light';
+  var theme = store.get('hzTheme2') || 'dark'; // Dec 29, 2026 (owner): black by default; new key so everyone starts on black once
   function setTiles() {
     if (!map || typeof L === 'undefined') return;
     var T = function (n) { return 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_' + n + '/MapServer/tile/{z}/{y}/{x}'; };
@@ -1214,7 +1270,7 @@ label.f .input,label.f input,label.f select,label.f textarea{margin-top:5px}
     var mb = document.getElementById('mapThemeBtn'); if (mb) mb.textContent = theme === 'light' ? '🌙' : '☀️';
     setTiles();
   }
-  function toggleTheme() { theme = theme === 'light' ? 'dark' : 'light'; store.set('hzTheme', theme, true); applyTheme(); }
+  function toggleTheme() { theme = theme === 'light' ? 'dark' : 'light'; store.set('hzTheme2', theme, true); applyTheme(); }
   $('themeBtn').addEventListener('click', toggleTheme);
   applyTheme();
 
