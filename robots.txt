@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /track/
+Disallow: /dumpster-rental/host/
+Disallow: /dumpster-rental/booking/
 Disallow: /book/thanks/
 
 Sitemap: https://hermzo.com/sitemap.xml

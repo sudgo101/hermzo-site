@@ -1368,7 +1368,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
         return { d: x, mi: mi };
       }).sort(function (a, b) { return (a.mi == null ? 1e9 : a.mi) - (b.mi == null ? 1e9 : b.mi); });
       var photos = (d.request_urls || []).map(function (u) { return [u, 'From customer']; }).concat((d.pickup_urls || []).map(function (u) { return [u, 'Pickup']; })).concat((d.dropoff_urls || []).map(function (u) { return [u, 'Drop-off']; })).filter(function (p) { return p[0]; });
-      var tl = (r.events || []).filter(function (e) { return ['photos', 'ai_check', 'example_image'].indexOf(e.kind) < 0; }).slice().reverse().map(function (e) {
+      var tl = (r.events || []).filter(function (e) { return ['photos', 'ai_check', 'example_image', 'ride'].indexOf(e.kind) < 0; }).slice().reverse().map(function (e) {
         return '<li class="' + (e.kind === 'note' ? 'note' : '') + '">' + esc(e.kind === 'status' ? (STATUS[e.status] || e.status) : e.kind === 'arriving' ? 'Driver about a mile away (customer texted)' : e.note || e.kind) + (e.kind === 'status' && e.note ? ' <span class="dim">· ' + esc(e.note) + '</span>' : '') + '<time>' + fmt(e.created_at) + '</time></li>';
       }).join('');
       var offers = (r.offers || []).map(function (o) { var n = live.drivers.filter(function (x) { return x.user_id === o.driver_id; })[0]; return '<tr><td>' + esc(n ? n.full_name : o.driver_id.slice(0, 8)) + '</td><td>' + money(o.pay_cents) + '</td><td>' + (o.distance_mi != null ? Number(o.distance_mi).toFixed(1) + ' mi' : '—') + '</td><td>' + esc(o.status) + '</td><td>' + fmt(o.created_at) + '</td></tr>'; }).join('');
@@ -1405,6 +1405,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
           (canSend ? '<button class="btn good" id="relBtn">Mark paid · send to drivers</button>' : '') +
           ((d.status === 'to_pickup' || d.status === 'at_pickup') && d.driver_id ? '<button class="btn ghost" id="nsBtn">No-show (no refund)…</button> ' : '') +
           (['assigned', 'to_pickup', 'at_pickup', 'picked_up', 'to_dropoff', 'searching', 'unassigned', 'requested', 'pending_payment'].indexOf(d.status) > -1 ? '<button class="btn good" id="doneBtn">✓ Mark done…</button> ' : '') +
+          ((d.status === 'assigned' || d.status === 'to_pickup') && d.driver_id && (d.crew_size || 1) >= 2 ? '<button class="btn ghost" id="rideBtn">Helper needs a ride (+$20)…</button> ' : '') +
           (d.status !== 'delivered' && d.status !== 'cancelled' ? '<button class="btn bad" id="cxBtn">Cancel delivery…</button>' : '') +
           (d.stripe_payment_intent ? '<span class="small dim">Stripe: ' + esc(d.stripe_payment_intent) + '</span>' : '') +
         '</div></div>' +
@@ -1426,6 +1427,10 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
     if (b.id === 'meBtn') {
       var who = { name: $('meName').value.trim(), email: $('meEmail').value.trim(), phone: $('mePhone').value.trim() };
       b.disabled = true; api('/admin/deliveries/' + id + '/assign-me', who).then(function (r) { store.set('hzMeName', who.name, true); store.set('hzMeEmail', who.email, true); store.set('hzMePhone', who.phone, true); toast(r.new_login ? 'You’re on it. In Hermzo Driver, tap Forgot password to pick a password.' : 'You’re on it.'); loadLive(); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); return;
+    }
+    if (b.id === 'rideBtn') {
+      if (!confirm('Ask the driver to pick up the helper and drop them off after? If they say yes, $20 is added to the driver’s pay and they get each other’s phone numbers.')) return;
+      b.disabled = true; api('/admin/deliveries/' + id + '/ride', {}).then(function (r) { toast('Asked ' + (r.asked || 'the driver') + (r.emailed ? '' : '. The email didn’t go out, so call them.')); openJob(id); }).catch(fail).finally(function () { b.disabled = false; });
     }
     if (b.id === 'aiBtn') { b.disabled = true; b.textContent = 'Checking… (about 15 sec)'; api('/admin/deliveries/' + id + '/ai-check', {}).then(function (r) { toast(r.ai_check && r.ai_check.mismatch ? '⚠️ ' + r.ai_check.mismatch : 'AI: ' + (r.ai_check ? r.ai_check.vehicle_label : 'done')); openJob(id); loadJobs(); }).catch(fail).finally(function () { b.disabled = false; }); return; }
     if (b.id === 'exBtn') { b.disabled = true; b.textContent = 'Drawing… (about 20 sec)'; api('/admin/deliveries/' + id + '/example-image', { force: true }).then(function () { toast('Example picture ready'); openJob(id); loadJobs(); }).catch(fail).finally(function () { b.disabled = false; }); return; }
@@ -2133,5 +2138,6 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
 </script>
 <script src="/admin/crm.js?v=1227a"></script>
 <script src="/admin/ops2.js?v=1229e"></script>
+<script src="/admin/dumpsters.js?v=1229a"></script>
 </body>
 </html>
