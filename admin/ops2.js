@@ -73,11 +73,11 @@
     '<div class="o2-split"><div id="omap2"></div><div class="o2-side"><div class="card"><div id="omWho"></div></div>' +
     '<div class="card small"><b>Legend</b><div class="sub" style="margin-top:6px;line-height:1.9">' +
     '<span class="dot" style="background:#22E58A"></span> free · <span class="dot" style="background:#3D7BFF"></span> on a job · <span class="dot" style="background:#64748B"></span> offline (last seen)<br>' +
-    'Jobs: <span class="dot" style="background:#FFB020"></span> needs a driver · <span class="dot" style="background:#F97316"></span> request · <span class="dot" style="background:#22D3EE"></span> in progress · <span class="dot" style="background:#A3A3A3"></span> done today<br>' +
-    '<span class="dot" style="background:#FF4D6A"></span> busy zone: 2+ jobs close together waiting for a driver</div></div></div></div></div>');
+    'Paid jobs: <span class="dot" style="background:#FFB020"></span> needs a driver · <span class="dot" style="background:#22D3EE"></span> in progress · <span class="dot" style="background:#A3A3A3"></span> done today<br>' +
+    '<span class="dot" style="background:#FF4D6A"></span> busy zone: 2+ paid jobs close together waiting for a driver. Unpaid requests aren’t shown.</div></div></div></div></div>');
 
   addSection('support', '<div class="wrap" style="max-width:1400px">' +
-    '<div class="row" style="justify-content:space-between"><div><h2>Support inbox</h2><p class="sub" style="margin:4px 0 0">Help requests from the “Get help” button on hermzo.com, and driver messages. Your reply goes to them by email (drivers also get a push). There’s no 24/7 chat.</p></div>' +
+    '<div class="row" style="justify-content:space-between"><div><h2>Support inbox</h2><p class="sub" style="margin:4px 0 0">Requests Hermzo AI hands to the team (when they leave an email), help requests and driver messages. Your reply goes to them by email (drivers also get a push). Live chats are under Hermzo AI → AI chat.</p></div>' +
     '<div class="seg" id="spSeg"><button data-s="open" class="on">Open</button><button data-s="waiting">Waiting on them</button><button data-s="closed">Closed</button><button data-s="all">All</button></div></div>' +
     '<div class="sp-wrap" style="margin-top:14px"><div><input class="input" id="spQ" type="search" placeholder="Search name, email, HZ code, S- number…" style="margin-bottom:10px"><div class="sp-list" id="spList"></div></div>' +
     '<div class="card" id="spPane"><p class="dim">Pick a request.</p></div></div></div>');
@@ -172,7 +172,9 @@
     }
     omLayers.clearLayers(); var pts = [];
     var drv = (live.drivers || []).filter(function (d) { return inCity(d, city) && d.last_lat != null && (d.online || (d.last_seen_at && Date.now() - new Date(d.last_seen_at).getTime() < 7 * 864e5)); });
-    var jobs = (live.jobs || []).filter(function (j) { return inCity(j, city) && j.pickup_lat != null; });
+    var allJobs = (live.jobs || []).filter(function (j) { return inCity(j, city); });
+    // Dec 29 (owner, like Sudgo): unpaid requests don't go on the map, only paid jobs (need a driver / in progress)
+    var jobs = allJobs.filter(function (j) { return j.pickup_lat != null && !(['requested', 'pending_payment'].indexOf(j.status) > -1 && !j.paid_at); });
     var done = (live.done_today || []).filter(function (j) { return inCity(j, city) && (j.dropoff_lat != null || j.pickup_lat != null); });
     if ($('omDrv').checked) drv.forEach(function (d) {
       var s = drvState(d), ll = [d.last_lat, d.last_lng]; pts.push(ll);
@@ -189,7 +191,7 @@
     // busy zones: 2+ jobs waiting for a driver within ~5 miles of each other
     var zones = [];
     if ($('omZones').checked) {
-      var waiting = jobs.filter(function (j) { return ['searching', 'unassigned', 'requested', 'pending_payment'].includes(j.status); });
+      var waiting = jobs.filter(function (j) { return ['searching', 'unassigned'].includes(j.status); });
       var used = {};
       waiting.forEach(function (a, i) {
         if (used[i]) return; var grp = [a]; used[i] = 1;
@@ -202,7 +204,7 @@
     }
     var on = (live.drivers || []).filter(function (d) { return d.online && inCity(d, city); });
     $('omCounts').innerHTML = '<b>' + on.length + '</b> online · <b>' + on.filter(function (d) { return !d.busy; }).length + '</b> free · <b>' + on.filter(function (d) { return d.busy; }).length + '</b> on jobs · <b style="color:#FFB020">' +
-      jobs.filter(function (j) { return ['searching', 'unassigned'].includes(j.status); }).length + '</b> need a driver · <b>' + jobs.filter(function (j) { return ['requested', 'pending_payment'].includes(j.status); }).length + '</b> requests · <b>' + done.length + '</b> done today' +
+      jobs.filter(function (j) { return ['searching', 'unassigned'].includes(j.status); }).length + '</b> need a driver · <b>' + allJobs.filter(function (j) { return ['requested', 'pending_payment'].includes(j.status) && !j.paid_at; }).length + '</b> unpaid requests (not on map) · <b>' + done.length + '</b> done today' +
       (zones.length ? ' · <b style="color:#FF4D6A">' + zones.length + '</b> busy zone' + (zones.length > 1 ? 's' : '') : '') + ' <span class="dim">· updates every 30 s</span>';
     paintWho($('omWho'), city);
     if ($('omFit').checked && pts.length && !omFitted) { om.fitBounds(pts, { padding: [40, 40], maxZoom: 12 }); omFitted = true; }
