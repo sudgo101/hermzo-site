@@ -44,3 +44,23 @@
 .dz-prev{display:flex;gap:8px;flex-wrap:wrap}.dz-prev img{width:92px;height:70px;object-fit:cover;border-radius:10px}
 @media(max-width:900px){.dz-search{grid-template-columns:1fr 1fr}.dz-search label{border-right:0;border-bottom:1px solid var(--line)}.dz-search label:first-of-type{grid-column:1/-1}.dz-search label:nth-of-type(4){grid-column:1/-1;border-bottom:0}.dz-search .btn{grid-column:1/-1}.dz-grid{grid-template-columns:1fr 1fr}.dz-two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.dz-grid{grid-template-columns:minmax(0,1fr)}.dz-form .r2,.dz-form .r3,.dz-l,.dz-shots{grid-template-columns:minmax(0,1fr)}.dz-shots div{grid-template-columns:1fr 1fr 1fr}}
+
+/* all rentals: filters, map, saved, reviews */
+.dz-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.dz-tools button,.dz-tools select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font:600 .9rem Inter,sans-serif;cursor:pointer}
+.dz-tools button[aria-pressed=true]{background:var(--ink);color:#0B1330;border-color:var(--ink)}
+.dz-tools label{margin-left:auto;color:var(--sub);font-size:.9rem}.dz-tools select option{background:#0F1B3D}
+.dz-card{position:relative}.dz-line{display:flex!important;justify-content:space-between;gap:10px}.dz-line span{color:inherit}
+.dz-heart{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;padding:9px;cursor:pointer}
+.dz-heart svg{width:26px;height:26px;fill:rgba(5,7,13,.55);stroke:#fff;stroke-width:1.8}.dz-heart[aria-pressed=true] svg{fill:var(--orange)}
+.dz-mapbox{display:none}#dzMap{height:100%;border-radius:18px;border:1px solid var(--line);background:#0B1330;z-index:0}
+.dz-pin span{display:inline-block;background:#fff;color:#0B1330;font:700 .86rem Inter,sans-serif;border-radius:999px;padding:6px 11px;box-shadow:0 3px 12px rgba(0,0,0,.5);white-space:nowrap}.dz-pin:hover{z-index:900!important}.dz-pin:hover span,.dz-pin:focus-visible span{background:var(--orange);color:#fff}
+#dzMap .leaflet-control-attribution{background:rgba(0,0,0,.6);color:#9CA3AF}#dzMap .leaflet-control-attribution a{color:#D1D5DB}
+.dz-mapbtn{position:sticky;bottom:20px;left:50%;transform:translateX(-50%);z-index:5;border-radius:999px;margin-top:20px}
+.map .dz-grid{display:none}.map .dz-mapbox{display:block;height:70vh;min-height:420px}
+.dz-rev{border-bottom:1px solid var(--line);padding:12px 0}.dz-rev span{color:#FBBF24}.dz-rev p{margin:4px 0}
+.dz-stars{display:flex;gap:8px;flex-wrap:wrap}.dz-stars label{display:block}.dz-stars input{position:absolute;opacity:0;width:1px!important;min-height:0!important}.dz-stars span{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}.dz-stars input:checked+span{background:var(--orange);border-color:var(--orange);color:#fff}.dz-stars input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+@media(min-width:1101px){.has .dz-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}.has .dz-grid{grid-template-columns:1fr 1fr}.has .dz-mapbox{display:block;position:sticky;top:90px;height:calc(100vh - 120px);max-height:760px}.dz-mapbtn{display:none!important}}
+/* inside the Hermzo app */
+.dz-app .top,.dz-app .hire,.dz-app .foot,.dz-app .crumbs,.dz-app .btm,.dz-app #hzc-b{display:none!important}
+@media(max-width:700px){.dz-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.dz-tools>*{flex:none}.dz-tools label{margin-left:0;display:flex;align-items:center;gap:8px}}

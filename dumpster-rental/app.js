@@ -16,9 +16,14 @@
   function form(f) { var b = {}; new FormData(f).forEach(function (v, k) { if (typeof v === 'string') b[k] = v.trim(); }); f.querySelectorAll('input[type=checkbox][name]').forEach(function (c) { if (c.name !== 'takes') b[c.name] = c.checked; }); return b; }
   function photo(u, alt) { return '<img src="' + esc(safe(u)) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async">'; }
 
+  // Opened inside the Hermzo app (?app=1): the app has its own header, so hide ours for this visit
+  try { if (qs.get('app') === '1') sessionStorage.setItem('dzApp', '1'); if (sessionStorage.getItem('dzApp')) document.documentElement.classList.add('dz-app'); } catch (e) { if (qs.get('app') === '1') document.documentElement.classList.add('dz-app'); }
+  var stars = function (r) { return r ? '★ ' + r.stars.toFixed(1) + ' (' + r.count + ')' : 'New'; };
+
   // ---------- search and book ----------
   if ($('dzSearch')) {
-    var f = $('dzSearch'), grid = $('dzGrid'), last = null;
+    var f = $('dzSearch'), grid = $('dzGrid'), last = null, map = null, pins = null, saved = {};
+    try { saved = JSON.parse(localStorage.getItem('dzSaved') || '{}') || {}; } catch (e) { saved = {}; }
     f.from.min = add(today, 1); f.from.max = add(today, 180);
     ['near', 'from', 'days', 'kind'].forEach(function (k) { if (qs.get(k) && f[k]) f[k].value = qs.get(k); });
     var empty = function (where) {
@@ -28,14 +33,46 @@
       var p = new URLSearchParams(); ['near', 'from', 'days', 'kind'].forEach(function (k) { if (f[k].value.trim()) p.set(k, f[k].value.trim()); });
       say($('dzMsg'), ''); grid.setAttribute('aria-busy', 'true');
       api('?' + p).then(function (j) {
-        last = j; $('dzTitle').textContent = f.near.value.trim() ? j.listings.length + (j.listings.length === 1 ? ' place' : ' places') + ' to rent from near ' + f.near.value.trim() : 'Dumpsters and dump trailers';
-        grid.innerHTML = j.listings.length ? j.listings.map(function (l) {
-          return '<button type="button" class="dz-item" data-l="' + esc(l.id) + '">' + photo(l.photos[0], l.title) + '<b>' + esc(l.title) + '</b><span>' + esc(l.area) + (l.miles != null ? ' · ' + l.miles + ' mi away' : '') + '</span><span>' + l.size_yd + ' cubic yards · ' + l.tons_included + ' tons included</span><span class="p"><strong>' + money(l.quote.total_cents) + '</strong> for ' + j.days + ' days, fee included</span></button>';
-        }).join('') : empty(f.near.value.trim());
+        last = j; paint();
       }).catch(function (e) { say($('dzMsg'), e.message); if (!grid.children.length) grid.innerHTML = empty(''); }).then(function () { grid.removeAttribute('aria-busy'); });
     };
+    // What's on screen: the server's list for this place and these dates, narrowed by the buttons
+    var pick = { size: '', saved: false }, shown = function () {
+      var r = last.listings.filter(function (l) { var s = pick.size; return (!s || (s === 's' ? l.size_yd <= 12 : s === 'm' ? l.size_yd > 12 && l.size_yd <= 22 : l.size_yd > 22)) && (!pick.saved || saved[l.id]); }), by = $('dzSort').value;
+      return r.sort(function (a, b) { return by === 'big' ? b.size_yd - a.size_yd : by === 'near' && a.miles != null ? a.miles - b.miles : by === 'top' ? ((b.rating || {}).stars || 0) - ((a.rating || {}).stars || 0) : a.quote.total_cents - b.quote.total_cents; });
+    };
+    var paint = function () {
+      var r = shown(), any = last.listings.length > 0, w = f.near.value.trim();
+      $('dzTitle').textContent = any ? r.length + (r.length === 1 ? ' rental' : ' rentals') + (w ? ' near ' + w : '') : w ? 'Rentals near ' + w : 'All rentals'; $('dzTools').hidden = $('dzMapBtn').hidden = !any;
+      grid.innerHTML = r.length ? r.map(function (l) {
+        return '<div class="dz-card" data-card="' + esc(l.id) + '"><button type="button" class="dz-item" data-l="' + esc(l.id) + '">' + photo(l.photos[0], l.title) + '<b>' + esc(l.title) + '</b><span class="dz-line"><span>' + esc(l.area) + (l.miles != null ? ' · ' + l.miles + ' mi away' : '') + '</span><span>' + stars(l.rating) + '</span></span><span>' + l.size_yd + ' cubic yards · ' + l.tons_included + ' tons included</span><span class="p"><strong>' + money(l.quote.total_cents) + '</strong> for ' + last.days + ' days, fee included</span></button>' +
+          '<button type="button" class="dz-heart" data-h="' + esc(l.id) + '" aria-pressed="' + !!saved[l.id] + '" aria-label="Save ' + esc(l.title) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.6-9.2C.9 8.4 2.7 4.500 6.500 4.500c2.300 0 4 1.200 5.500 3.200 1.500-2 3.200-3.200 5.500-3.200 3.800 0 5.600 3.900 4.100 7.300C19.500 16.300 12 21 12 21z"/></svg></button></div>';
+      }).join('') : any ? '<div class="dz-empty"><h3>' + (pick.saved ? 'Nothing saved here yet' : 'No rentals match those filters') + '</h3><p>' + (pick.saved ? 'Tap the heart on a rental to keep it here.' : 'Try another size, or clear the filters.') + '</p><div class="acts"><button type="button" class="btn small" id="dzClear">Show all rentals</button></div></div>' : empty(w);
+      if ($('dzClear')) $('dzClear').onclick = function () { pick = { size: '', saved: false }; marks(); paint(); };
+      if (any && ($('dzList').classList.contains('map') || innerWidth > 1100)) drawMap(r);
+      $('dzList').classList.toggle('has', any);
+    };
+    var marks = function () { document.querySelectorAll('#dzTools [data-size]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.size === pick.size)); }); $('dzSaved').setAttribute('aria-pressed', String(pick.saved)); };
+    $('dzTools').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'dzSaved') pick.saved = !pick.saved; else pick.size = b.dataset.size; marks(); paint(); });
+    $('dzSort').addEventListener('change', function () { paint(); });
+    $('dzMapBtn').addEventListener('click', function () { var on = $('dzList').classList.toggle('map'); $('dzMapBtn').textContent = on ? 'Show list' : 'Show map'; if (on) { drawMap(shown()); $('dzList').scrollIntoView({ block: 'start' }); } });
+    // The map loads only when it's needed. Pins show the area, not the address.
+    var lib = null, needLib = function () { return lib || (lib = new Promise(function (ok, no) { var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c); var s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = ok; s.onerror = function () { lib = null; no(new Error('The map didn’t load.')); }; document.head.appendChild(s); })); };
+    var drawMap = function (r) {
+      needLib().then(function () {
+        if (!map) { map = L.map('dzMap', { scrollWheelZoom: false }); L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 13, attribution: 'Tiles © Esri' }).addTo(map); L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 13 }).addTo(map); pins = L.layerGroup().addTo(map); }
+        map.invalidateSize(); pins.clearLayers(); var used = {}, pts = [];
+        r.forEach(function (l) {
+          var k = l.near.lat + ',' + l.near.lng, n = used[k] = (used[k] || 0) + 1, at = [l.near.lat + (n - 1) * 0.012, l.near.lng + (n - 1) * 0.012]; pts.push(at); // same town: fan the pins out
+          var m = L.marker(at, { title: l.title, alt: l.title, icon: L.divIcon({ className: 'dz-pin', html: '<span>' + money(l.quote.total_cents) + '</span>', iconSize: [70, 30] }) }).addTo(pins);
+          m.on('click', function () { go(l.id); });
+        });
+        if (pts.length) map.fitBounds(pts, { padding: [50, 50], maxZoom: 11 }); else if (!map._loaded) map.setView([31, -97], 6);
+      }).catch(function () { $('dzList').classList.remove('map'); });
+    };
+    var go = function (id) { history.pushState({}, '', '?l=' + id); open(id); };
     f.addEventListener('submit', function (e) { e.preventDefault(); load(); $('dzTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    grid.addEventListener('click', function (e) { var b = e.target.closest('[data-l]'); if (b) { history.pushState({}, '', '?l=' + b.dataset.l); open(b.dataset.l); } });
+    grid.addEventListener('click', function (e) { var hb = e.target.closest('[data-h]'), b = e.target.closest('[data-l]'); if (hb) { var id = hb.dataset.h; if (saved[id]) delete saved[id]; else saved[id] = 1; try { localStorage.setItem('dzSaved', JSON.stringify(saved)); } catch (er) {} hb.setAttribute('aria-pressed', String(!!saved[id])); if (pick.saved) paint(); } else if (b) go(b.dataset.l); });
     var view = function (one) { $('dzList').hidden = one; $('dzOne').hidden = !one; document.querySelectorAll('.dz-only').forEach(function (x) { x.hidden = one; }); };
     var back = function () { view(false); if (!last) load(); };
     window.addEventListener('popstate', function () { var l = new URLSearchParams(location.search).get('l'); if (l) open(l); else back(); });
@@ -43,10 +80,11 @@
       view(true); var box = $('dzOne'); box.innerHTML = '<p>Loading…</p>'; window.scrollTo(0, 0);
       api('/listing/' + encodeURIComponent(id)).then(function (j) {
         var l = j.listing, off = {}; j.unavailable.forEach(function (d) { off[d] = 1; });
-        box.innerHTML = '<button type="button" class="dz-back" id="dzBack">← All rentals</button><h1>' + esc(l.title) + '</h1><p class="lead">' + esc(l.kind_label) + ' in ' + esc(l.area) + ', delivered up to ' + l.radius_mi + ' miles</p>' +
+        box.innerHTML = '<button type="button" class="dz-back" id="dzBack">← All rentals</button><h1>' + esc(l.title) + '</h1><p class="lead">' + esc(l.kind_label) + ' in ' + esc(l.area) + ', delivered up to ' + l.radius_mi + ' miles · ' + stars(l.rating) + '</p>' +
           '<div class="dz-shots' + (l.photos.length > 1 ? '' : ' one') + '">' + photo(l.photos[0], l.title) + (l.photos.length > 1 ? '<div>' + l.photos.slice(1, 4).map(function (p) { return photo(p, l.title); }).join('') + '</div>' : '') + '</div>' +
           '<div class="dz-two"><div><h2>What you get</h2><ul class="dz-facts"><li><span>Size</span><b>' + l.size_yd + ' cubic yards</b></li><li><span>Price</span><b>' + money(l.price_cents) + ' for up to ' + l.days_included + ' days</b></li><li><span>Extra days</span><b>' + (l.extra_day_cents ? money(l.extra_day_cents) + ' a day' : 'Free') + '</b></li><li><span>Weight included</span><b>' + l.tons_included + ' tons</b></li><li><span>Extra weight</span><b>' + (l.extra_ton_cents ? money(l.extra_ton_cents) + ' a ton' : 'No charge') + '</b></li><li><span>Takes</span><b>' + l.takes.map(esc).join(', ') + '</b></li>' + (l.done ? '<li><span>Rentals finished</span><b>' + l.done + '</b></li>' : '') + '</ul>' +
           (l.about ? '<h2>From the owner</h2><p style="white-space:pre-line">' + esc(l.about) + '</p>' : '') +
+          (l.reviews.length ? '<h2>Reviews</h2>' + l.reviews.map(function (v) { return '<div class="dz-rev"><b>' + esc(v.name) + '</b> <span aria-label="' + v.stars + ' of 5 stars">' + '★★★★★'.slice(0, v.stars) + '</span><p>' + esc(v.text || 'No comment') + '</p></div>'; }).join('') : '') +
           '<h2>What can’t go in</h2><p>No paint, chemicals, fuel, oil, batteries, propane tanks, asbestos, medical waste or anything flammable. Don’t fill it above the top edge, because it can’t be hauled that way.</p></div>' +
           '<form class="card dz-form" id="dzBook"><h2 style="margin:0">Ask for your dates</h2><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"><div class="r2"><label>Drop-off<input type="date" name="from" required min="' + add(j.today, 1) + '" max="' + add(j.today, 180) + '"></label><label>Days<input type="number" name="days" min="1" max="60" required value="' + l.days_included + '"></label></div><ul class="dz-sum" id="dzSum"></ul>' +
           '<label>Where should it go?<input name="address" required autocomplete="street-address" placeholder="Street, city and ZIP"></label><label>Spot (optional)<input name="spot" placeholder="Driveway, left side"></label><label>What are you throwing away?<textarea name="what" required placeholder="Example: old furniture and boxes from a garage"></textarea></label><label>Your name<input name="name" required autocomplete="name"></label><div class="r2"><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Phone<input type="tel" name="phone" required autocomplete="tel"></label></div>' +
@@ -134,8 +172,11 @@
         (b.pay_url && !waiting ? '<div class="acts"><a class="btn" href="' + esc(safe(b.pay_url)) + '">Pay ' + money(b.total_cents) + '</a></div><p>Pay by ' + new Date(b.pay_by).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' to keep your dates.</p>' : '') + b.extras.map(function (x) { return '<div class="dz-row"><h3>Extra charge: ' + money(x.cents) + '</h3><p>' + esc(x.note) + '</p>' + (x.pay_url ? '<a class="btn small" href="' + esc(safe(x.pay_url)) + '">Pay it</a> <small>Don’t agree? Email support@hermzo.com before you pay.</small>' : '<p>Paid</p>') + '</div>'; }).join('') +
         '<ul class="dz-facts"><li><span>Rental</span><b>' + esc(b.item) + '</b></li><li><span>Drop-off</span><b>' + day(b.from) + '</b></li><li><span>Pickup</span><b>' + day(b.to) + '</b></li><li><span>Where</span><b>' + esc(b.address) + '</b></li>' + (b.owner ? '<li><span>Owner</span><b>' + esc(b.owner.name) + '<br><a href="tel:' + esc(b.owner.phone) + '">' + esc(b.owner.phone) + '</a></b></li>' : '') + '<li><span>Total</span><b>' + money(b.total_cents) + '</b></li></ul><p class="dz-msg" id="bMsg" role="status"></p>' +
         (b.can_cancel ? '<div class="dz-acts"><button class="btn small ghost" id="bCancel">Cancel booking</button></div>' : '') + (['booked', 'dropped', 'done'].indexOf(b.status) > -1 ? (b.problem ? '<p>We got your report and we’re looking into it.</p>' : '<details><summary>Report a problem</summary><form class="dz-form" id="bProb"><label>What went wrong?<textarea name="text" required></textarea></label><button class="btn small">Send</button></form></details>') : '') + (['declined', 'expired', 'cancelled'].indexOf(b.status) > -1 ? '<div class="acts"><a class="btn" href="/dumpster-rental/">Find another one</a></div>' : '');
+      if (b.can_review) X.insertAdjacentHTML('beforeend', '<form class="card dz-form" id="bRev" style="margin-top:22px"><fieldset><legend>How was it?</legend><div class="dz-stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<label><input type="radio" name="stars" value="' + n + '" required><span>' + n + ' ★</span></label>'; }).join('') + '</div></fieldset><label>Anything to add? (optional)<textarea name="text" maxlength="600"></textarea></label><button class="btn small">Post review</button><small>Your first name shows with it.</small></form>');
+      if (b.review) X.insertAdjacentHTML('beforeend', '<p>You gave it ' + b.review.stars + ' of 5 stars. Thank you!</p>');
       var send = function (p, body) { body.k = bk; api('/booking/' + encodeURIComponent(bid) + p, body).then(function (j) { drawB(j.booking); }).catch(function (e) { say($('bMsg'), e.message); }); };
       if ($('bCancel')) $('bCancel').onclick = function () { if (confirm('Cancel this booking?')) send('/cancel', {}); };
+      if ($('bRev')) $('bRev').onsubmit = function (e) { e.preventDefault(); send('/review', form(e.target)); };
       if ($('bProb')) $('bProb').onsubmit = function (e) { e.preventDefault(); send('/problem', form(e.target)); };
       if (waiting && tries++ < 15) setTimeout(getB, 2000);
     };
