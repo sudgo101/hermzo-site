@@ -170,6 +170,7 @@
   function jobColor(s) { return ['searching', 'unassigned'].includes(s) ? '#FFB020' : ['requested', 'pending_payment'].includes(s) ? '#F97316' : '#22D3EE'; }
   function paintMap() {
     if (!om || !live) return;
+    if (om._popup && om.hasLayer(om._popup)) return; // a popup is open: don't close it under the mouse
     var city = $('omCity').value;
     var sel = $('omCity');
     if (sel.options.length < 2) {
@@ -304,7 +305,7 @@
       var max = Math.max.apply(null, (j.channels || []).map(function (c) { return c.bookings; }).concat([1]));
       box.innerHTML = '<h3>Where bookings came from <span class="dim small" style="font-weight:400">· paid only · last ' + (days === 1 ? 'day' : days + ' days') + ' · ' + j.total + ' bookings, ' + j.tracked + ' with a source</span></h3>' +
         ((j.channels || []).map(function (c) { return '<div class="src-row"><span>' + esc(c.channel) + '</span><div><div class="src-bar" style="width:' + Math.max(3, Math.round(c.bookings / max * 100)) + '%"></div></div><span class="mono small">' + c.bookings + ' · ' + money(c.gross_cents) + '</span></div>'; }).join('') || '<div class="empty" style="margin-top:10px">No paid bookings in this range yet.</div>') +
-        ((j.top_landing || []).length ? '<div class="o2-h5" style="margin-top:14px">Pages they landed on first</div>' + j.top_landing.map(function (l) { return '<div class="small"><a href="https://hermzo.com' + esc(l.path) + '" target="_blank" rel="noopener">' + esc(l.path) + '</a> · ' + l.bookings + '</div>'; }).join('') : '') +
+        ((j.top_landing || []).length ? '<div class="o2-h5" style="margin-top:14px">Pages they landed on first</div>' + j.top_landing.map(function (l) { return '<div class="small">' + (/^\/(?!\/)[\w\-\/.]*$/.test(l.path) ? '<a href="https://hermzo.com' + esc(l.path) + '" target="_blank" rel="noopener">' + esc(l.path) + '</a>' : esc(l.path)) + ' · ' + l.bookings + '</div>'; }).join('') : '') +
         '<p class="small dim" style="margin-top:10px">Bookings made before Dec 29, 2026 have no source and count as Direct.</p>';
     }).catch(function (e) { box.innerHTML = '<h3>Where bookings came from</h3><p class="dim small">' + esc(e.message) + '</p>'; });
   }

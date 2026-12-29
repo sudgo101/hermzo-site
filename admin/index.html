@@ -889,10 +889,10 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       var jobs = pulseV.jobs !== undefined && p.jobs !== pulseV.jobs, drv = pulseV.drivers !== undefined && p.drivers !== pulseV.drivers, apps = pulseV.applicants !== undefined && p.applicants !== pulseV.applicants;
       pulseV = p;
       $('liveDot').className = 'dot g'; $('updated').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      if (busy()) return; // typing, an open file or unsent edits: wait (the next change catches up)
       if (jobs || drv) loadLive();
       if (jobs && view !== 'home') loadHome();
-      if (busy()) return;
-      if ((jobs && LOAD[view] && view !== 'applicants' && view !== 'goals') || (apps && (view === 'applicants' || view === 'goals'))) { lastAt[view] = Date.now(); LOAD[view](); }
+      if ((jobs && LOAD[view] && ['applicants', 'goals', 'payments', 'overview', 'aieval'].indexOf(view) < 0) || (apps && (view === 'applicants' || view === 'goals'))) { lastAt[view] = Date.now(); LOAD[view](); }
       if (jobs && view === 'home') loadHome();
       if (window.HZOPS && window.HZOPS.pulse) window.HZOPS.pulse({ jobs: jobs, drivers: drv, view: view });
     }).catch(function () { pulseFails++; if (pulseFails > 3) $('liveDot').className = 'dot r'; }).finally(function () { pulseBusy = false; });
@@ -1057,7 +1057,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       maybeAlert((live.counts.need_driver || 0) + (live.counts.requests || 0), live.jobs);
       if (view === 'live') renderLive();
       if (view === 'requests' && !rqBusy()) loadRequests();
-    }).catch(function (e) { $('liveDot').className = 'dot r'; fail(e); });
+    }).catch(function (e) { $('liveDot').className = 'dot r'; if (Date.now() - (loadLive.told || 0) > 60000) { loadLive.told = Date.now(); fail(e); } }); // one error toast a minute, not every second
   }
   $('kpis').addEventListener('click', function (e) { var k = e.target.closest('.kpi'); if (!k || !k.dataset.f) return; liveFilter = liveFilter === k.dataset.f ? '' : k.dataset.f; renderLive(); });
   $('cityF').addEventListener('change', function () { fitted = false; renderLive(); });
@@ -1075,7 +1075,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
     var first = String(d.customer_name || '').trim().split(' ')[0];
     return 'sms:+' + n + '?&body=' + encodeURIComponent('Hi' + (first ? ' ' + first : '') + ', this is Hermzo. Your price for HZ-' + d.code + ' is ' + money(d.total_cents) + '. Pay here to book it: ' + link + ' (the link works for 24 hours)');
   }
-  function rqBusy() { var a = document.activeElement; return !!(a && $('v-requests').contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)); }
+  function rqBusy() { var a = document.activeElement; if (a && $('v-requests').contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return true; return qa('#v-requests input[data-rqprice]').some(function (el) { return el.value !== el.defaultValue; }); } // Dec 29: a price you typed but didn't send isn't wiped
   function loadRequests() { return api('/admin/deliveries?status=requested,pending_payment').then(function (j) { rqAll = (j.deliveries || []).filter(function (d) { return !d.paid_at; }); paintRequests(); }).catch(fail); }
   function rqAgeMin(d) { return Math.round((Date.now() - new Date(d.created_at)) / 60000); }
   function rqAge(m) { return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
@@ -2110,6 +2110,6 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
 })();
 </script>
 <script src="/admin/crm.js?v=1227a"></script>
-<script src="/admin/ops2.js?v=1229d"></script>
+<script src="/admin/ops2.js?v=1229e"></script>
 </body>
 </html>
