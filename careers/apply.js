@@ -15,6 +15,16 @@
     f.querySelectorAll('[data-for]').forEach(function (d) { d.hidden = d.dataset.for.split(' ').indexOf(role) < 0; });
   }
   if (veh) { f.elements.role.addEventListener('change', sync); sync(); }
+  // Dec 29, 2026: people can pick more than one kind of work (same kinds as Hermzo Driver → Jobs I take).
+  var KINDS = [['delivery', 'Deliveries', 'furniture, store pickups, Marketplace'], ['move', 'Moving help', 'loading, unloading, small moves'], ['junk', 'Junk removal', 'load it up and haul it away'], ['home', 'Home help', 'TV mounting, furniture assembly']];
+  var FITS = { 'truck-owner': ['move', 'junk'], 'moving-crew-lead': ['move'], 'moving-helper': ['move', 'junk'], packer: ['move'], 'furniture-assembler': ['home'] };
+  var kinds = document.createElement('fieldset'), touched = false;
+  kinds.className = 'kinds';
+  kinds.innerHTML = '<legend>What work do you want?</legend><p class="small" style="margin:0">Pick all that fit.</p>' + KINDS.map(function (k) { return '<label class="agree"><input type="checkbox" name="work" value="' + k[0] + '"><span><b>' + k[1] + '</b>: ' + k[2] + '</span></label>'; }).join('') + '<p class="small">You can add or drop kinds any time in the app.</p>';
+  f.querySelectorAll('.step-h')[1].insertAdjacentElement('beforebegin', kinds);
+  var boxes = Array.prototype.slice.call(kinds.querySelectorAll('input'));
+  function preset() { if (touched) return; var r = f.elements.role.value, on = r ? FITS[r] || ['delivery'] : []; boxes.forEach(function (b) { b.checked = on.indexOf(b.value) > -1; }); }
+  kinds.addEventListener('change', function () { touched = true; }); f.elements.role.addEventListener('change', preset); preset();
   var asked = function (n) { var el = f.elements[n]; return !!el && !el.closest('[hidden]'); };
   function bad(msg, name) { err.textContent = msg; if (name && f.elements[name]) f.elements[name].focus(); }
   f.addEventListener('submit', function (e) {
@@ -34,9 +44,11 @@
     if (['moving-helper', 'packer'].indexOf(v('role')) < 0 && !on('has_license')) return bad('This job needs a valid driver’s license. Without one, apply as a moving helper.', 'has_license');
     if (!on('background_ok')) return bad('A background check is required before your first job.', 'background_ok');
     if (!on('adult')) return bad('You must be 18 or older to apply.', 'adult');
+    var work = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+    if (!work.length) { err.textContent = 'Pick at least one kind of work you want.'; boxes[0].focus(); return; }
     btn.disabled = true; btn.textContent = 'Sending…';
     var data = {
-      role: v('role'), city: v('city'), full_name: v('full_name'), phone: v('phone'), email: v('email'), vehicle: v('vehicle'),
+      role: v('role'), work: work, city: v('city'), full_name: v('full_name'), phone: v('phone'), email: v('email'), vehicle: v('vehicle'),
       availability: v('availability'), experience: v('experience'), has_license: on('has_license'),
       adult: on('adult'), sms_ok: on('sms_ok'), website: v('website'), source: src };
     ['zip', 'vehicle_model', 'insurance', 'trailer', 'truck_length', 'hours', 'start', 'experience_years'].forEach(function (n) { if (asked(n) && v(n)) data[n] = v(n); });

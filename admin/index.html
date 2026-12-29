@@ -570,7 +570,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   <section class="view hidden" id="v-drivers"><div class="wrap">
     <div class="row" style="justify-content:space-between"><h2>Drivers</h2><span class="dim small" id="dCount"></span></div>
     <div class="row" style="margin:12px 0">
-      <div class="seg" id="dSeg"><button data-s="pending" class="on">To review</button><button data-s="approved">Approved</button><button data-s="applying">Still applying</button><button data-s="rejected">Rejected</button><button data-s="deactivated">Deactivated</button></div>
+      <div class="seg" id="dSeg"><button data-s="" class="on">All</button><button data-s="pending">To review</button><button data-s="approved">Approved</button><button data-s="applying">Still applying</button><button data-s="rejected">Rejected</button><button data-s="deactivated">Deactivated</button></div>
       <input class="input" id="dQ" type="search" placeholder="Name, phone, city…" style="max-width:260px">
       <div class="seg" id="dMode"><button data-m="cards" class="on">Cards</button><button data-m="table">Table</button></div>
     </div>
@@ -581,6 +581,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
     <div class="box" style="margin:0 0 10px"><b>Your practice driver</b> <span class="small dim">For filming or trying Hermzo Driver yourself. Sign in on your phone with <b>practice-driver@hermzo.com</b>. It never gets real jobs, never pays out and stays out of your totals. Deleted it on camera? Make it again here.</span>
       <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input class="input" id="pcName" placeholder="Name shown in the app" value="Jemille Williams" aria-label="Name shown in the app" style="max-width:200px"><input class="input" id="pcPw" type="password" autocomplete="new-password" placeholder="Pick a password" aria-label="Practice password" style="max-width:200px"><button class="btn" id="pcSet">Make my account</button><button class="btn ghost" id="pcJob">Send a practice job</button></div></div>
     </div></details>
+    <div id="dWait"></div>
     <div class="pcards" id="dCards"></div>
     <div class="tscroll hidden" id="dTable"><table class="t"><thead><tr><th>Driver</th><th>Vehicle</th><th>City</th><th>Status</th><th>License</th><th>Insurance</th><th>Background</th><th>Payouts</th><th>Jobs</th><th>Reliability</th></tr></thead><tbody id="dRows"></tbody></table></div>
   </div></section>
@@ -1469,7 +1470,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   });
 
   // ── drivers ──
-  var drivers = [], dStatus = 'pending', drvCache = {};
+  var allDrivers = [], drivers = [], dStatus = '', drvCache = {};
   function docState(exp, photo) { if (!photo) return '<span class="dim">missing</span>'; if (!exp) return '<span class="sub">uploaded</span>'; var dleft = (new Date(exp) - Date.now()) / 864e5; return dleft < 0 ? '<span style="color:var(--red)">expired</span>' : dleft < 30 ? '<span style="color:var(--amber)">exp ' + esc(exp) + '</span>' : '<span style="color:#86EFAC">✓ ' + esc(exp) + '</span>'; }
   // ── applicants (hermzo.com/careers) ──
   var apps = [], appRoles = {}, appGoal = 20, aStatus = '', aMode = store.get('hzAMode') || 'cards', aReady = null;
@@ -1572,8 +1573,8 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   });
 
   function loadDrivers() {
-    var s = dStatus === 'rejected' ? 'rejected' : dStatus;
-    api('/admin/drivers?status=' + encodeURIComponent(s)).then(function (j) { drivers = j.drivers || []; renderDrivers(); }).catch(fail);
+    // Dec 29: every driver at once, so each status button shows how many are in it (it used to open on an empty "To review").
+    api('/admin/drivers').then(function (j) { allDrivers = j.drivers || []; renderDrivers(); }).catch(fail);
     if (!apps || !apps.length) api('/admin/applicants').then(function (j) { apps = j.applicants || []; renderDrivers(); }).catch(function () {});
     api('/admin/drivers?status=pending').then(function (j) { var n = (j.drivers || []).length; $('bDrv').textContent = n; $('bDrv').classList.toggle('hidden', !n); }).catch(function () {});
   }
@@ -1609,6 +1610,10 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       '<div><b>' + esc(name) + '</b>' + more + '<div class="small dim">' + esc(c.label) + (bits ? ' · ' + esc(bits) : '') + '</div></div></div>';
   }
   function renderDrivers() {
+    var per = {}; allDrivers.forEach(function (d) { per[d.status] = (per[d.status] || 0) + 1; });
+    qa('#dSeg button').forEach(function (b) { if (!b.dataset.l) b.dataset.l = b.textContent; b.textContent = b.dataset.l + ' ' + (b.dataset.s ? per[b.dataset.s] || 0 : allDrivers.length); });
+    drivers = allDrivers.filter(function (d) { return !dStatus || d.status === dStatus; });
+    paintWait();
     var q = $('dQ').value.trim().toLowerCase();
     var base = drivers.filter(function (d) { return !q || [d.full_name, d.phone, d.email, d.city].concat((d.vehicles || []).map(function (v) { return [v.make, v.model, v.color].join(' '); })).join(' ').toLowerCase().indexOf(q) > -1; });
     var counts = {}; base.forEach(function (d) { var k = vcat(d); counts[k] = (counts[k] || 0) + 1; });
@@ -1625,20 +1630,37 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       return '<tr class="grp"><td colspan="10" style="background:rgba(148,163,184,.08)"><b>' + esc(c.label) + '</b> <span class="dim small">· ' + g.length + ' · Can take: ' + esc(c.take) + '</span></td></tr>' + g.map(row).join('');
     }).join('');
     if (dMode === 'cards') paintDriverCards(rows);
-    $('dRows').innerHTML = rows.length ? html : '<tr><td colspan="10"><div class="empty">No drivers here.' + notInApp() + '</div></td></tr>';
+    $('dRows').innerHTML = rows.length ? html : '<tr><td colspan="10"><div class="empty">No drivers here.</div></td></tr>';
   }
   $('dVeh').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; dVeh = b.dataset.v; renderDrivers(); });
   // Applicants marked Ready aren't drivers until they sign up in the Hermzo Driver app, so say who is still missing.
-  function notInApp() {
-    var r = (apps || []).filter(function (a) { return a.status === 'ready' && !a.driver; });
-    return r.length ? '<div class="small" style="margin-top:8px"><b>' + r.length + ' approved applicant' + (r.length === 1 ? '' : 's') + ' not in the driver app yet:</b> ' + r.map(function (a) { return esc(a.full_name) + ' (' + esc(cityName[a.city] || a.city || '') + ')'; }).join(', ') + '. They show up here after they sign up in Hermzo Driver with the same phone number.</div>' : '';
+  var waitOpen = false;
+  function paintWait() {
+    var r = (apps || []).filter(function (a) { return a.status === 'ready' && !a.driver; }), box = $('dWait');
+    if (!r.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<details class="card" style="margin-bottom:12px"' + (waitOpen ? ' open' : '') + '><summary><b>' + r.length + ' approved applicant' + (r.length === 1 ? ' hasn’t' : 's haven’t') + ' signed up in the driver app yet</b></summary>' +
+      '<p class="small dim" style="margin:10px 0">They move into the driver list once they sign up in Hermzo Driver with the same phone number or email. Tap a name to open their application.</p>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap">' + r.map(function (a) { return '<button class="btn sm" data-wait="' + esc(a.id) + '">' + esc(a.full_name) + ' <span class="dim">· ' + esc(cityName[a.city] || a.city || '') + '</span></button>'; }).join('') + '</div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn sm pri" data-waitmail>Email the app link to all ' + r.length + ' again</button></div></details>';
+    box.querySelector('details').addEventListener('toggle', function (e) { waitOpen = e.target.open; });
   }
-  $('dSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; dStatus = b.dataset.s; qa('#dSeg button').forEach(function (x) { x.classList.toggle('on', x === b); }); loadDrivers(); });
+  $('dWait').addEventListener('click', function (e) {
+    var w = e.target.closest('[data-wait]'); if (w) { appOpenId = w.dataset.wait; openApplicant(appOpenId); return; }
+    var m = e.target.closest('[data-waitmail]'); if (!m) return;
+    m.disabled = true;
+    api('/admin/applicants/invite-app', { preview: true, again: true }).then(function (p) {
+      if (!confirm('Email the Hermzo Driver sign-up steps to ' + p.count + ' approved applicants who aren’t in the app yet? Some already got an earlier email.')) return;
+      return api('/admin/applicants/invite-app', { again: true }).then(function (r) { toast('Emailed ' + r.sent + ' of ' + r.count); });
+    }).catch(fail).finally(function () { m.disabled = false; });
+  });
+  $('dSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; dStatus = b.dataset.s; qa('#dSeg button').forEach(function (x) { x.classList.toggle('on', x === b); }); renderDrivers(); });
   $('dQ').addEventListener('input', renderDrivers);
   $('dRows').addEventListener('click', function (e) { var r = e.target.closest('[data-drv]'); if (r) openDriver(r.dataset.drv); });
 
 
   // ── Dec 28: Sudgo-style driver cards (everything on the card: info, checklist, documents, approve/reject) ──
+  var KIND = { delivery: 'Deliveries', move: 'Moving help', junk: 'Junk removal', home: 'Home help', shop: 'Shopping' };
+  function jobKinds(d) { return [].concat(d.job_types || []).map(function (k) { return KIND[k]; }).filter(Boolean).join(', ') + (d.helper_only ? ' (helper)' : d.second_pro ? ' + second pro' : ''); }
   var dMode = store.get('hzDMode') || 'cards';
   function ckr(state, label) { return '<div class="chk ' + state + '"><span>' + (state === 'ok' ? '✓' : state === 'wait' ? '•' : '✕') + '</span><span>' + label + '</span></div>'; }
   function driverCard(d) {
@@ -1650,7 +1672,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       '<dl class="kv"><dt>Phone</dt><dd>' + (d.phone ? '<a href="tel:' + esc(d.phone) + '">' + esc(phone(d.phone)) + '</a>' : '—') + '</dd>' +
       '<dt>Email</dt><dd>' + (d.email ? '<a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' : '—') + '</dd>' +
       '<dt>Vehicle</dt><dd>' + vehCell(d) + '</dd>' +
-      (d.job_types && d.job_types.length ? '<dt>Jobs</dt><dd>' + esc([].concat(d.job_types).join(', ')) + '</dd>' : '') +
+      (d.job_types && d.job_types.length ? '<dt>Jobs</dt><dd>' + esc(jobKinds(d)) + '</dd>' : '') +
       '<dt>Work</dt><dd>' + (d.completed || 0) + ' jobs · reliability ' + (d.reliability != null ? d.reliability : '—') + (d.late_cancels ? ' · ' + d.late_cancels + ' late drops' : '') + '</dd>' +
       '<dt>Last seen</dt><dd>' + esc(d.last_seen_at ? ago(d.last_seen_at) : 'never') + '</dd>' +
       (d.rejection_reason ? '<dt>Reason</dt><dd>' + esc(d.rejection_reason) + '</dd>' : '') + '</dl>' +
@@ -1676,7 +1698,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       var g = rows.filter(function (d) { return vcat(d) === c.k; });
       return g.length ? '<div class="pc-grp"><b>' + esc(c.label) + '</b> <span class="dim small">· ' + g.length + ' · Can take: ' + esc(c.take) + '</span></div>' + g.map(driverCard).join('') : '';
     }).join('');
-    $('dCards').innerHTML = rows.length ? html : '<div class="empty" style="grid-column:1/-1">No drivers here.' + notInApp() + '</div>';
+    $('dCards').innerHTML = rows.length ? html : '<div class="empty" style="grid-column:1/-1">No drivers here.</div>';
   }
   function setDMode() { qa('#dMode button').forEach(function (x) { x.classList.toggle('on', x.dataset.m === dMode); }); $('dCards').classList.toggle('hidden', dMode !== 'cards'); $('dTable').classList.toggle('hidden', dMode !== 'table'); }
   $('dMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; dMode = b.dataset.m; store.set('hzDMode', dMode, true); setDMode(); renderDrivers(); });

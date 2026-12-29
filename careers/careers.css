@@ -21,3 +21,5 @@
 /* Dec 22: Hermzo-branded vehicle art on driver job pages */
 .heroart.brand{background:#0F1B3D;border:1px solid rgba(249,115,22,.35);border-radius:18px;padding:26px 22px 18px}
 .heroart.brand img{aspect-ratio:480/250;object-fit:contain;border-radius:0}
+
+.apply .kinds{border:1px solid var(--line);border-radius:14px;padding:6px 14px 12px;margin:18px 0 0;min-width:0}.apply .kinds legend{font-weight:700;padding:0 6px}.apply .kinds .small{margin:8px 0 0}
