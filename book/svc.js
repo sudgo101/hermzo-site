@@ -823,6 +823,23 @@
   }
 
   // ---- book -------------------------------------------------------------
+  // Dec 29, 2026: promo / referral code. Checked here for a preview; the server works the discount out again at booking.
+  (function () {
+    var open = $('promoOpen'), row = $('promoRow'), msg = $('promoMsg'), inp = $('promo');
+    if (!open || !row) return;
+    try { var pc = new URLSearchParams(location.search).get('promo') || new URLSearchParams(location.search).get('ref'); if (pc) { inp.value = pc.toUpperCase().slice(0, 20); row.hidden = false; row.style.display = 'flex'; open.hidden = true; msg.textContent = 'Code added. It comes off at checkout.'; } } catch (e) {}
+    open.addEventListener('click', function () { row.hidden = false; row.style.display = 'flex'; open.hidden = true; inp.focus(); });
+    $('promoApply').addEventListener('click', function () {
+      var code = inp.value.trim(); if (!code) { msg.textContent = 'Enter your code.'; return; }
+      var q = st.quote && st.quote.quote;
+      msg.style.color = ''; msg.textContent = 'Checking…';
+      post('/promo/check', { code: code, email: $('email').value.trim(), phone: $('phone').value.trim(), total_cents: q ? q.total_cents : 0, driver_pay_cents: q ? q.driver_pay_cents : 0, second_pay_cents: q ? q.second_pay_cents : 0 }).then(function (j) {
+        if (!j._ok) { msg.style.color = '#F43F5E'; msg.textContent = j.error || 'That code didn’t work.'; return; }
+        msg.style.color = '#16a34a';
+        msg.textContent = '✓ ' + j.label + (j.off_cents ? ' · −$' + (j.off_cents / 100).toFixed(2) + ' (new total $' + (j.total_after_cents / 100).toFixed(2) + ')' : ' · comes off at checkout');
+      });
+    });
+  })();
   $('bookBtn').addEventListener('click', function () {
     var b = body();
     var notes = $('notes').value.trim(), store = $('store').value.trim();
@@ -830,6 +847,8 @@
       item_description: (aiSized() ? [stopText(), $('items').value.trim()] : [fam() === 'delivery' ? $('dlvWhat').value.trim() : '', $('items').value.trim()]).filter(Boolean).join('\n'), customer_name: $('name').value.trim(), customer_phone: $('phone').value.trim(),
       customer_email: $('email').value.trim(), pickup_notes: [store && fam() === 'shop' ? 'Store: ' + store : '', notes].filter(Boolean).join(' · '),
       agree: $('agree').checked, sms_ok: $('smsOk').checked, website: $('website').value,
+      promo_code: ($('promo') && $('promo').value.trim()) || undefined, // Dec 29: promo / referral code
+      source_info: window.hzSource ? window.hzSource() || undefined : undefined, // Dec 29: where they first came from (chat.js)
       ai_guess: fam() === 'delivery' && st.ai ? { what: st.ai.what, heaviest_lb: st.ai.heaviest_lb, longest_in: st.ai.longest_in, size: st.ai.size, confidence: st.ai.confidence, changed: st.dlvMode === 'manual' } : undefined,
     });
     var err = aiSized() ? (!st.sizeTok ? 'Tell us about the job and tap “Get my price” (step 2).' : st.sizeStale ? 'You changed what you need. Tap “Check again” in step 2 so your price matches.' : '') : '';

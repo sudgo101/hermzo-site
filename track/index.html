@@ -127,6 +127,14 @@
     <p id="rateDone" hidden>Thanks for rating your crew!</p>
   </div>
 
+  <div class="sec" id="refSec" hidden>
+    <h2>Give a friend $<span id="refFriend">15</span> off</h2>
+    <p>Share your code. Your friend gets <b>$<span id="refFriend2">15</span> off</b> their first Hermzo booking, and you get <b>$<span id="refCredit">15</span> in Hermzo credit</b> when their job is done.</p>
+    <p style="font:700 1.4rem/1.2 ui-monospace,monospace;letter-spacing:.08em;margin:10px 0" id="refCode"></p>
+    <p id="refBal" class="small" hidden></p>
+    <button class="btn" id="refShare" type="button">Share my code</button>
+  </div>
+
   <div class="sec" id="probSec" hidden>
     <h2>Something not right?</h2>
     <div id="probBody"><button class="btn ghost" id="probOpen" type="button">Report a problem</button></div>
@@ -281,6 +289,7 @@
     cancelRefund = d.cancel_refund_cents != null ? d.cancel_refund_cents : cancelTotal - cancelFee;
     $('cancelBtn').textContent = cancelFee ? 'Cancel ($' + (cancelFee / 100).toFixed(2) + ' fee)' : 'Cancel delivery';
     paintRate(d); loadProblem(d);
+    paintRef(d);
     tickFresh();
   }
 
@@ -319,6 +328,19 @@
   });
   // Dec 27: stars after the job, and "Report a problem" (goes to the owner's Problems queue).
   var stars = 0, rated = false, probLoaded = '';
+  // Dec 29, 2026: referral code card after a finished job
+  function paintRef(d) {
+    var r = d.referral; $('refSec').hidden = !r;
+    if (!r) return;
+    var f = String(Math.round(r.friend_cents / 100)), c = String(Math.round(r.credit_cents / 100));
+    $('refFriend').textContent = f; $('refFriend2').textContent = f; $('refCredit').textContent = c; $('refCode').textContent = r.code;
+    if (r.balance_cents > 0) { $('refBal').hidden = false; $('refBal').textContent = 'Your Hermzo credit: $' + (r.balance_cents / 100).toFixed(2) + '. It comes off your next booking automatically.'; }
+    $('refShare').onclick = function () {
+      var url = 'https://hermzo.com/book/?promo=' + r.code, text = 'Get $' + f + ' off your first Hermzo booking with my code ' + r.code + ': ' + url;
+      if (navigator.share) navigator.share({ title: 'Hermzo', text: text, url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { $('refShare').textContent = 'Copied!'; });
+    };
+  }
   function paintRate(d) {
     rated = rated || d.rating != null;
     $('rateSec').hidden = d.status !== 'delivered';
@@ -370,6 +392,6 @@
   load();
 })();
 </script>
-<script src="/chat.js?v=1218a" defer></script>
+<script src="/chat.js?v=1229a" defer></script>
 </body>
 </html>

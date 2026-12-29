@@ -827,6 +827,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
     if (v === 'home') loadHome();
     if (v === 'golive') loadGoLive();
     if (window.HZCRM) window.HZCRM.show(v);
+    if (window.HZOPS) window.HZOPS.show(v);
     if (v === 'aieval') loadAiEval();
     if (v === 'push') puCities();
     if (v === 'news') loadNews();
@@ -1297,7 +1298,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   // ── drawer ──
   function openDrawer(html) { $('panel').innerHTML = html; $('drawer').classList.remove('hidden'); $('panel').scrollTop = 0; }
   function closeDrawer() { $('drawer').classList.add('hidden'); }
-  window.HZA = { api: api, openJob: function (id) { openJob(id); }, openDrawer: openDrawer, closeDrawer: closeDrawer, esc: esc, money: money, fmt: fmt, ago: ago, phone: phone, toast: toast, fail: fail, show: function (v) { show(v); }, status: function (s) { return STATUS[s] || s; }, name: function () { return NAME; } };
+  window.HZA = { api: api, openJob: function (id) { openJob(id); }, openDrawer: openDrawer, closeDrawer: closeDrawer, esc: esc, money: money, fmt: fmt, ago: ago, phone: phone, toast: toast, fail: fail, show: function (v) { show(v); }, openDriver: function (id) { openDriver(id); }, theme: function () { return document.documentElement.getAttribute('data-theme') || 'dark'; }, status: function (s) { return STATUS[s] || s; }, name: function () { return NAME; } };
   $('drawer').addEventListener('click', function (e) { if (e.target.id === 'drawer' || e.target.closest('[data-close]')) closeDrawer(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
 
@@ -2061,5 +2062,6 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
 })();
 </script>
 <script src="/admin/crm.js?v=1227a"></script>
+<script src="/admin/ops2.js?v=1229a"></script>
 </body>
 </html>
