@@ -64,6 +64,7 @@
   addTab('jobs', 'map', 'Map', true);
   addTab('customers', 'support', 'Support', true, 'bSup');
   addTab('money', 'promos', 'Promos', true);
+  addTab('ai', 'askai', '💬 Ask AI', true);
 
   addSection('map', '<div class="wrap" style="max-width:none">' +
     '<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Map</h2><div class="row">' +
@@ -108,6 +109,11 @@
     '<div class="pr-grid" style="margin-top:14px"><div class="card"><h3>Credit balances</h3><div id="prCredits" style="margin-top:8px"></div></div>' +
     '<div class="card"><h3>Recent uses</h3><div id="prUses" style="margin-top:8px"></div></div></div></div>');
 
+  addSection('askai', '<div class="wrap" style="max-width:980px">' +
+    '<div class="row" style="justify-content:space-between"><div><h2>Ask Hermzo AI</h2><p class="sub" style="margin:4px 0 0">Run operations by talking: “what needs me today?”, “who can take HZ-…?”, “send HZ-… a pay link for $180”, “move it to Friday morning”. It looks things up on its own; anything that changes a job, money or messages a customer comes back as a button you click.</p></div><button class="btn sm" id="aiClear">New chat</button></div>' +
+    '<div class="card" style="margin-top:14px"><div id="aiMsgs" class="sp-msgs" style="max-height:calc(100vh - 360px);min-height:260px"></div>' +
+    '<div class="row" style="margin-top:10px;flex-wrap:nowrap"><textarea id="aiQ" rows="2" placeholder="Ask anything about jobs, drivers, money…" style="flex:1"></textarea><button class="btn pri" id="aiSend">Ask</button></div>' +
+    '<div class="row small" style="margin-top:8px;gap:6px" id="aiChips"></div></div></div>');
   // ── who's online (header pill, every tab) ──
   var live = null;
   (function () {
@@ -304,6 +310,40 @@
   }
   document.addEventListener('click', function (e) { if (e.target.closest('#ovSeg button')) setTimeout(loadSources, 50); });
 
+  // ── Ask AI (owner assistant) ──
+  var ai = { msgs: [], busy: false };
+  try { ai.msgs = JSON.parse(sessionStorage.getItem('hzAskAi') || '[]'); } catch (e) {}
+  var CHIPS = ['What needs me right now?', 'Requests waiting on a price', 'Paid jobs with no driver', 'Today’s numbers', 'Open support requests'];
+  function paintAi() {
+    var box = $('aiMsgs'); if (!box) return;
+    box.innerHTML = (ai.msgs.length ? '' : '<p class="dim">Ask me anything about Hermzo’s jobs, drivers and money.</p>') + ai.msgs.map(function (m, i) {
+      var acts = (m.actions || []).map(function (a, k) { return '<div style="margin-top:8px"><button class="btn sm ' + (a.done ? 'good' : a.danger ? 'warn' : 'pri') + '" data-act="' + i + ':' + k + '"' + (a.done ? ' disabled' : '') + '>' + (a.done ? '✓ ' : '') + esc(a.label) + '</button>' + (a.preview ? '<div class="small sub" style="margin-top:4px;white-space:pre-wrap">' + esc(a.preview) + '</div>' : '') + '</div>'; }).join('');
+      return '<div class="sp-m ' + (m.role === 'user' ? 'team' : 'user') + '">' + esc(m.content) + acts + '</div>';
+    }).join('') + (ai.busy ? '<div class="sp-m user dim">Thinking…</div>' : '');
+    box.scrollTop = box.scrollHeight;
+    try { sessionStorage.setItem('hzAskAi', JSON.stringify(ai.msgs.slice(-30))); } catch (e) {}
+    $('aiChips').innerHTML = CHIPS.map(function (c) { return '<button class="btn sm" data-chip="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+  }
+  function askAi(q) {
+    if (!q || ai.busy) return;
+    ai.msgs.push({ role: 'user', content: q }); ai.busy = true; paintAi();
+    A.api('/admin/ai/ask', { messages: ai.msgs.map(function (m) { return { role: m.role, content: m.content }; }) }).then(function (r) {
+      ai.msgs.push({ role: 'assistant', content: r.reply, actions: r.actions || [] });
+    }).catch(function (e) { ai.msgs.push({ role: 'assistant', content: '⚠️ ' + e.message }); }).finally(function () { ai.busy = false; paintAi(); });
+  }
+  $('aiSend').addEventListener('click', function () { var q = $('aiQ').value.trim(); $('aiQ').value = ''; askAi(q); });
+  $('aiQ').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('aiSend').click(); } });
+  $('aiClear').addEventListener('click', function () { ai.msgs = []; paintAi(); });
+  $('aiChips').addEventListener('click', function (e) { var b = e.target.closest('[data-chip]'); if (b) askAi(b.dataset.chip); });
+  $('aiMsgs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var ij = b.dataset.act.split(':'), m = ai.msgs[+ij[0]], a = m && m.actions && m.actions[+ij[1]]; if (!a || a.done) return;
+    if (!confirm(a.label + '?')) return;
+    b.disabled = true;
+    A.api(a.path, a.body || {}).then(function (r) { a.done = true; A.toast('Done: ' + a.label); ai.msgs.push({ role: 'assistant', content: '✓ Done: ' + a.label + (r && r.url ? '\n' + r.url : '') }); paintAi(); })
+      .catch(function (err) { b.disabled = false; A.fail(err); });
+  });
+
   window.HZOPS = {
     pulse: function (c) { if ((c.jobs || c.drivers) && (view === 'map')) loadLive(); if (c.jobs && view === 'support') loadSupport(); },
     show: function (v) {
@@ -311,9 +351,10 @@
       if (v === 'map') { initMap(); setTimeout(function () { om && om.invalidateSize(); }, 60); omFitted = false; loadLive(); }
       if (v === 'support') loadSupport();
       if (v === 'promos') loadPromos();
+      if (v === 'askai') paintAi();
       if (v === 'overview') loadSources();
     },
   };
   // the page may already be on one of these (from the URL hash) before this file loaded
-  var h = (location.hash || '').slice(1); if (['map', 'support', 'promos'].indexOf(h) >= 0) setTimeout(function () { A.show(h); }, 300);
+  var h = (location.hash || '').slice(1); if (['map', 'support', 'promos', 'askai'].indexOf(h) >= 0) setTimeout(function () { A.show(h); }, 300);
 })();

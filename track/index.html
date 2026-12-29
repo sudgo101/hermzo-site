@@ -127,6 +127,18 @@
     <p id="rateDone" hidden>Thanks for rating your crew!</p>
   </div>
 
+  <div class="sec" id="ntSec" hidden>
+    <h2>Pick a new time</h2>
+    <p>No crew was free for your time. Pick another day and window and we’ll send it out to crews again right away. Your payment stays as it is.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+      <input id="ntDate" type="date" style="border:1px solid #CBD5E1;border-radius:12px;padding:10px;font:inherit">
+      <select id="ntWin" style="border:1px solid #CBD5E1;border-radius:12px;padding:10px;font:inherit"><option value="morning">Morning (8 AM–12 PM)</option><option value="afternoon">Afternoon (12–4 PM)</option><option value="evening">Evening (4–8 PM)</option></select>
+    </div>
+    <button class="btn" id="ntGo" type="button">Send it out again</button>
+    <p id="ntMsg" class="small" style="margin-top:8px"></p>
+    <p class="small" style="color:#64748B">Rather cancel? Reply to our email and we’ll refund you in full.</p>
+  </div>
+
   <div class="sec" id="refSec" hidden>
     <h2>Give a friend $<span id="refFriend">15</span> off</h2>
     <p>Share your code. Your friend gets <b>$<span id="refFriend2">15</span> off</b> their first Hermzo booking, and you get <b>$<span id="refCredit">15</span> in Hermzo credit</b> when their job is done.</p>
@@ -290,6 +302,7 @@
     $('cancelBtn').textContent = cancelFee ? 'Cancel ($' + (cancelFee / 100).toFixed(2) + ' fee)' : 'Cancel delivery';
     paintRate(d); loadProblem(d);
     paintRef(d);
+    paintNewTime(d);
     tickFresh();
   }
 
@@ -328,6 +341,20 @@
   });
   // Dec 27: stars after the job, and "Report a problem" (goes to the owner's Problems queue).
   var stars = 0, rated = false, probLoaded = '';
+  // Dec 29, 2026: no crew took a paid booking → the customer picks a new time here
+  function paintNewTime(d) {
+    var show = d.status === 'unassigned' && d.paid; $('ntSec').hidden = !show;
+    if (!show) return;
+    if (!$('ntDate').value) { var tm = new Date(Date.now() + 864e5); $('ntDate').value = tm.toISOString().slice(0, 10); $('ntDate').min = new Date().toISOString().slice(0, 10); }
+    if (location.hash === '#newtime' && !paintNewTime.done) { paintNewTime.done = 1; setTimeout(function () { $('ntSec').scrollIntoView({ behavior: 'smooth' }); }, 300); }
+    $('ntGo').onclick = function () {
+      $('ntGo').disabled = true; $('ntMsg').textContent = 'Saving…';
+      fetch(API + '/track/' + encodeURIComponent(id) + '/reschedule?t=' + encodeURIComponent(t), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: $('ntDate').value, window: $('ntWin').value }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) { $('ntGo').disabled = false; if (!x.ok) { $('ntMsg').textContent = x.j.error || 'Something went wrong.'; return; } $('ntMsg').textContent = '✓ Done. We’re finding a crew for ' + x.j.window + '.'; setTimeout(function () { location.reload(); }, 1500); })
+        .catch(function () { $('ntGo').disabled = false; $('ntMsg').textContent = 'Couldn’t reach Hermzo. Try again.'; });
+    };
+  }
   // Dec 29, 2026: referral code card after a finished job
   function paintRef(d) {
     var r = d.referral; $('refSec').hidden = !r;
