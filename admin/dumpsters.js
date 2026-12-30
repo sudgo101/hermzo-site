@@ -7,7 +7,7 @@
   var b = document.createElement('button'); b.className = 'tab hidden'; b.dataset.gp = 'jobs'; b.dataset.v = 'dumpsters'; b.innerHTML = 'Rentals<span class="badge hidden" id="bDz"></span>';
   var ref = [].slice.call(tabs.querySelectorAll('[data-gp="jobs"]')).pop(); tabs.insertBefore(b, ref ? ref.nextSibling : null);
   var sec = document.createElement('section'); sec.className = 'view hidden'; sec.id = 'v-dumpsters';
-  sec.innerHTML = '<div class="wrap"><h2>Rentals</h2><p class="sub" style="margin:4px 0 14px">Owners list dumpsters, trailers, equipment and tools. Before you approve one, check the photos and ask for proof of insurance. Nothing shows on hermzo.com until you approve it. Hermzo keeps 15% plus the $5 fee. Owners are paid 24 hours after drop-off.</p><div id="dzaL"></div><h2 style="margin-top:26px">Bookings</h2><div id="dzaB"></div></div>';
+  sec.innerHTML = '<div class="wrap"><h2>Rentals</h2><p class="sub" style="margin:4px 0 14px">Owners list dumpsters, trailers, equipment and tools. Before you approve one, check the photos and ask for proof of insurance. Nothing shows on hermzo.com until you approve it. Hermzo keeps 15% plus the $5 fee. Owners are paid every Friday until 25 drop-offs, then every day.</p><div id="dzaL"></div><h2 style="margin-top:26px">Bookings</h2><div id="dzaB"></div></div>';
   home.parentNode.appendChild(sec);
   var ST = { asked: 'Waiting on owner', accepted: 'Waiting for payment', booked: 'Paid', dropped: 'Dropped off', done: 'Finished', declined: 'Declined', expired: 'Closed, no answer or payment', cancelled: 'Cancelled', pending: 'Needs approval', live: 'Live', rejected: 'Sent back' };
   var chip = function (s) { return '<span class="chip">' + esc(ST[s] || s) + '</span>'; };
