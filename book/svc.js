@@ -790,25 +790,25 @@
     $('incl').hidden = !inc.length; $('inclL').innerHTML = ''; inc.forEach(function (t) { $('inclL').appendChild(el('li', null, '✓ ' + t)); });
     var f = fam();
     $('fine').textContent = f === 'shop' ? 'Shop for Me is charged after shopping: shelf prices from the receipt plus the fees shown. We text you to confirm first.'
-      : REQ_ONLY ? 'No charge now. Send your request and we’ll text or email you to confirm the time and final price before anything is booked.'
+      : REQ_ONLY ? 'No charge now. After you book, we’ll text or email you to confirm the time and final price before you pay.'
       : 'Secure card checkout. Crews see their pay before every job, plus 100% of tips.';
   }
   function paint(j, err) {
     $('err').textContent = err || '';
     $('bookBtn').disabled = !j || !!j.preview;
-    $('mTotal').textContent = j ? money(j.quote.total_cents) : '—'; $('mBtn').textContent = j && !j.preview ? (REQ_ONLY ? 'Send request' : 'Book now') : 'Continue';
+    $('mTotal').textContent = j ? money(j.quote.total_cents) : '—'; $('mBtn').textContent = j && !j.preview ? (REQ_ONLY ? 'Book' : 'Book now') : 'Continue';
     $('lines').innerHTML = '';
     if (!j) {
       $('total').textContent = '—'; $('sVeh').textContent = '—';
       var f = fam();
       $('pnote').textContent = err ? '' : !st.svc ? 'Pick a service to see your price.' : (f === 'junk' || f === 'labor' || f === 'task') ? 'Getting your price…' : 'Getting your price…';
-      $('bookBtn').textContent = REQ_ONLY ? 'Send request' : 'Book now';
+      $('bookBtn').textContent = REQ_ONLY ? 'Book' : 'Book now';
       return;
     }
     var q = j.quote;
     $('total').textContent = money(q.total_cents);
     var e = q.estimate, late = st.speed === 'scheduled' && !winStart(st.win), fm = fam(), far = fm === 'move' || fm === 'delivery' || fm === 'shop';
-    if (j.preview) $('pnote').textContent = late ? 'Pick an arrival window.' : far ? 'Plus miles. Add both addresses for the full price.' : 'Add the address to send your request.';
+    if (j.preview) $('pnote').textContent = late ? 'Pick an arrival window.' : far ? 'Plus miles. Add both addresses for the full price.' : 'Add the address to book.';
     else if (e && e.low_cents) $('pnote').textContent = j.city_name + ' · ' + q.miles + ' mi · most jobs like this land between ' + money(Math.round(e.low_cents / 500) * 500) + ' and ' + money(Math.round(e.high_cents / 500) * 500);
     else $('pnote').textContent = j.city_name + (q.miles ? ' · ' + q.miles + ' mi' : '') + (q.pay_later ? ' · fees only, items at shelf price' : '');
     $('sVeh').textContent = (q.crew_size > 1 ? q.crew_size + ' pros' : (q.crew_size === 1 ? '1 pro' : 'Matched to your job')); // Dec 27 (owner): don't show the vehicle; the price is for the job
@@ -817,7 +817,7 @@
     q.lines.forEach(function (l) { var li = el('li'); li.appendChild(el('span', null, l.label)); li.appendChild(el('span', null, l.cents ? money(l.cents) : '')); $('lines').appendChild(li); });
     $('mNote').textContent = j.preview && far ? 'Before miles' : 'Your price';
     if (j.request_only !== undefined) REQ_ONLY = !!j.request_only;
-    $('bookBtn').textContent = q.pay_later ? 'Send my order' : REQ_ONLY ? 'Send request · est. ' + money(q.total_cents) : 'Book & pay ' + money(q.total_cents);
+    $('bookBtn').textContent = q.pay_later ? 'Send my order' : REQ_ONLY ? 'Book · est. ' + money(q.total_cents) : 'Book & pay ' + money(q.total_cents);
     fineText();
     if (fam() === 'delivery' && !aiSized()) drawAi();
   }
@@ -861,7 +861,7 @@
       if (!j._ok) { $('err').textContent = j.error || 'Something went wrong.'; return; }
       if (j.checkout_url) { location.href = j.checkout_url; return; }
       $('done').hidden = false; $('bookBtn').hidden = true; $('mbar').hidden = true;
-      $('doneText').textContent = 'Request HZ-' + j.code + ' is in. No charge yet — we’ll text or email you to confirm a time.';
+      $('doneText').textContent = 'Booking HZ-' + j.code + ' is in. No charge yet — we’ll text or email you to confirm a time.';
       $('trackLink').href = j.track_url;
       $('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
