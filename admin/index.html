@@ -426,7 +426,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   <div class="login-card">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#F97316"/><rect x="43" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="71" y="24" width="13" height="52" rx="3" fill="#fff"/><rect x="43" y="43.5" width="41" height="13" fill="#fff"/><g stroke="#0F1B3D" stroke-width="6" stroke-linecap="round"><line x1="21" y1="34" x2="35" y2="34"/><line x1="16" y1="50" x2="35" y2="50"/><line x1="23" y1="66" x2="35" y2="66"/></g></svg>hermzo <span class="ops">OPS</span></div>
     <p class="sub" style="margin:14px 0 16px">Dispatch, drivers and deliveries.</p>
-    <label class="f">Admin key<input id="k" type="password" autocomplete="current-password" placeholder="HERMZO_ADMIN_KEY"></label>
+    <label class="f">Admin key or access code<input id="k" type="password" autocomplete="current-password" placeholder="Paste it here"></label>
     <label class="f" style="margin-top:10px">Your name (for notes)<input id="nm" type="text" placeholder="e.g. Jemille"></label>
     <label class="switch small" style="margin-top:12px"><input type="checkbox" id="remember" checked> Keep me signed in on this computer</label>
     <button class="btn pri block" id="loginBtn" style="margin-top:16px">Sign in</button>
@@ -757,7 +757,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   'use strict';
   var API = (window.HERMZO_API || 'https://api.hermzo.com') + '/hermzo';
   var store = { get: function (k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: function (k, v, keep) { try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} } };
-  var KEY = store.get('hzKey'), NAME = store.get('hzName');
+  var KEY = store.get('hzKey'), NAME = store.get('hzName'), OPS = false; // OPS: business partner login, limited by the server (Jan 1, 2027, admin/team.js)
   var $ = function (s) { return document.getElementById(s); };
   var qa = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -796,11 +796,18 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
 
   // ── login ──
   function showLogin(msg) { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('loginErr').textContent = msg || ''; $('nm').value = NAME; }
+  // Who is this key? The owner, or a partner with an operations code. An older server has no /admin/me: then it's the owner key.
+  function whoami() {
+    return api('/admin/me').catch(function (e) { if (e.auth) throw e; return api('/admin/live').then(function () { return { role: 'owner' }; }); }).then(function (me) {
+      OPS = me.role === 'ops'; document.body.classList.toggle('role-ops', OPS); if (OPS) { NAME = me.name; view = 'coverage'; }
+    });
+  }
+  var OPS_VIEWS = ['coverage', 'map', 'live', 'jobs', 'drivers', 'support', 'problems', 'chat'];
   function login() {
     KEY = $('k').value.trim(); NAME = $('nm').value.trim();
     if (!KEY) { $('loginErr').textContent = 'Enter your admin key.'; return; }
     $('loginBtn').disabled = true;
-    api('/admin/live').then(function () {
+    whoami().then(function () {
       var keep = $('remember').checked; store.del('hzKey'); store.set('hzKey', KEY, keep); store.set('hzName', NAME, true);
       start();
     }).catch(function (e) { $('loginErr').textContent = e.auth ? 'That key isn’t right.' : e.message; }).finally(function () { $('loginBtn').disabled = false; });
@@ -812,6 +819,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   // ── views ──
   var view = 'home';
   function show(v) {
+    if (OPS && OPS_VIEWS.indexOf(v) < 0) v = 'coverage';
     view = v;
     qa('.view').forEach(function (el) { el.classList.toggle('hidden', el.id !== 'v-' + v); });
     qa('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v && !b.dataset.k); });
@@ -846,7 +854,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   function puCities() { if ($('puCity').options.length > 1) return; api('/admin/cities').then(function (j) { (j.cities || []).forEach(function (c) { var o = document.createElement('option'); o.value = c.code; o.textContent = c.name + (c.state ? ", " + c.state : ""); $('puCity').appendChild(o); }); }).catch(function () {}); }
   $('puPreview').addEventListener('click', function () { api('/admin/drivers/broadcast', puBody({ preview: true, message: $('puMsg').value.trim() || 'x' })).then(function (r) { $('puInfo').textContent = r.count + ' drivers · ' + r.with_app + ' have the app · ' + r.with_email + ' have an email'; }).catch(fail); });
   $('puSend').addEventListener('click', function () { var b = puBody({}); if (!b.message) { toast('Write a message', true); return; } if (!confirm('Send this to your drivers now?')) return; $('puSend').disabled = true; api('/admin/drivers/broadcast', b).then(function (r) { toast('Sent: ' + r.pushed + ' app notifications, ' + r.emailed + ' emails'); $('puInfo').textContent = 'Sent to ' + r.count + ' drivers'; $('puMsg').value = ''; }).catch(fail).finally(function () { $('puSend').disabled = false; }); });
-  $('gtabs').addEventListener('click', function (e) { var b = e.target.closest('.gtab'); if (!b) return; var f = document.querySelector('#tabs .tab[data-gp="' + b.dataset.g + '"][data-v]'); if (f) { lastAt[f.dataset.v] = 0; show(f.dataset.v); } });
+  $('gtabs').addEventListener('click', function (e) { var b = e.target.closest('.gtab'); if (!b) return; var f = qa('#tabs .tab[data-gp="' + b.dataset.g + '"][data-v]').filter(function (t) { return !OPS || OPS_VIEWS.indexOf(t.dataset.v) > -1; })[0]; if (f) { lastAt[f.dataset.v] = 0; show(f.dataset.v); } });
   // Group badges add up the badges of their sub-tabs (Dec 27, Sudgo layout).
   setInterval(function () { qa('#gtabs .gtab').forEach(function (g) { var t = 0; qa('#tabs .tab[data-gp="' + g.dataset.g + '"] .badge').forEach(function (b) { if (!b.classList.contains('hidden')) t += parseInt(b.textContent, 10) || 0; }); var gb = g.querySelector('.badge'); gb.textContent = t; gb.classList.toggle('hidden', !t); }); }, 1500);
 
@@ -1361,8 +1369,8 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       var d = r.delivery; curJob = d;
       var trackUrl = 'https://hermzo.com/track/?id=' + d.id + '&t=' + d.track_token;
       var drv = d.driver_id && live.drivers.filter(function (x) { return x.user_id === d.driver_id; })[0];
-      var canSend = REQ.concat(['unassigned']).indexOf(d.status) > -1;
-      var canAssign = d.status !== 'delivered' && d.status !== 'cancelled';
+      var canSend = REQ.concat(['unassigned']).indexOf(d.status) > -1 && (!OPS || !!d.paid_at);
+      var canAssign = d.status !== 'delivered' && d.status !== 'cancelled' && (!OPS || !!d.paid_at);
       var options = live.drivers.filter(function (x) { return x.vehicle; }).map(function (x) {
         var mi = x.last_lat != null && d.pickup_lat != null ? distMi(x.last_lat, x.last_lng, d.pickup_lat, d.pickup_lng) : null;
         return { d: x, mi: mi };
@@ -1374,12 +1382,12 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       var offers = (r.offers || []).map(function (o) { var n = live.drivers.filter(function (x) { return x.user_id === o.driver_id; })[0]; return '<tr><td>' + esc(n ? n.full_name : o.driver_id.slice(0, 8)) + '</td><td>' + money(o.pay_cents) + '</td><td>' + (o.distance_mi != null ? Number(o.distance_mi).toFixed(1) + ' mi' : '—') + '</td><td>' + esc(o.status) + '</td><td>' + fmt(o.created_at) + '</td></tr>'; }).join('');
       openDrawer(
         '<div class="row" style="justify-content:space-between"><div><span class="mono dim small">' + esc(d.id) + '</span><h2>HZ-' + esc(d.code) + ' <span class="st ' + esc(d.status) + '">' + esc(STATUS[d.status] || d.status) + '</span></h2></div><button class="btn sm" data-close>Close</button></div>' +
-        (NEED.indexOf(d.status) > -1 ? '<div class="need"><b>No driver yet.</b> Waiting ' + dur(waitMin(d)) + (d.offer_round ? ', ' + d.offer_round + ' round(s) of offers sent' : ', no offers sent yet') + '. Assign someone in Driver below, or raise the pay.</div>' : '') +
+        (NEED.indexOf(d.status) > -1 ? '<div class="need"><b>No driver yet.</b> Waiting ' + dur(waitMin(d)) + (d.offer_round ? ', ' + d.offer_round + ' round(s) of offers sent' : ', no offers sent yet') + '. Assign someone in Driver below' + (OPS ? '' : ', or raise the pay') + '.</div>' : '') +
         '<div class="sumb"><div><small>When</small><b>' + (d.scheduled_for ? esc(new Date(d.scheduled_for).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : esc(SPEED[d.speed] || '')) + '</b></div>' +
           '<div><small>From → to</small><b>' + esc(routeText(d)) + '</b><div class="small dim">' + Number(d.miles).toFixed(1) + ' mi</div></div>' +
           '<div><small>Vehicle</small><b>' + esc(VEH[d.vehicle_type] || d.vehicle_type || '') + '</b><div class="small dim">' + (d.crew_size ? d.crew_size + ' crew' : '') + '</div></div>' +
           '<div><small>Price · driver pay</small><b>' + money(d.total_cents) + '</b><div class="small dim">pay ' + money(d.driver_pay_cents) + '</div></div></div>' +
-        (REQ.indexOf(d.status) > -1 ? '<div class="need">Not paid yet. Text the customer a pay link, then press <b>Mark paid · send to drivers</b>.</div>' : '') +
+        (REQ.indexOf(d.status) > -1 ? (OPS ? '<div class="need">Not paid yet. It can get a driver once the customer pays.</div>' : '<div class="need">Not paid yet. Text the customer a pay link, then press <b>Mark paid · send to drivers</b>.</div>') : '') +
         '<div class="box"><h3>Route</h3><dl class="kv">' +
           '<dt>Pickup</dt><dd>' + addrHtml(d.pickup_address) + (d.pickup_contact ? '<div class="small sub">' + esc(d.pickup_contact) + '</div>' : '') + (d.pickup_notes ? '<div class="small sub">📝 ' + esc(d.pickup_notes) + '</div>' : '') + '</dd>' +
           '<dt>Drop-off</dt><dd>' + addrHtml(d.dropoff_address) + (d.dropoff_contact ? '<div class="small sub">' + esc(d.dropoff_contact) + '</div>' : '') + (d.dropoff_notes ? '<div class="small sub">📝 ' + esc(d.dropoff_notes) + '</div>' : '') + '</dd>' +
@@ -1391,10 +1399,10 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
         '<div class="box"><h3>What it looks like</h3>' + (picsHtml(d, true) || '<p class="small dim">No customer photo and no example picture yet.</p>') +
           ((d.request_urls || []).length ? '' : '<div class="row" style="margin-top:10px"><button class="btn sm" id="exBtn">' + (d.example_url ? 'Remake AI example' : 'Make AI example picture') + '</button><span class="small dim">Drawn by AI from the description. Drivers see it labeled “AI example”.</span></div>') + '</div>' +
         '<div class="grid2"><div class="box"><h3>Customer</h3><dl class="kv"><dt>Name</dt><dd>' + esc(d.customer_name) + '</dd>' + (d.company ? '<dt>Company</dt><dd>' + esc(d.company) + '</dd>' : '') + '<dt>Phone</dt><dd><a href="tel:' + esc(d.customer_phone) + '">' + esc(phone(d.customer_phone)) + '</a></dd>' + (d.customer_email ? '<dt>Email</dt><dd><a href="mailto:' + esc(d.customer_email) + '">' + esc(d.customer_email) + '</a></dd>' : '') + '</dl></div>' +
-        '<div class="box"><h3>Money</h3><dl class="kv"><dt>Price</dt><dd><b>' + money(d.total_cents) + '</b></dd><dt>Driver pay</dt><dd>' + money(d.driver_pay_cents) + (d.tip_cents ? ' + ' + money(d.tip_cents) + ' tip' : '') + '</dd><dt>Yours</dt><dd>' + money(d.total_cents - d.driver_pay_cents) + '</dd><dt>Paid</dt><dd>' + (d.paid_at ? '✓ ' + fmt(d.paid_at) : 'not yet') + '</dd>' + (d.driver_paid_at ? '<dt>Driver paid</dt><dd>✓ ' + fmt(d.driver_paid_at) + '</dd>' : '') + '</dl></div></div>' +
+        '<div class="box"><h3>Money</h3><dl class="kv"><dt>Price</dt><dd><b>' + money(d.total_cents) + '</b></dd><dt>Driver pay</dt><dd>' + money(d.driver_pay_cents) + (d.tip_cents ? ' + ' + money(d.tip_cents) + ' tip' : '') + '</dd>' + (OPS ? '' : '<dt>Yours</dt><dd>' + money(d.total_cents - d.driver_pay_cents) + '</dd>') + '<dt>Paid</dt><dd>' + (d.paid_at ? '✓ ' + fmt(d.paid_at) : 'not yet') + '</dd>' + (d.driver_paid_at ? '<dt>Driver paid</dt><dd>✓ ' + fmt(d.driver_paid_at) + '</dd>' : '') + '</dl></div></div>' +
         '<div class="box"><h3>Driver</h3>' + (d.driver_id ? '<div class="row"><span class="av">' + esc(((drv && drv.full_name) || '?').charAt(0)) + '</span><div><b>' + esc(drv ? drv.full_name : 'Driver') + '</b><div class="small dim">' + esc(drv && drv.vehicle ? [VEH[drv.vehicle.type], drv.vehicle.make, drv.vehicle.model, drv.vehicle.plate].filter(Boolean).join(' · ') : '') + (drv ? ' · seen ' + ago(drv.last_seen_at) : '') + '</div></div>' + (drv ? '<a class="btn sm" href="tel:' + esc(drv.phone) + '" style="margin-left:auto">Call</a><button class="btn sm" data-opendrv="' + esc(d.driver_id) + '">Profile</button>' : '') + '</div>' : '<p class="dim" style="margin:0">No driver yet.</p>') +
           (canAssign ? '<div class="row" style="margin-top:12px"><select class="input" id="asgSel" style="flex:1;min-width:200px"><option value="">' + (d.driver_id ? 'Reassign to…' : 'Assign a driver…') + '</option>' + options.map(function (o) { var s = drvState(o.d); return '<option value="' + esc(o.d.user_id) + '">' + esc(o.d.full_name) + ' · ' + esc(VEH[o.d.vehicle.type]) + (o.mi != null ? ' · ' + o.mi.toFixed(1) + ' mi' : '') + ' · ' + (s === 'busy' ? 'busy' : o.d.online ? 'online' : 'offline') + '</option>'; }).join('') + '</select><input class="input" id="asgPay" type="number" min="0" step="1" placeholder="Pay $ (optional)" style="width:150px"><button class="btn pri" id="asgBtn">' + (d.driver_id ? 'Reassign' : 'Assign') + '</button></div>' : '') +
-          (!d.driver_id && NEED.indexOf(d.status) > -1 ? '<div class="row" style="margin-top:12px;flex-wrap:wrap"><input class="input" id="meName" placeholder="Your name" aria-label="Your name" value="' + esc(store.get('hzMeName') || '') + '" style="flex:1;min-width:130px"><input class="input" id="meEmail" type="email" placeholder="Your email" aria-label="Your email" value="' + esc(store.get('hzMeEmail') || '') + '" style="flex:1;min-width:170px"><input class="input" id="mePhone" type="tel" placeholder="Your phone" aria-label="Your phone" value="' + esc(store.get('hzMePhone') || '') + '" style="width:140px"><button class="btn good" id="meBtn">I’m doing this job</button></div><p class="small dim" style="margin:6px 0 0">Puts you on it with no driver pay and tells the customer. You’ll see it in Hermzo Driver.</p>' : '') +
+          (!OPS && !d.driver_id && NEED.indexOf(d.status) > -1 ? '<div class="row" style="margin-top:12px;flex-wrap:wrap"><input class="input" id="meName" placeholder="Your name" aria-label="Your name" value="' + esc(store.get('hzMeName') || '') + '" style="flex:1;min-width:130px"><input class="input" id="meEmail" type="email" placeholder="Your email" aria-label="Your email" value="' + esc(store.get('hzMeEmail') || '') + '" style="flex:1;min-width:170px"><input class="input" id="mePhone" type="tel" placeholder="Your phone" aria-label="Your phone" value="' + esc(store.get('hzMePhone') || '') + '" style="width:140px"><button class="btn good" id="meBtn">I’m doing this job</button></div><p class="small dim" style="margin:6px 0 0">Puts you on it with no driver pay and tells the customer. You’ll see it in Hermzo Driver.</p>' : '') +
         '</div>' +
         (photos.length ? '<div class="box"><h3>Photo proof' + (d.received_by ? ' · received by ' + esc(d.received_by) : '') + '</h3><div class="photos">' + photos.map(function (p) { return '<a href="' + esc(p[0]) + '" target="_blank" rel="noopener"><img src="' + esc(p[0]) + '" alt="' + p[1] + '" loading="lazy"></a>'; }).join('') + '</div></div>' : '') +
         (d.signature_url ? '<div class="box"><h3>✍️ Signed by ' + esc(d.received_by || 'receiver') + (d.signed_at ? ' · ' + esc(new Date(d.signed_at).toLocaleString()) : '') + '</h3><img src="' + esc(d.signature_url) + '" alt="Signature" style="background:#fff;border-radius:10px;max-width:100%;width:360px"></div>' : '') +
@@ -1402,7 +1410,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
           '<div class="row" style="margin-top:8px"><input class="input" id="noteMsg" type="text" placeholder="Internal note (only admins see this)" style="flex:1"><button class="btn" id="noteBtn">Add note</button></div></div>' +
         (['requested', 'pending_payment', 'unassigned', 'searching', 'assigned'].indexOf(d.status) > -1 ? '<div class="box"><h3>Change the arrival time</h3><div class="row" style="flex-wrap:wrap"><input class="input" id="mvWhen" type="datetime-local" step="900" aria-label="New date and time" value="' + esc(d.scheduled_for ? localIn(d.scheduled_for) : '') + '" style="flex:1;min-width:200px"><button class="btn good" id="mvBtn">Save new time</button></div><p class="small muted">Drivers see the new time. The customer is not told, so message them too.</p></div>' : '') +
         '<div class="box"><h3>Actions</h3><div class="row">' +
-          (canSend ? '<button class="btn good" id="relBtn">Mark paid · send to drivers</button>' : '') +
+          (canSend ? '<button class="btn good" id="relBtn">' + (OPS ? 'Send to drivers again' : 'Mark paid · send to drivers') + '</button>' : '') +
           ((d.status === 'to_pickup' || d.status === 'at_pickup') && d.driver_id ? '<button class="btn ghost" id="nsBtn">No-show (no refund)…</button> ' : '') +
           (['assigned', 'to_pickup', 'at_pickup', 'picked_up', 'to_dropoff', 'searching', 'unassigned', 'requested', 'pending_payment'].indexOf(d.status) > -1 ? '<button class="btn good" id="doneBtn">✓ Mark done…</button> ' : '') +
           ((d.status === 'assigned' || d.status === 'to_pickup') && d.driver_id && (d.crew_size || 1) >= 2 ? '<button class="btn ghost" id="rideBtn">Helper needs a ride (+$20)…</button> ' : '') +
@@ -1434,7 +1442,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
     }
     if (b.id === 'aiBtn') { b.disabled = true; b.textContent = 'Checking… (about 15 sec)'; api('/admin/deliveries/' + id + '/ai-check', {}).then(function (r) { toast(r.ai_check && r.ai_check.mismatch ? '⚠️ ' + r.ai_check.mismatch : 'AI: ' + (r.ai_check ? r.ai_check.vehicle_label : 'done')); openJob(id); loadJobs(); }).catch(fail).finally(function () { b.disabled = false; }); return; }
     if (b.id === 'exBtn') { b.disabled = true; b.textContent = 'Drawing… (about 20 sec)'; api('/admin/deliveries/' + id + '/example-image', { force: true }).then(function () { toast('Example picture ready'); openJob(id); loadJobs(); }).catch(fail).finally(function () { b.disabled = false; }); return; }
-    if (b.id === 'relBtn') { if (!confirm('Mark HZ-' + curJob.code + ' paid and send it to drivers?')) return; b.disabled = true; api('/admin/deliveries/' + id + '/release', {}).then(function () { toast('Sent to drivers'); loadLive(); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); }
+    if (b.id === 'relBtn') { if (!confirm(OPS ? 'Send HZ-' + curJob.code + ' to drivers again?' : 'Mark HZ-' + curJob.code + ' paid and send it to drivers?')) return; b.disabled = true; api('/admin/deliveries/' + id + '/release', {}).then(function () { toast('Sent to drivers'); loadLive(); openJob(id); }).catch(fail).finally(function () { b.disabled = false; }); }
     if (b.id === 'nsBtn') {
       var nsNote = prompt('Close HZ-' + curJob.code + ' as a no-show? The crew couldn’t get in or reach the customer. No refund; the crew keeps their cancellation pay and the customer is told. Note (shown in the log):', ''); if (nsNote === null) return;
       b.disabled = true; api('/admin/deliveries/' + id + '/no-show', { note: nsNote }).then(function (r) { toast('Closed as a no-show' + (r.driver_cancel_pay_cents ? ' · crew gets ' + money(r.driver_cancel_pay_cents) : '')); loadLive(); openJob(id); }).catch(fail).finally(function () { b.disabled = false; });
@@ -1580,7 +1588,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
   function loadDrivers() {
     // Dec 29: every driver at once, so each status button shows how many are in it (it used to open on an empty "To review").
     api('/admin/drivers').then(function (j) { allDrivers = j.drivers || []; renderDrivers(); }).catch(fail);
-    if (!apps || !apps.length) api('/admin/applicants').then(function (j) { apps = j.applicants || []; renderDrivers(); }).catch(function () {});
+    if (!OPS && (!apps || !apps.length)) api('/admin/applicants').then(function (j) { apps = j.applicants || []; renderDrivers(); }).catch(function () {});
     api('/admin/drivers?status=pending').then(function (j) { var n = (j.drivers || []).length; $('bDrv').textContent = n; $('bDrv').classList.toggle('hidden', !n); }).catch(function () {});
   }
   // Dec 26, 2026: vehicle categories (owner: "show what vehicle they got like Sudgo, in categories, so we know what can
@@ -1681,15 +1689,15 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       '<dt>Work</dt><dd>' + (d.completed || 0) + ' jobs · reliability ' + (d.reliability != null ? d.reliability : '—') + (d.late_cancels ? ' · ' + d.late_cancels + ' late drops' : '') + '</dd>' +
       '<dt>Last seen</dt><dd>' + esc(d.last_seen_at ? ago(d.last_seen_at) : 'never') + '</dd>' +
       (d.rejection_reason ? '<dt>Reason</dt><dd>' + esc(d.rejection_reason) + '</dd>' : '') + '</dl>' +
-      '<div>' + ckr(d.license_photo_path ? 'ok' : 'no', 'Driver’s license' + (d.license_photo_path ? (d.license_state ? ' · ' + esc(d.license_state) : '') + exp(d.license_expires) : ' not uploaded')) +
+      (OPS ? '' : '<div>' + ckr(d.license_photo_path ? 'ok' : 'no', 'Driver’s license' + (d.license_photo_path ? (d.license_state ? ' · ' + esc(d.license_state) : '') + exp(d.license_expires) : ' not uploaded')) +
         ckr(d.insurance_photo_path ? 'ok' : 'no', 'Insurance' + (d.insurance_photo_path ? (d.insurance_carrier ? ' · ' + esc(d.insurance_carrier) : '') + exp(d.insurance_expires) : ' not uploaded')) +
         ckr(v ? (v.status === 'approved' ? 'ok' : 'wait') : 'no', v ? 'Vehicle ' + esc(v.status) + ((d.vehicles || []).length > 1 ? ' (+' + ((d.vehicles || []).length - 1) + ' more)' : '') : 'No vehicle added') +
         ckr(bg === 'clear' ? 'ok' : (bg === 'consider' || bg === 'failed') ? 'no' : 'wait', 'Background check: ' + esc(bg)) +
         ckr(d.contractor_agreed_at ? 'ok' : 'wait', d.contractor_agreed_at ? 'Contractor agreement signed' : 'Contractor agreement not signed') +
         ckr(d.training_passed_at ? 'ok' : 'wait', d.training_passed_at ? 'Training passed' : 'Training not done') +
         ckr(d.payouts_enabled ? 'ok' : 'wait', d.payouts_enabled ? 'Bank connected for payouts' : 'No bank yet') +
-        ckr(d.push_token ? 'ok' : 'wait', d.push_token ? 'Job notifications on' : 'Notifications off (won’t hear about jobs)') + '</div>' +
-      '<div class="pdocs" data-drvdocs="' + esc(d.user_id) + '">' + ((d.license_photo_path || d.insurance_photo_path || (v && v.photo_url)) ? '<button class="btn sm" data-ddocs="' + esc(d.user_id) + '">👁 View license, insurance + vehicle photos</button>' : '') + '</div>' +
+        ckr(d.push_token ? 'ok' : 'wait', d.push_token ? 'Job notifications on' : 'Notifications off (won’t hear about jobs)') + '</div>') +
+      '<div class="pdocs" data-drvdocs="' + esc(d.user_id) + '">' + (!OPS && (d.license_photo_path || d.insurance_photo_path || (v && v.photo_url)) ? '<button class="btn sm" data-ddocs="' + esc(d.user_id) + '">👁 View license, insurance + vehicle photos</button>' : '') + '</div>' +
       '<div class="acts">' +
         (st !== 'approved' && st !== 'deactivated' ? '<button class="btn sm good" data-dq="approve">Approve</button>' : '') +
         (['pending', 'applying'].indexOf(st) > -1 ? '<button class="btn sm bad" data-dq="reject">Reject</button>' : '') +
@@ -1803,7 +1811,7 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
       var vehicles = (r.vehicles || []).map(function (v) {
         return '<div class="box"><div class="row" style="justify-content:space-between"><b>' + esc([v.year, v.make, v.model].filter(Boolean).join(' ') || VEH[v.type]) + '</b><span class="st ' + (v.status === 'approved' ? 'delivered' : v.status === 'pending' ? 'searching' : 'cancelled') + '">' + esc(v.status) + '</span></div><div class="small sub">' + esc(VEH[v.type]) + ' · ' + esc(v.color || '') + ' · plate ' + esc(v.plate || '—') + ' ' + esc(v.plate_state || '') + (v.has_liftgate ? ' · liftgate' : '') + (v.max_lbs ? ' · ' + v.max_lbs + ' lbs' : '') + (v.active ? ' · <b>active</b>' : '') + '</div>' +
           '<div class="photos" style="margin-top:8px">' + (v.photo_urls || []).filter(Boolean).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="vehicle" loading="lazy"></a>'; }).join('') + '</div>' +
-          (v.type === 'car' ? '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span class="small dim">Body:</span>' + [['car', 'Car'], ['suv', 'SUV'], ['minivan', 'Minivan']].map(function (o) {
+          (v.type === 'car' && !OPS ? '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span class="small dim">Body:</span>' + [['car', 'Car'], ['suv', 'SUV'], ['minivan', 'Minivan']].map(function (o) {
             var guess = !v.body && (o[0] === 'car' ? !SUV_RE.test([v.make, v.model].join(' ')) : o[0] === 'suv' && SUV_RE.test([v.make, v.model].join(' ')));
             return '<button class="btn sm' + (v.body === o[0] ? ' good' : ' ghost') + '" data-vbody="' + esc(v.id) + '" data-b="' + o[0] + '">' + o[1] + (guess ? ' (guess)' : '') + '</button>'; }).join('') + '</div>' : '') +
           '<div class="row" style="margin-top:8px">' + (v.status !== 'approved' ? '<button class="btn sm good" data-veh="' + esc(v.id) + '" data-d="approve">Approve vehicle</button>' : '') + (v.status !== 'rejected' ? '<button class="btn sm bad" data-veh="' + esc(v.id) + '" data-d="reject">Reject</button>' : '') + '</div></div>';
@@ -1813,13 +1821,13 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
         '<div class="box"><dl class="kv"><dt>Status</dt><dd><span class="st ' + (d.status === 'approved' ? 'delivered' : d.status === 'pending' ? 'searching' : 'cancelled') + '">' + esc(d.status) + '</span>' + (d.online ? ' · online' : '') + '</dd><dt>Applied</dt><dd>' + fmt(d.created_at) + '</dd>' + (d.approved_at ? '<dt>Approved</dt><dd>' + fmt(d.approved_at) + '</dd>' : '') +
           '<dt>Deliveries</dt><dd>' + (d.completed || 0) + ' · reliability ' + d.reliability + ' · ' + (d.late_cancels || 0) + ' late drops · ' + (d.declines || 0) + ' declines</dd>' +
           '<dt>Last seen</dt><dd>' + ago(d.last_seen_at) + '</dd><dt>Payouts</dt><dd>' + (d.payouts_enabled ? '✓ bank connected' : 'no bank yet') + '</dd>' +
-          '<dt>Contractor</dt><dd>' + (d.contractor_agreed_at ? '✓ signed ' + fmt(d.contractor_agreed_at) : 'not signed') + '</dd><dt>Training</dt><dd>' + (d.training_passed_at ? '✓ passed ' + fmt(d.training_passed_at) + (d.training_track ? ' · ' + esc(VEH[d.training_track] || d.training_track) : '') : 'not done') + '</dd><dt>Background</dt><dd>' + esc(d.background_status) + (d.background_consent_at ? ' · consented ' + fmt(d.background_consent_at) : '') + '</dd>' +
+          '<dt>Contractor</dt><dd>' + (d.contractor_agreed_at ? '✓ signed ' + fmt(d.contractor_agreed_at) : 'not signed') + '</dd><dt>Training</dt><dd>' + (d.training_passed_at ? '✓ passed ' + fmt(d.training_passed_at) + (d.training_track ? ' · ' + esc(VEH[d.training_track] || d.training_track) : '') : 'not done') + '</dd>' + (OPS ? '' : '<dt>Background</dt><dd>' + esc(d.background_status) + (d.background_consent_at ? ' · consented ' + fmt(d.background_consent_at) : '') + '</dd>') +
           (d.rejection_reason ? '<dt>Reason</dt><dd>' + esc(d.rejection_reason) + '</dd>' : '') + '</dl></div>' +
-        '<div class="box"><h3>License &amp; insurance</h3><div class="grid2">' + img(d.license_url, 'Driver’s license · ' + esc(d.license_state || '') + ' exp ' + esc(d.license_expires || '—')) + img(d.insurance_url, 'Insurance · ' + esc(d.insurance_carrier || '') + ' exp ' + esc(d.insurance_expires || '—')) + '</div></div>' +
+        (OPS ? '' : '<div class="box"><h3>License &amp; insurance</h3><div class="grid2">' + img(d.license_url, 'Driver’s license · ' + esc(d.license_state || '') + ' exp ' + esc(d.license_expires || '—')) + img(d.insurance_url, 'Insurance · ' + esc(d.insurance_carrier || '') + ' exp ' + esc(d.insurance_expires || '—')) + '</div></div>') +
         (d.usdot_number || d.authority_url ? '<div class="box"><h3>Federal authority</h3><dl class="kv"><dt>USDOT</dt><dd>' + esc(d.usdot_number || '—') + '</dd><dt>MC</dt><dd>' + esc(d.mc_number || '—') + '</dd><dt>Cargo ins.</dt><dd>' + (d.cargo_insurance_cents ? money(d.cargo_insurance_cents) : '—') + ' exp ' + esc(d.cargo_insurance_expires || '—') + '</dd><dt>Verified</dt><dd>' + (d.authority_verified ? '✓ ' + fmt(d.authority_verified_at) : 'no') + '</dd></dl>' + (d.authority_url ? img(d.authority_url, 'Authority / cargo certificate') : '') + '<div class="row" style="margin-top:8px"><button class="btn sm" data-auth="' + (d.authority_verified ? '0' : '1') + '">' + (d.authority_verified ? 'Remove verification' : 'Mark verified on FMCSA SAFER') + '</button></div></div>' : '') +
         '<h3 style="margin-top:16px">Vehicles</h3>' + (vehicles || '<div class="empty">No vehicle added.</div>') +
-        '<div class="box"><h3>Decision</h3><div class="fgrid"><label class="f">Background check<select id="bgSel"><option value="">(no change)</option><option value="pending">pending</option><option value="clear">clear</option><option value="consider">consider</option><option value="failed">failed</option></select></label><label class="f">Reason (texted if rejecting)<input id="decReason" type="text"></label></div>' +
-          '<div class="row" style="margin-top:10px">' + (d.status !== 'approved' ? '<button class="btn good" data-dec="approve">Approve driver</button>' : '') + (['pending', 'applying'].indexOf(d.status) > -1 ? '<button class="btn bad" data-dec="reject">Reject</button>' : '') + (d.status === 'approved' ? '<button class="btn bad" data-dec="deactivate">Deactivate</button>' : '') + (d.status === 'deactivated' ? '<button class="btn" data-dec="reactivate">Reactivate</button>' : '') + '</div></div>' +
+        (OPS ? '' : '<div class="box"><h3>Decision</h3><div class="fgrid"><label class="f">Background check<select id="bgSel"><option value="">(no change)</option><option value="pending">pending</option><option value="clear">clear</option><option value="consider">consider</option><option value="failed">failed</option></select></label><label class="f">Reason (texted if rejecting)<input id="decReason" type="text"></label></div>' +
+          '<div class="row" style="margin-top:10px">' + (d.status !== 'approved' ? '<button class="btn good" data-dec="approve">Approve driver</button>' : '') + (['pending', 'applying'].indexOf(d.status) > -1 ? '<button class="btn bad" data-dec="reject">Reject</button>' : '') + (d.status === 'approved' ? '<button class="btn bad" data-dec="deactivate">Deactivate</button>' : '') + (d.status === 'deactivated' ? '<button class="btn" data-dec="reactivate">Reactivate</button>' : '') + '</div></div>') +
         '<div class="box"><h3>Text driver</h3><div class="row"><input class="input" id="dTx" type="text" placeholder="Busy in Houston right now — go online for bonus pay" style="flex:1"><button class="btn" id="dTxBtn">Send</button></div></div>'
       );
     }).catch(function (e) { openDrawer('<div class="row" style="justify-content:space-between"><h2>Driver</h2><button class="btn sm" data-close>Close</button></div><div class="need">' + esc(e.message) + '</div>'); fail(e); });
@@ -2133,11 +2141,12 @@ html:not([data-theme=light]) .login-card input{font-family:Inter,system-ui,sans-
     var t = new Date(); t.setDate(t.getDate() + 1); t.setHours(9, 0, 0, 0); $('nbWhen').value = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   }
 
-  if (KEY) { api('/admin/live').then(start).catch(function (e) { showLogin(e.auth ? '' : e.message); }); } else showLogin('');
+  if (KEY) { whoami().then(start).catch(function (e) { showLogin(e.auth ? '' : e.message); }); } else showLogin('');
 })();
 </script>
 <script src="/admin/crm.js?v=1227a"></script>
 <script src="/admin/ops2.js?v=1229e"></script>
 <script src="/admin/dumpsters.js?v=1230a"></script>
+<script src="/admin/team.js?v=0101a"></script>
 </body>
 </html>
